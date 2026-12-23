@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "蓝色不锈钢保温杯",
+      "category_name": "水杯餐具",
+      "color": "蓝色",
+      "location": "二食堂",
+      "description": "蓝色不锈钢保温杯，杯盖有卡通贴纸，今天上午在二食堂捡到"
+    },
+    {
+      "id": 2,
+      "title": "黑色雨伞",
+      "category_name": "雨伞",
+      "color": "黑色",
+      "location": "图书馆一楼",
+      "description": "黑色折叠伞，伞柄略弯"
+    },
+    {
+      "id": 3,
+      "title": "校园卡",
+      "category_name": "证件卡片",
+      "color": "白色",
+      "location": "一教",
+      "description": "白色校园卡，姓名部分被遮挡"
+    }
+  ]
+}

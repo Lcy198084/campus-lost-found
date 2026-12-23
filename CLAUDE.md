@@ -36,8 +36,10 @@ cd ai-service; uv run pytest
 ## 架构约定
 
 - Java 业务后端与 Python AI 后端通过 RESTful API 通信，AI 后端不直接写业务库
-- 语义匹配接口：POST /api/match，输入寻物描述与可选结构化字段，输出按匹配度排序的候选失物及匹配理由
+- AI 服务接口见 docs/api.md：POST /api/match 语义匹配，POST /api/index/items 同步失物到向量索引
 - 匹配任务耗时较长，由 Redis 队列异步解耦，Java 端轮询或订阅结果
+- AI 服务已装 ml 依赖（torch CPU、sentence-transformers、faiss-cpu），bge-small-zh-v1.5 已下载到本地缓存；未配置 QWEN_BASE_URL/QWEN_API_KEY 时精排走启发式降级
+- 数据库结构在 db/schema.sql，已导入容器 MySQL 的 lost_found 库
 - 统一响应格式 { code, message, data }，错误码全局约定
 - 向量模型首次运行会从 Hugging Face 或 ModelScope 下载，可通过 HF_ENDPOINT=https://hf-mirror.com 加速
 

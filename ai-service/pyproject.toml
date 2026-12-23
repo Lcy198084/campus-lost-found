@@ -5,6 +5,7 @@ description = "AI 推理服务：语义向量化、FAISS 向量检索与大模�
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "flask>=3.0",
+    "numpy>=1.26",
     "python-dotenv>=1.0",
     "redis>=5.0",
     "requests>=2.31",

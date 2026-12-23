@@ -1,0 +1,155 @@
+import json
+import logging
+import re
+
+import requests
+
+logger = logging.getLogger(__name__)
+
+PROMPT = """你是校园失物招领系统的匹配助手。
+给定一条寻物描述和多条候选失物信息，请判断每条失物与寻物描述的匹配程度。
+重点考虑这些方面：物品类别与名称是否一致，颜色品牌等属性是否一致，地点时间是否吻合，描述中的特征是否对应。
+对每条候选给出 0 到 100 的匹配分数，80 以上表示很可能是同一件物品，50 到 80 表示部分特征吻合，50 以下表示不相关。
+同时给出一句不超过 30 字的匹配理由。
+只输出 JSON 数组，不要输出其他内容，格式为：
+[{"id": 候选id, "score": 分数, "reason": "匹配理由"}]
+
+寻物描述：{query}
+候选失物：
+{candidates}
+"""
+
+
+def heuristic_score(query: str, item: dict, semantic: float | None, keyword: float) -> tuple[float, str]:
+    """没有大模型时的降级打分，返回 0-100 的分数和匹配理由。"""
+    q = query.lower()
+    reasons = []
+    score = 0.0
+    if semantic is not None:
+        # 余弦相似度大致落在 0.3-0.9，映射到 0-60 分
+        sim = max(0.0, min(1.0, semantic))
+        score += sim * 60
+        if sim >= 0.6:
+            reasons.append("语义描述接近")
+    score += keyword * 30
+    if keyword >= 0.3:
+        reasons.append("关键词重合")
+    attr_hits = []
+    text = " ".join(str(item.get(f) or "") for f in ("title", "color", "brand", "location")).lower()
+    for label, value in (
+        ("颜色", item.get("color")),
+        ("地点", item.get("location")),
+        ("品牌", item.get("brand")),
+    ):
+        if value and value.lower() in q:
+            score += 5
+            attr_hits.append(f"{label}一致")
+    if item.get("title") and item["title"].lower() in q:
+        score += 10
+        attr_hits.append("名称一致")
+    reasons = attr_hits + reasons or ["特征有重合"]
+    if not text:
+        score = min(score, 40)
+    return round(min(100.0, score), 1), "，".join(reasons)
+
+
+class Reranker:
+    """大模型精排，调用 OpenAI 兼容接口（Qwen 云端或本地 Ollama）。
+
+    未配置时自动降级为启发式打分，保证接口始终可用。
+    """
+
+    def __init__(self, base_url: str, api_key: str, model: str, timeout: int = 30):
+        self.base_url = (base_url or "").rstrip("/")
+        self.api_key = api_key or ""
+        self.model = model
+        self.timeout = timeout
+
+    def enabled(self) -> bool:
+        if not self.base_url:
+            return False
+        # 本地 Ollama 可不填 key，云端接口需要 key
+        if self.api_key:
+            return True
+        return "localhost" in self.base_url or "127.0.0.1" in self.base_url
+
+    def status(self) -> str:
+        return "qwen" if self.enabled() else "heuristic"
+
+    def rerank(self, query: str, candidates: list[dict]) -> list[dict]:
+        """candidates 每项需含 id 与 item，原样返回并补充 score(0-100) 与 reason。"""
+        if not candidates:
+            return []
+        if self.enabled():
+            result = self._llm_rerank(query, candidates)
+            if result is not None:
+                return result
+        for c in candidates:
+            c["score"], c["reason"] = heuristic_score(
+                query, c["item"], c.get("semantic_score"), c.get("keyword_score", 0.0)
+            )
+        return candidates
+
+    def _llm_rerank(self, query: str, candidates: list[dict]) -> list[dict] | None:
+        lines = []
+        for c in candidates:
+            it = c["item"]
+            lines.append(
+                f"id={c['id']} 名称={it.get('title', '')} 类别={it.get('category_name', '')} "
+                f"颜色={it.get('color', '')} 品牌={it.get('brand', '')} "
+                f"地点={it.get('location', '')} 描述={it.get('description', '')}"
+            )
+        prompt = PROMPT.format(query=query, candidates="\n".join(lines))
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.1,
+        }
+        try:
+            resp = requests.post(
+                f"{self.base_url}/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=self.timeout,
+            )
+            resp.raise_for_status()
+            content = resp.json()["choices"][0]["message"]["content"]
+            data = _parse_json_array(content)
+            if data is None:
+                logger.warning("rerank output not parsable: %s", content[:200])
+                return None
+            scores = {int(d["id"]): d for d in data if "id" in d}
+            out = []
+            for c in candidates:
+                d = scores.get(c["id"])
+                if d is None:
+                    continue
+                c["score"] = round(float(d.get("score", 0)), 1)
+                c["reason"] = str(d.get("reason", ""))[:100]
+                out.append(c)
+            return out or None
+        except Exception as exc:
+            logger.warning("qwen rerank failed, fallback to heuristic: %s", exc)
+            return None
+
+
+def _parse_json_array(content: str) -> list[dict] | None:
+    content = content.strip()
+    if content.startswith("```"):
+        content = re.sub(r"^```[a-zA-Z]*\s*", "", content)
+        content = re.sub(r"\s*```$", "", content)
+    try:
+        data = json.loads(content)
+        return data if isinstance(data, list) else None
+    except json.JSONDecodeError:
+        match = re.search(r"\[.*\]", content, re.S)
+        if not match:
+            return None
+        try:
+            data = json.loads(match.group(0))
+            return data if isinstance(data, list) else None
+        except json.JSONDecodeError:
+            return None

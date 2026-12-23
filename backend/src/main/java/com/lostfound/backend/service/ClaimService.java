@@ -123,9 +123,13 @@ public class ClaimService {
         }
 
         LocalDateTime now = LocalDateTime.now();
+        int updated = claimRepository.updateStatusIfPending(claim.getId(), target, now);
+        if (updated == 0) {
+            throw BusinessException.badRequest("该申请已处理");
+        }
         claim.setStatus(target);
         claim.setHandledAt(now);
-        Claim saved = claimRepository.save(claim);
+        Claim saved = claim;
 
         if ("APPROVED".equals(target)) {
             item.setStatus("CLAIMED");

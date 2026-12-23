@@ -29,6 +29,9 @@ cd ai-service; uv sync; uv run flask --app app run --port 5000
 
 # 5. 演示数据（可选，答辩演示前执行，写入 4 个演示账号、8 条失物、3 条悬赏并触发匹配）
 cd ai-service; uv run python ../scripts/seed_demo.py
+
+# 6. 匹配效果离线评测（生成 docs/实验数据 下的对比报告与图表）
+cd ai-service; uv run python evaluate_matching.py
 ```
 
 图片上传保存在 backend/uploads（已忽略），由后端 /uploads/** 提供访问；Vite 开发服务器已代理 /api 与 /uploads 到 8080。

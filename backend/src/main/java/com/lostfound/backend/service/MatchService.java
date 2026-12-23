@@ -58,8 +58,9 @@ public class MatchService {
         }
         Long seekPostId;
         try {
-            seekPostId = Long.parseLong(task.substring("seek:".length()));
-        } catch (NumberFormatException e) {
+            String[] parts = task.split(":");
+            seekPostId = Long.parseLong(parts[1]);
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
             log.warn("忽略无法解析的匹配任务 task={}", task);
             return;
         }

@@ -85,6 +85,12 @@ const router = createRouter({
       meta: { title: '注册' },
     },
     {
+      path: '/status',
+      name: 'status',
+      component: () => import('../views/StatusView.vue'),
+      meta: { title: '工作台' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('../views/NotFoundView.vue'),

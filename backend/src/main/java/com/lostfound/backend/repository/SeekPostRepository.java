@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface SeekPostRepository extends JpaRepository<SeekPost, Long>, JpaSpecificationExecutor<SeekPost> {
 
     List<SeekPost> findByStatusOrderByCreatedAtDesc(String status, Pageable pageable);
+
+    long countByStatus(String status);
 }

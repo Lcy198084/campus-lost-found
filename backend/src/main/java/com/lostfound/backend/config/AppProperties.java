@@ -9,6 +9,7 @@ public class AppProperties {
     private final Ai ai = new Ai();
     private final Match match = new Match();
     private final Upload upload = new Upload();
+    private final Status status = new Status();
 
     public Jwt getJwt() {
         return jwt;
@@ -24,6 +25,40 @@ public class AppProperties {
 
     public Upload getUpload() {
         return upload;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public static class Status {
+        private String modelDir = "../ai-service/models/qwen2.5-1.5b-instruct";
+        private long expectedModelBytes = 3090000000L;
+        private String progressFile = "../docs/progress.json";
+
+        public String getModelDir() {
+            return modelDir;
+        }
+
+        public void setModelDir(String modelDir) {
+            this.modelDir = modelDir;
+        }
+
+        public long getExpectedModelBytes() {
+            return expectedModelBytes;
+        }
+
+        public void setExpectedModelBytes(long expectedModelBytes) {
+            this.expectedModelBytes = expectedModelBytes;
+        }
+
+        public String getProgressFile() {
+            return progressFile;
+        }
+
+        public void setProgressFile(String progressFile) {
+            this.progressFile = progressFile;
+        }
     }
 
     public static class Upload {

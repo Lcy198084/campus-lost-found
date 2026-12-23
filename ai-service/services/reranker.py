@@ -75,6 +75,7 @@ class Reranker:
         self._tokenizer = None
         self._local_model = None
         self._local_failed = False
+        self.last_backend = None
 
     def enabled(self) -> bool:
         if self.base_url:
@@ -111,7 +112,9 @@ class Reranker:
         elif self.status() == "qwen-local":
             result = self._local_rerank(query, candidates)
         if result is not None:
+            self.last_backend = self.status()
             return result
+        self.last_backend = "heuristic"
         for c in candidates:
             c["score"], c["reason"] = heuristic_score(
                 query, c["item"], c.get("semantic_score"), c.get("keyword_score", 0.0)
@@ -187,7 +190,7 @@ class Reranker:
             inputs = self._tokenizer(text, return_tensors="pt")
             with torch.no_grad():
                 out_ids = self._local_model.generate(
-                    **inputs, max_new_tokens=512, do_sample=False, pad_token_id=self._tokenizer.eos_token_id
+                    **inputs, max_new_tokens=384, do_sample=False, pad_token_id=self._tokenizer.eos_token_id
                 )
             content = self._tokenizer.decode(
                 out_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True

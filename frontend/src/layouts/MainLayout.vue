@@ -142,7 +142,10 @@ function handleCommand(command: string) {
         </div>
         <div class="footer-bottom mono">
           <span>© 2026 守夜人招领处 · 哈尔滨工业大学（威海）</span>
-          <span>夜深了，注意休息 · 小守在岗</span>
+          <span class="footer-right">
+            <RouterLink to="/status" class="workbench-link">工作台</RouterLink>
+            <span>夜深了，注意休息 · 小守在岗</span>
+          </span>
         </div>
       </div>
     </footer>
@@ -459,6 +462,22 @@ function handleCommand(command: string) {
   border-top: 1px dashed var(--lf-border);
   font-size: 12px;
   color: var(--lf-text-muted);
+}
+
+.footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.workbench-link {
+  color: var(--lf-amber);
+  font-weight: 600;
+  transition: color 0.18s ease;
+}
+
+.workbench-link:hover {
+  color: var(--lf-amber-strong);
 }
 
 @media (max-width: 1040px) {

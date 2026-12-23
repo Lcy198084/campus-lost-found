@@ -16,6 +16,7 @@
 import copy
 import json
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -31,8 +32,8 @@ DATASET = ROOT / "eval" / "dataset.json"
 OUT_DIR = ROOT.parent / "docs" / "实验数据"
 
 
-def build_variant_rankings(store, embedder, reranker, query):
-    """返回 {方案名: [按相关性从高到低排序的 item_id]}。"""
+def build_variant_rankings(store, embedder, reranker, query, timings=None):
+    """返回 {方案名: [按相关性从高到低排序的 item_id]}，并可选记录精排耗时。"""
     keyword_hits = store.keyword_recall(query, config.KEYWORD_TOP_K)
     kw = {int(i): float(s) for i, s in keyword_hits}
 
@@ -71,16 +72,23 @@ def build_variant_rankings(store, embedder, reranker, query):
             }
         )
 
+    t0 = time.perf_counter()
     heuristic_candidates = copy.deepcopy(rerank_candidates)
     for c in heuristic_candidates:
         c["score"], _ = heuristic_score(query, c["item"], c.get("semantic_score"), c.get("keyword_score", 0.0))
     heuristic_candidates.sort(key=lambda c: c["score"], reverse=True)
     variants["混合召回 + 启发式精排"] = [c["id"] for c in heuristic_candidates][:K]
+    if timings is not None:
+        timings["heuristic_ms"].append((time.perf_counter() - t0) * 1000)
 
     if reranker.status() != "heuristic":
+        t1 = time.perf_counter()
         llm_candidates = reranker.rerank(query, copy.deepcopy(rerank_candidates))
         llm_candidates.sort(key=lambda c: c["score"], reverse=True)
         variants["混合召回 + 大模型精排"] = [c["id"] for c in llm_candidates][:K]
+        if timings is not None:
+            timings["llm_ms"].append((time.perf_counter() - t1) * 1000)
+            timings["llm_used"].append(1 if reranker.last_backend == reranker.status() else 0)
 
     return variants
 
@@ -114,7 +122,7 @@ def render_svg(methods, metrics, path, n_queries):
         f'<text x="{width/2}" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1b2236" font-family="Microsoft YaHei, PingFang SC, sans-serif">不同匹配方案效果对比（{n_queries} 条标注查询）</text>',
     ]
     panels = [("top1", "Top1 命中率"), ("mrr", "MRR@10")]
-    bar_w = 54
+    bar_w = 48 if len(methods) >= 5 else 54
     for pi, (metric_key, title) in enumerate(panels):
         ox = pi * panel_w
         base_y, top_y = 370, 90
@@ -161,10 +169,11 @@ def main():
         local_model_path=config.LOCAL_QWEN_PATH,
     )
 
+    timings = {"heuristic_ms": [], "llm_ms": [], "llm_used": []}
     all_rankings = {}
     methods = []
     for q in queries:
-        variants = build_variant_rankings(store, embedder, reranker, q["query"])
+        variants = build_variant_rankings(store, embedder, reranker, q["query"], timings)
         for name, ids in variants.items():
             if name not in all_rankings:
                 all_rankings[name] = {}

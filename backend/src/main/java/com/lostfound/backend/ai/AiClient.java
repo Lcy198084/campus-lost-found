@@ -111,6 +111,25 @@ public class AiClient {
         }
     }
 
+    /**
+     * 读取 AI 服务 /health 的完整返回，供状态面板展示。
+     */
+    public Optional<Map<String, Object>> healthRaw() {
+        try {
+            AiResponse<Map<String, Object>> response = restClient.get()
+                    .uri("/health")
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<AiResponse<Map<String, Object>>>() {
+                    });
+            if (response == null || response.data() == null) {
+                return Optional.empty();
+            }
+            return Optional.of(response.data());
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record AiResponse<T>(int code, String message, T data) {
     }

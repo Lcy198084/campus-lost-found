@@ -60,6 +60,7 @@ export interface LostItemView {
   location: string | null
   foundTime: string | null
   description: string | null
+  imageUrl: string | null
   status: string
   createdAt: string
   updatedAt: string
@@ -73,6 +74,7 @@ export interface LostItemPayload {
   location?: string | null
   foundTime?: string | null
   description?: string | null
+  imageUrl?: string | null
 }
 
 export interface LostItemQuery extends PageQuery {
@@ -87,6 +89,7 @@ export interface SeekPostView {
   userName: string | null
   title: string
   description: string
+  imageUrl: string | null
   locationHint: string | null
   lostTime: string | null
   status: string
@@ -97,6 +100,7 @@ export interface SeekPostView {
 export interface SeekPostPayload {
   title: string
   description: string
+  imageUrl?: string | null
   locationHint?: string | null
   lostTime?: string | null
 }

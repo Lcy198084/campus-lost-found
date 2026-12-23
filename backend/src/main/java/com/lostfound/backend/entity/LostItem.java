@@ -48,6 +48,9 @@ public class LostItem {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
+
     @Column(nullable = false, length = 20)
     private String status = "OPEN";
 

@@ -218,8 +218,8 @@ function handleCommand(command: string) {
 }
 
 .brand-sub {
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   color: var(--lf-text-muted);
   white-space: nowrap;
 }
@@ -356,7 +356,7 @@ function handleCommand(command: string) {
 
 .caret {
   color: var(--lf-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .text-btn {
@@ -414,7 +414,7 @@ function handleCommand(command: string) {
 }
 
 .footer-desc {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-muted);
   margin-top: 3px;
 }
@@ -428,7 +428,7 @@ function handleCommand(command: string) {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-muted);
 }
 
@@ -436,7 +436,7 @@ function handleCommand(command: string) {
   color: var(--lf-amber);
   font-weight: 700;
   margin-bottom: 2px;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -457,7 +457,7 @@ function handleCommand(command: string) {
   flex-wrap: wrap;
   padding-top: 16px;
   border-top: 1px dashed var(--lf-border);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
 }
 

@@ -17,6 +17,8 @@ public final class SeekPostDtos {
             @NotBlank(message = "不能为空")
             @Size(max = 1000, message = "长度不能超过1000")
             String description,
+            @Size(max = 255, message = "长度不能超过255")
+            String imageUrl,
             @Size(max = 100, message = "长度不能超过100")
             String locationHint,
             LocalDateTime lostTime) {
@@ -31,6 +33,7 @@ public final class SeekPostDtos {
             String userName,
             String title,
             String description,
+            String imageUrl,
             String locationHint,
             LocalDateTime lostTime,
             String status,

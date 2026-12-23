@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { listMyClaims, listReceivedClaims, handleClaim } from '../api/claims'
 import { changeLostItemStatus, deleteLostItem, listMyLostItems } from '../api/lostItems'
 import { changeSeekPostStatus, deleteSeekPost, listMySeekPosts, rematchSeekPost } from '../api/seekPosts'
@@ -29,6 +29,52 @@ const activeTab = ref<TabName>(initialTab())
 const pageSize = 8
 const celebrateVisible = ref(false)
 const celebrateTitle = ref('')
+
+// ---------- 编辑资料 ----------
+
+const profileVisible = ref(false)
+const profileSaving = ref(false)
+const profileFormRef = ref<FormInstance>()
+const profileForm = reactive({ nickname: '', phone: '' })
+const profileRules: FormRules = {
+  phone: [
+    {
+      validator: (_rule, value: string, callback) => {
+        if (value && !/^1[3-9]\d{9}$/.test(value)) {
+          callback(new Error('请输入 11 位手机号'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+}
+
+function openProfileEdit() {
+  profileForm.nickname = auth.user?.nickname ?? ''
+  profileForm.phone = auth.user?.phone ?? ''
+  profileVisible.value = true
+}
+
+async function saveProfile() {
+  if (profileFormRef.value) {
+    const valid = await profileFormRef.value.validate().catch(() => false)
+    if (!valid) {
+      return
+    }
+  }
+  profileSaving.value = true
+  try {
+    await auth.updateProfile({ nickname: profileForm.nickname.trim(), phone: profileForm.phone.trim() })
+    ElMessage.success('资料已更新')
+    profileVisible.value = false
+  } catch {
+    // 错误提示由请求拦截器统一处理
+  } finally {
+    profileSaving.value = false
+  }
+}
 
 const itemState = reactive({ list: [] as LostItemView[], total: 0, page: 1, loading: false })
 const seekState = reactive({ list: [] as SeekPostView[], total: 0, page: 1, loading: false })
@@ -293,6 +339,9 @@ onMounted(() => {
         </div>
       </div>
       <div class="profile-actions">
+        <el-button round @click="openProfileEdit">
+          <el-icon class="mr-1"><Edit /></el-icon>编辑资料
+        </el-button>
         <el-button round @click="router.push('/lost-items/new')">
           <el-icon class="mr-1"><Plus /></el-icon>登记失物
         </el-button>
@@ -517,6 +566,34 @@ onMounted(() => {
       </el-tabs>
     </div>
 
+    <el-dialog v-model="profileVisible" width="min(420px, 92vw)" :close-on-click-modal="false">
+      <template #header>
+        <div class="dialog-head">
+          <span class="dialog-kicker mono">[ 值班档案 · PROFILE ]</span>
+          <span class="dialog-title serif">编辑资料</span>
+        </div>
+      </template>
+      <el-form
+        ref="profileFormRef"
+        :model="profileForm"
+        :rules="profileRules"
+        label-position="top"
+        size="large"
+        @submit.prevent
+      >
+        <el-form-item label="昵称" prop="nickname">
+          <el-input v-model="profileForm.nickname" maxlength="50" placeholder="展示给其他同学的名字" />
+        </el-form-item>
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="profileForm.phone" maxlength="11" placeholder="方便失主联系（选填）" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="profileVisible = false">取消</el-button>
+        <el-button type="primary" :loading="profileSaving" @click="saveProfile">保存资料</el-button>
+      </template>
+    </el-dialog>
+
     <CelebrationStamp v-model="celebrateVisible" :title="celebrateTitle" />
   </div>
 </template>
@@ -526,9 +603,29 @@ onMounted(() => {
   margin-right: 4px;
 }
 
+.dialog-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dialog-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--lf-amber);
+}
+
+.dialog-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--lf-text);
+}
+
 .kicker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--lf-amber);
@@ -595,7 +692,7 @@ onMounted(() => {
 }
 
 .cell-sub {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-muted);
   line-height: 1.5;
 }

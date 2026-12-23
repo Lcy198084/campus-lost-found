@@ -216,7 +216,7 @@ onMounted(load)
 
 .kicker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--lf-amber);
@@ -321,7 +321,7 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   gap: 5px 18px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
 }
 

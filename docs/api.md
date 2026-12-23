@@ -86,6 +86,15 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 | POST | /api/auth/register | 注册，body: { username, password, nickname, phone }，username 为 3 到 20 位字母数字下划线，password 为 6 到 32 位 |
 | POST | /api/auth/login | 登录，body: { username, password }，返回 { token, user } |
 | GET | /api/auth/me | 当前登录用户信息 |
+| PUT | /api/auth/me | 修改个人资料（需登录），body: { nickname, phone } |
+
+## 图片上传 /api/files
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | /api/files/upload | 上传图片（需登录），multipart/form-data 字段名 file，仅支持 JPG、PNG、WEBP、GIF，不超过 5MB，返回 { url: "/uploads/xxxx.png" } |
+
+上传后的图片通过 GET /uploads/{文件名} 访问（无需登录）。文件保存在后端配置项 app.upload.dir 指定的目录（默认 backend/uploads，已加入 .gitignore）。前端开发服务器已代理 /uploads 到后端，生产环境需要由网关或反向代理把 /api 和 /uploads 一并转发到后端。
 
 ## 类别 /api/categories
 
@@ -95,7 +104,7 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 
 ## 失物 /api/lost-items
 
-失物由拾到者发布，核心字段为 title、categoryId、color、brand、location、foundTime、description。状态取值 OPEN 待认领，CLAIMING 认领中，CLAIMED 已认领，CLOSED 已下架。
+失物由拾到者发布，核心字段为 title、categoryId、color、brand、location、foundTime、description、imageUrl（可选，图片地址来自上传接口返回值）。状态取值 OPEN 待认领，CLAIMING 认领中，CLAIMED 已认领，CLOSED 已下架。
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -111,7 +120,7 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 
 ## 寻物 /api/seek-posts
 
-寻物由失主发布，核心字段为 title、description、locationHint、lostTime。状态取值 SEARCHING 寻找中，FOUND 已找回，CLOSED 已关闭。
+寻物由失主发布，核心字段为 title、description、imageUrl（可选）、locationHint、lostTime。状态取值 SEARCHING 寻找中，FOUND 已找回，CLOSED 已关闭。
 
 | 方法 | 路径 | 说明 |
 |---|---|---|

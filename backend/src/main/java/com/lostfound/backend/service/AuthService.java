@@ -6,6 +6,7 @@ import com.lostfound.backend.common.BusinessException;
 import com.lostfound.backend.dto.AuthDtos.LoginRequest;
 import com.lostfound.backend.dto.AuthDtos.LoginResponse;
 import com.lostfound.backend.dto.AuthDtos.RegisterRequest;
+import com.lostfound.backend.dto.AuthDtos.UpdateProfileRequest;
 import com.lostfound.backend.dto.AuthDtos.UserView;
 import com.lostfound.backend.entity.SysUser;
 import com.lostfound.backend.repository.SysUserRepository;
@@ -57,5 +58,17 @@ public class AuthService {
         SysUser user = userRepository.findById(userId)
                 .orElseThrow(() -> BusinessException.unauthorized("用户不存在"));
         return UserView.from(user);
+    }
+
+    @Transactional
+    public UserView updateMe(UpdateProfileRequest request) {
+        Long userId = UserContext.require().id();
+        SysUser user = userRepository.findById(userId)
+                .orElseThrow(() -> BusinessException.unauthorized("用户不存在"));
+        String nickname = request.nickname();
+        user.setNickname(nickname == null || nickname.isBlank() ? null : nickname.trim());
+        String phone = request.phone();
+        user.setPhone(phone == null || phone.isBlank() ? null : phone.trim());
+        return UserView.from(userRepository.save(user));
     }
 }

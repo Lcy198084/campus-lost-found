@@ -73,11 +73,16 @@ async function submit() {
 <template>
   <el-dialog
     :model-value="modelValue"
-    title="申请认领"
     width="min(520px, 92vw)"
     :close-on-click-modal="false"
     @update:model-value="onVisibleChange"
   >
+    <template #header>
+      <div class="dialog-head">
+        <span class="dialog-kicker mono">[ 申请认领 · CLAIM ]</span>
+        <span class="dialog-title serif">认领核验</span>
+      </div>
+    </template>
     <div v-if="itemTitle" class="claim-item">
       申请认领：<strong>{{ itemTitle }}</strong>
     </div>
@@ -108,6 +113,26 @@ async function submit() {
 </template>
 
 <style scoped>
+.dialog-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dialog-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--lf-amber);
+}
+
+.dialog-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--lf-text);
+}
+
 .claim-item {
   margin-bottom: 12px;
   font-size: 15px;

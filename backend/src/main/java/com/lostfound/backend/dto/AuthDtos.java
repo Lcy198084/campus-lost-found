@@ -29,6 +29,11 @@ public final class AuthDtos {
             @NotBlank(message = "不能为空") String password) {
     }
 
+    public record UpdateProfileRequest(
+            @Size(max = 50, message = "长度不能超过50") String nickname,
+            @Size(max = 20, message = "长度不能超过20") String phone) {
+    }
+
     public record UserView(Long id, String username, String nickname, String phone, String role, LocalDateTime createdAt) {
 
         public static UserView from(SysUser user) {

@@ -8,6 +8,7 @@ public class AppProperties {
     private final Jwt jwt = new Jwt();
     private final Ai ai = new Ai();
     private final Match match = new Match();
+    private final Upload upload = new Upload();
 
     public Jwt getJwt() {
         return jwt;
@@ -19,6 +20,22 @@ public class AppProperties {
 
     public Match getMatch() {
         return match;
+    }
+
+    public Upload getUpload() {
+        return upload;
+    }
+
+    public static class Upload {
+        private String dir = "uploads";
+
+        public String getDir() {
+            return dir;
+        }
+
+        public void setDir(String dir) {
+            this.dir = dir;
+        }
     }
 
     public static class Jwt {

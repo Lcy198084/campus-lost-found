@@ -548,12 +548,12 @@ onUnmounted(() => {
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 14px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-muted);
 }
 
 .hot-label {
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.05em;
 }
 
@@ -598,7 +598,7 @@ onUnmounted(() => {
 }
 
 .hstat .cap {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-muted);
 }
 
@@ -717,7 +717,7 @@ onUnmounted(() => {
   background: rgba(18, 27, 48, 0.92);
   border: 1px solid #2b3b60;
   box-shadow: var(--lf-shadow);
-  font-size: 12.5px;
+  font-size: 13px;
   color: #d5def0;
   z-index: 3;
 }
@@ -738,7 +738,7 @@ onUnmounted(() => {
 .quote-bubble span {
   display: block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--lf-amber);
   text-align: right;
 }
@@ -801,7 +801,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 4px;
   color: var(--lf-amber);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   transition: color 0.18s ease;
@@ -884,7 +884,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
 }
 
@@ -933,7 +933,7 @@ onUnmounted(() => {
 }
 
 .on-duty {
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   color: var(--lf-text-muted);
 }
@@ -953,7 +953,7 @@ onUnmounted(() => {
 
 .keeper-name .role {
   font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--lf-text-muted);
   margin-left: 8px;
@@ -974,7 +974,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--lf-text-secondary);
 }
 
@@ -1041,12 +1041,12 @@ onUnmounted(() => {
 
 .st-meta {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--lf-text-muted);
 }
 
 .side-empty {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-muted);
   line-height: 1.7;
 }
@@ -1063,14 +1063,14 @@ onUnmounted(() => {
 .guide-list li {
   display: flex;
   gap: 9px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-secondary);
   line-height: 1.65;
 }
 
 .guide-list li span {
   color: var(--lf-amber);
-  font-size: 11.5px;
+  font-size: 12px;
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -1111,7 +1111,7 @@ onUnmounted(() => {
 }
 
 .cat-name {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--lf-text);
   white-space: nowrap;
@@ -1142,7 +1142,7 @@ onUnmounted(() => {
 }
 
 .step-no {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--lf-amber);
@@ -1284,7 +1284,7 @@ onUnmounted(() => {
 
   .float-item {
     padding: 6px 9px 6px 7px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .fi-3 {
@@ -1294,7 +1294,7 @@ onUnmounted(() => {
 
   .quote-bubble {
     max-width: 185px;
-    font-size: 11.5px;
+    font-size: 12px;
     top: 0;
   }
 

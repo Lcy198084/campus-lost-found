@@ -33,6 +33,9 @@ public class SeekPost {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
+
     @Column(name = "location_hint", length = 100)
     private String locationHint;
 

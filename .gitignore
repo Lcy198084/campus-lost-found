@@ -23,6 +23,7 @@ __pycache__/
 
 # Runtime data
 data/
+backend/uploads/
 ai-service/models/
 logs/
 *.log

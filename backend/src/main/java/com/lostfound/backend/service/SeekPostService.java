@@ -57,6 +57,7 @@ public class SeekPostService {
         post.setUserId(UserContext.require().id());
         post.setTitle(request.title().trim());
         post.setDescription(request.description().trim());
+        post.setImageUrl(trimToNull(request.imageUrl()));
         post.setLocationHint(trimToNull(request.locationHint()));
         post.setLostTime(request.lostTime());
         post.setStatus("SEARCHING");
@@ -173,6 +174,7 @@ public class SeekPostService {
                 userNames.get(post.getUserId()),
                 post.getTitle(),
                 post.getDescription(),
+                post.getImageUrl(),
                 post.getLocationHint(),
                 post.getLostTime(),
                 post.getStatus(),

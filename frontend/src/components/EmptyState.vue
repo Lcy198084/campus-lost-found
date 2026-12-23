@@ -54,7 +54,7 @@ withDefaults(
 
 .empty-sub {
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-muted);
   max-width: 380px;
 }

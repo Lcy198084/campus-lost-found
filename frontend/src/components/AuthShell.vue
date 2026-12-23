@@ -124,8 +124,8 @@ const points = [
 }
 
 .brand-sub {
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   color: var(--lf-text-muted);
 }
 
@@ -147,7 +147,7 @@ const points = [
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--lf-text-muted);
   flex-wrap: wrap;
 }
@@ -256,7 +256,7 @@ const points = [
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--lf-amber-strong);
   border: 1px solid rgba(255, 180, 84, 0.32);
@@ -332,7 +332,7 @@ const points = [
 }
 
 .pt-no {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--lf-amber);
   border: 1px solid rgba(255, 180, 84, 0.35);
@@ -352,7 +352,7 @@ const points = [
 }
 
 .points p {
-  font-size: 12.5px;
+  font-size: 13px;
   color: #93a0bb;
   line-height: 1.6;
 }
@@ -374,7 +374,7 @@ const points = [
 }
 
 .quote-by {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
   letter-spacing: 0.04em;
 }

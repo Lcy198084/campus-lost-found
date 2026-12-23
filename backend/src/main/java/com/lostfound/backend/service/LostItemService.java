@@ -200,6 +200,7 @@ public class LostItemService {
                 item.getLocation(),
                 item.getFoundTime(),
                 item.getDescription(),
+                item.getImageUrl(),
                 item.getStatus(),
                 item.getCreatedAt(),
                 item.getUpdatedAt())).toList();
@@ -220,6 +221,7 @@ public class LostItemService {
         item.setLocation(trimToNull(request.location()));
         item.setFoundTime(request.foundTime());
         item.setDescription(trimToNull(request.description()));
+        item.setImageUrl(trimToNull(request.imageUrl()));
     }
 
     private static void putIfPresent(Map<String, Object> map, String key, String value) {

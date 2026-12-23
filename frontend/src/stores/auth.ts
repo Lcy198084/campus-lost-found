@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { fetchMe, login as apiLogin, register as apiRegister } from '../api/auth'
+import { fetchMe, login as apiLogin, register as apiRegister, updateProfile as apiUpdateProfile } from '../api/auth'
 import { ApiError, TOKEN_KEY, USER_KEY } from '../api/http'
 import type { LoginPayload, LoginResponse, RegisterPayload, UserView } from '../api/types'
 
@@ -64,6 +64,13 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem(USER_KEY)
   }
 
+  async function updateProfile(payload: { nickname?: string; phone?: string }) {
+    const me = await apiUpdateProfile(payload)
+    user.value = me
+    localStorage.setItem(USER_KEY, JSON.stringify(me))
+    return me
+  }
+
   return {
     token,
     user,
@@ -75,5 +82,6 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     loadMe,
     logoutLocal,
+    updateProfile,
   }
 })

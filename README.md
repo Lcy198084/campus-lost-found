@@ -26,7 +26,12 @@ cd frontend; npm install; npm run dev
 
 # 4. AI 服务
 cd ai-service; uv sync; uv run flask --app app run --port 5000
+
+# 5. 演示数据（可选，答辩演示前执行，写入 4 个演示账号、8 条失物、3 条悬赏并触发匹配）
+cd ai-service; uv run python ../scripts/seed_demo.py
 ```
+
+图片上传保存在 backend/uploads（已忽略），由后端 /uploads/** 提供访问；Vite 开发服务器已代理 /api 与 /uploads 到 8080。
 
 默认账号：MySQL `127.0.0.1:3307`，`root / root123456`，数据库 `lost_found`（宿主机 3306 已被本机 MySQL80 服务占用，所以映射到 3307），Redis `localhost:6379` 无密码。
 

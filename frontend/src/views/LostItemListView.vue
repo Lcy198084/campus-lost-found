@@ -201,7 +201,7 @@ onMounted(() => {
 
 .kicker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--lf-amber);
@@ -251,7 +251,7 @@ onMounted(() => {
   background: var(--lf-amber-soft);
   border: 1px solid rgba(255, 180, 84, 0.4);
   color: var(--lf-amber-strong);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .list-wrap {

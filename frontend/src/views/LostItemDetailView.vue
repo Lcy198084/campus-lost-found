@@ -143,10 +143,20 @@ onMounted(load)
 
     <div v-else class="detail-layout">
       <div class="panel main-card">
-        <div class="detail-cover" :style="{ background: `linear-gradient(120deg, ${meta.from}, ${meta.to})` }">
+        <div
+          class="detail-cover"
+          :class="{ 'has-photo': item.imageUrl }"
+          :style="item.imageUrl ? undefined : { background: `linear-gradient(120deg, ${meta.from}, ${meta.to})` }"
+        >
+          <template v-if="item.imageUrl">
+            <img :src="item.imageUrl" class="cover-photo" alt="物品照片" />
+            <span class="cover-shade"></span>
+          </template>
           <div class="cover-left">
             <span class="cover-icon">
-              <el-icon :size="24" :style="{ color: meta.color }"><component :is="meta.icon" /></el-icon>
+              <el-icon :size="24" :style="{ color: item.imageUrl ? '#ffc97a' : meta.color }">
+                <component :is="meta.icon" />
+              </el-icon>
             </span>
             <div>
               <div class="cover-cat">{{ item.categoryName || '未分类' }}</div>
@@ -156,7 +166,7 @@ onMounted(load)
           <span class="cover-status">
             <i :style="{ background: dot, boxShadow: `0 0 8px ${dot}` }"></i>{{ status.label }}
           </span>
-          <el-icon class="cover-big" :size="128" :style="{ color: meta.color }">
+          <el-icon v-if="!item.imageUrl" class="cover-big" :size="128" :style="{ color: meta.color }">
             <component :is="meta.icon" />
           </el-icon>
         </div>
@@ -285,6 +295,24 @@ onMounted(load)
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+.detail-cover.has-photo {
+  height: 260px;
+}
+
+.cover-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.55) 0%, rgba(6, 10, 20, 0.1) 45%, rgba(6, 10, 20, 0.55) 100%);
+}
+
 .cover-left {
   position: relative;
   z-index: 1;
@@ -311,7 +339,7 @@ onMounted(load)
 }
 
 .cover-sub {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: rgba(222, 231, 247, 0.62);
   margin-top: 2px;
@@ -367,7 +395,7 @@ onMounted(load)
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
 }
 
@@ -379,7 +407,7 @@ onMounted(load)
 .mini-ava {
   background: rgba(255, 180, 84, 0.16);
   color: var(--lf-amber-strong);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -424,7 +452,7 @@ onMounted(load)
 }
 
 .info-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--lf-text-muted);
 }
@@ -462,7 +490,7 @@ onMounted(load)
 }
 
 .publisher-role {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
   letter-spacing: 0.04em;
 }
@@ -511,7 +539,7 @@ onMounted(load)
 }
 
 .tip-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--lf-amber);

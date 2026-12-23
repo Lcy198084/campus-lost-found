@@ -279,6 +279,7 @@ onUnmounted(stopPolling)
         </div>
 
         <div class="post-desc">{{ post.description }}</div>
+        <img v-if="post.imageUrl" :src="post.imageUrl" class="post-photo" alt="参考照片" />
       </div>
 
       <div class="matches-head">
@@ -457,7 +458,7 @@ onUnmounted(stopPolling)
   flex-wrap: wrap;
   gap: 6px 20px;
   color: var(--lf-text-muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .meta-item {
@@ -484,6 +485,18 @@ onUnmounted(stopPolling)
   padding: 16px 18px;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.post-photo {
+  display: block;
+  margin-top: 14px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--lf-border);
+  background: #0c1324;
 }
 
 .matches-head {
@@ -592,7 +605,7 @@ onUnmounted(stopPolling)
 
 .scan-sub {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   color: var(--lf-cyan);
   opacity: 0.8;
@@ -615,13 +628,13 @@ onUnmounted(stopPolling)
   background: var(--lf-amber-soft);
   border: 1px solid rgba(255, 180, 84, 0.3);
   color: var(--lf-amber-strong);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .result-hint {
   font-weight: 500;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--lf-text-secondary);
 }
 
@@ -654,7 +667,7 @@ onUnmounted(stopPolling)
   border: 1px solid rgba(255, 180, 84, 0.42);
   color: var(--lf-amber-strong);
   font-weight: 800;
-  font-size: 12.5px;
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -712,7 +725,7 @@ onUnmounted(stopPolling)
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--lf-text-secondary);
   background: rgba(30, 42, 71, 0.65);
   border: 1px solid #243355;
@@ -749,7 +762,7 @@ onUnmounted(stopPolling)
 }
 
 .score-cap {
-  font-size: 9.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
   margin-top: 2px;
   font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -783,7 +796,7 @@ onUnmounted(stopPolling)
     background: var(--lf-amber-soft);
     border: 1px solid rgba(255, 180, 84, 0.42);
     color: var(--lf-amber-strong);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
   }
 

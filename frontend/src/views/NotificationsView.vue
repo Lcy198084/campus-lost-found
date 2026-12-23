@@ -141,7 +141,7 @@ onMounted(() => {
 
 .kicker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--lf-amber);
@@ -207,7 +207,7 @@ onMounted(() => {
 
 .type-chip {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 9px;
   border-radius: 6px;
@@ -254,7 +254,7 @@ onMounted(() => {
 }
 
 .notif-time {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--lf-text-muted);
   white-space: nowrap;
   flex-shrink: 0;

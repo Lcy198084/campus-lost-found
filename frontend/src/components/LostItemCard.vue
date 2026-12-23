@@ -21,7 +21,14 @@ const isNew = computed(() => {
 
 <template>
   <RouterLink :to="`/lost-items/${item.id}`" class="item-card">
-    <div class="cover" :style="{ background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` }">
+    <div
+      class="cover"
+      :style="item.imageUrl ? undefined : { background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` }"
+    >
+      <template v-if="item.imageUrl">
+        <img :src="item.imageUrl" class="cover-img" alt="" />
+        <span class="cover-shade"></span>
+      </template>
       <span class="cover-cat">
         <el-icon :size="13" :style="{ color: meta.color }"><component :is="meta.icon" /></el-icon>
         {{ item.categoryName || '未分类' }}
@@ -29,7 +36,7 @@ const isNew = computed(() => {
       <span class="cover-status">
         <i :style="{ background: dot, boxShadow: `0 0 8px ${dot}` }"></i>{{ status.label }}
       </span>
-      <el-icon class="cover-icon" :size="82" :style="{ color: meta.color }">
+      <el-icon v-if="!item.imageUrl" class="cover-icon" :size="82" :style="{ color: meta.color }">
         <component :is="meta.icon" />
       </el-icon>
       <span class="cover-serial mono">{{ serial }}</span>
@@ -96,7 +103,7 @@ const isNew = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #dbe4f5;
   background: rgba(8, 13, 26, 0.55);
@@ -115,7 +122,7 @@ const isNew = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #dbe4f5;
   background: rgba(8, 13, 26, 0.6);
@@ -131,6 +138,20 @@ const isNew = computed(() => {
   border-radius: 50%;
 }
 
+.cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.5) 0%, rgba(6, 10, 20, 0.05) 45%, rgba(6, 10, 20, 0.6) 100%);
+}
+
 .cover-icon {
   position: absolute;
   right: 12px;
@@ -142,15 +163,17 @@ const isNew = computed(() => {
 
 .cover-serial {
   position: absolute;
+  z-index: 1;
   left: 12px;
   bottom: 9px;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.05em;
-  color: rgba(219, 228, 245, 0.55);
+  color: rgba(219, 228, 245, 0.72);
 }
 
 .sticker-new {
   position: absolute;
+  z-index: 1;
   right: 12px;
   bottom: 8px;
   width: 24px;
@@ -158,7 +181,7 @@ const isNew = computed(() => {
   border-radius: 8px;
   background: var(--lf-red);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -249,7 +272,7 @@ const isNew = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-secondary);
   min-width: 0;
 }
@@ -260,7 +283,7 @@ const isNew = computed(() => {
   border-radius: 50%;
   background: rgba(255, 180, 84, 0.16);
   color: var(--lf-amber-strong);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -269,7 +292,7 @@ const isNew = computed(() => {
 }
 
 .go {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--lf-text-muted);
   white-space: nowrap;

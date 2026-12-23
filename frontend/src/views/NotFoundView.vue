@@ -42,7 +42,7 @@ const router = useRouter()
 
 .nf-code {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   color: var(--lf-amber);
@@ -64,7 +64,7 @@ const router = useRouter()
 .nf-quote span {
   display: block;
   margin-top: 4px;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--lf-text-muted);
   letter-spacing: 0.05em;
 }

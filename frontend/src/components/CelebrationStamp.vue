@@ -129,7 +129,7 @@ onUnmounted(() => {
 
 .celebrate-sub {
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--lf-text-secondary);
   font-family: var(--lf-font-mono);
   letter-spacing: 0.04em;

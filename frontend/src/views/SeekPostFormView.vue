@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { createSeekPost } from '../api/seekPosts'
 import type { SeekPostPayload } from '../api/types'
+import ImagePicker from '../components/ImagePicker.vue'
 
 const router = useRouter()
 
@@ -13,11 +14,13 @@ const loading = ref(false)
 const form = reactive<{
   title: string
   description: string
+  imageUrl: string
   locationHint: string
   lostTime: string
 }>({
   title: '',
   description: '',
+  imageUrl: '',
   locationHint: '',
   lostTime: '',
 })
@@ -45,6 +48,7 @@ async function submit() {
   const payload: SeekPostPayload = {
     title: form.title.trim(),
     description: form.description.trim(),
+    imageUrl: form.imageUrl || null,
     locationHint: form.locationHint.trim() || null,
     lostTime: form.lostTime || null,
   }
@@ -110,13 +114,17 @@ async function submit() {
           </el-form-item>
         </div>
 
-        <el-alert
-          type="info"
-          :closable="false"
-          show-icon
-          title="发布后小守会立刻去招领处翻找相似的失物，结果通常几秒内出现在详情页，有新线索也会通过消息通知你"
-          class="form-tip"
-        />
+        <el-form-item label="参考照片（选填）" prop="imageUrl">
+          <ImagePicker
+            v-model="form.imageUrl"
+            hint="有物品的照片就更好找了；支持 JPG、PNG、WEBP，不超过 5MB"
+          />
+        </el-form-item>
+
+        <div class="night-tip">
+          <span class="tip-label mono">[ 守夜人提示 ]</span>
+          <p>发布后小守会立刻去招领处翻找相似的失物，结果通常几秒内出现在详情页，有新线索也会通过消息通知你。</p>
+        </div>
 
         <div class="form-actions">
           <el-button size="large" @click="router.back()">取消</el-button>
@@ -141,7 +149,7 @@ async function submit() {
 
 .kicker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--lf-amber);
@@ -166,9 +174,27 @@ async function submit() {
   min-width: 0;
 }
 
-.form-tip {
-  border-radius: 10px;
-  margin-top: 4px;
+.night-tip {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0e1628;
+  border: 1px dashed var(--lf-border);
+}
+
+.tip-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--lf-amber);
+  margin-bottom: 4px;
+}
+
+.night-tip p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lf-text-secondary);
 }
 
 .form-actions {

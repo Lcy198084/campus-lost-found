@@ -5,6 +5,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { listCategories } from '../api/categories'
 import { createLostItem, getLostItem, updateLostItem } from '../api/lostItems'
 import type { CategoryView, LostItemPayload } from '../api/types'
+import ImagePicker from '../components/ImagePicker.vue'
 import { toDateTimeInput } from '../utils/format'
 
 const route = useRoute()
@@ -26,6 +27,7 @@ const form = reactive<{
   location: string
   foundTime: string
   description: string
+  imageUrl: string
 }>({
   title: '',
   categoryId: undefined,
@@ -34,6 +36,7 @@ const form = reactive<{
   location: '',
   foundTime: '',
   description: '',
+  imageUrl: '',
 })
 
 const rules: FormRules = {
@@ -60,6 +63,7 @@ async function submit() {
     location: form.location.trim() || null,
     foundTime: form.foundTime || null,
     description: form.description.trim() || null,
+    imageUrl: form.imageUrl || null,
   }
   loading.value = true
   try {
@@ -87,6 +91,7 @@ onMounted(async () => {
       form.location = item.location ?? ''
       form.foundTime = toDateTimeInput(item.foundTime)
       form.description = item.description ?? ''
+      form.imageUrl = item.imageUrl ?? ''
     }
   } catch {
     // 错误提示由请求拦截器统一处理
@@ -174,13 +179,17 @@ onMounted(async () => {
           />
         </el-form-item>
 
-        <el-alert
-          type="info"
-          :closable="false"
-          show-icon
-          title="提交后，正在寻找失物的同学就能在失物招领里看到这件物品"
-          class="form-tip"
-        />
+        <el-form-item label="物品照片（选填）" prop="imageUrl">
+          <ImagePicker
+            v-model="form.imageUrl"
+            hint="拍一张物品的照片，失主一眼就能认出来；支持 JPG、PNG、WEBP，不超过 5MB"
+          />
+        </el-form-item>
+
+        <div class="night-tip">
+          <span class="tip-label mono">[ 守夜人提示 ]</span>
+          <p>提交后，正在寻找失物的同学就能在失物招领里看到这件物品，小守也会把它推荐给正在寻找的悬赏。</p>
+        </div>
 
         <div class="form-actions">
           <el-button size="large" @click="router.back()">取消</el-button>
@@ -207,7 +216,7 @@ onMounted(async () => {
 
 .kicker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--lf-amber);
@@ -232,9 +241,27 @@ onMounted(async () => {
   min-width: 0;
 }
 
-.form-tip {
-  border-radius: 10px;
-  margin-top: 4px;
+.night-tip {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0e1628;
+  border: 1px dashed var(--lf-border);
+}
+
+.tip-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--lf-amber);
+  margin-bottom: 4px;
+}
+
+.night-tip p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lf-text-secondary);
 }
 
 .form-actions {

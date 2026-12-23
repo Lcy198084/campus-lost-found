@@ -22,7 +22,9 @@ public final class LostItemDtos {
             String location,
             LocalDateTime foundTime,
             @Size(max = 1000, message = "长度不能超过1000")
-            String description) {
+            String description,
+            @Size(max = 255, message = "长度不能超过255")
+            String imageUrl) {
     }
 
     public record StatusRequest(@NotBlank(message = "不能为空") String status) {
@@ -40,6 +42,7 @@ public final class LostItemDtos {
             String location,
             LocalDateTime foundTime,
             String description,
+            String imageUrl,
             String status,
             LocalDateTime createdAt,
             LocalDateTime updatedAt) {

@@ -12,3 +12,7 @@ export function register(payload: RegisterPayload) {
 export function fetchMe() {
   return http.get<UserView>('/auth/me', undefined, { silent: true })
 }
+
+export function updateProfile(payload: { nickname?: string; phone?: string }) {
+  return http.put<UserView>('/auth/me', payload)
+}

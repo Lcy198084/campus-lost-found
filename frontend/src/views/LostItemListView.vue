@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { listCategories } from '../api/categories'
 import { listLostItems } from '../api/lostItems'
 import type { CategoryView, LostItemView } from '../api/types'
+import EmptyState from '../components/EmptyState.vue'
 import LostItemCard from '../components/LostItemCard.vue'
 import { LOST_STATUS_OPTIONS } from '../utils/format'
 
@@ -107,8 +108,9 @@ onMounted(() => {
   <div class="page-container fade-up">
     <div class="page-heading">
       <div>
+        <span class="kicker mono">[ 招领处 · LOST &amp; FOUND ]</span>
         <h2>失物招领</h2>
-        <p>这里是拾到物品的同学登记的失物信息，找到你的物品后可以提交认领申请</p>
+        <p>这里是拾到物品的同学登记的失物，找到你的东西后可以提交认领，说清楚只有物主才知道的细节</p>
       </div>
       <el-button type="primary" @click="router.push('/lost-items/new')">
         <el-icon class="mr-1"><Plus /></el-icon>登记失物
@@ -147,7 +149,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div class="result-line">
+    <div class="result-line mono">
       <span>共 <strong>{{ total }}</strong> 件失物</span>
       <span v-if="hasFilter" class="filter-hint">已应用筛选条件</span>
     </div>
@@ -157,10 +159,25 @@ onMounted(() => {
         <LostItemCard v-for="item in items" :key="item.id" :item="item" />
       </div>
       <div v-else-if="!loading" class="panel empty-panel">
-        <el-empty :description="hasFilter ? '没有找到符合条件的失物，换个关键词试试' : '还没有登记的失物'">
-          <el-button v-if="hasFilter" @click="reset">清空筛选条件</el-button>
+        <EmptyState
+          v-if="hasFilter"
+          text="没找到符合条件的失物"
+          sub="换个关键词，或者清空筛选条件再翻翻看"
+          pose="search"
+          :size="120"
+        >
+          <el-button @click="reset">清空筛选条件</el-button>
           <el-button type="primary" @click="router.push('/lost-items/new')">登记失物</el-button>
-        </el-empty>
+        </EmptyState>
+        <EmptyState
+          v-else
+          text="招领处现在空空如也"
+          sub="还没有人登记失物，捡到东西的话可以来发第一条"
+          pose="box"
+          :size="120"
+        >
+          <el-button type="primary" @click="router.push('/lost-items/new')">登记失物</el-button>
+        </EmptyState>
       </div>
     </div>
 
@@ -180,6 +197,15 @@ onMounted(() => {
 <style scoped>
 .mr-1 {
   margin-right: 5px;
+}
+
+.kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--lf-amber);
+  margin-bottom: 8px;
 }
 
 .toolbar {
@@ -210,22 +236,22 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   margin: 18px 2px 16px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--lf-text-muted);
 }
 
 .result-line strong {
-  color: var(--lf-text);
+  color: var(--lf-amber-strong);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .filter-hint {
   padding: 1px 9px;
-  border-radius: 999px;
-  background: var(--lf-primary-soft);
-  color: var(--lf-primary-ink);
-  font-size: 12px;
+  border-radius: 6px;
+  background: var(--lf-amber-soft);
+  border: 1px solid rgba(255, 180, 84, 0.4);
+  color: var(--lf-amber-strong);
+  font-size: 11px;
 }
 
 .list-wrap {
@@ -233,7 +259,7 @@ onMounted(() => {
 }
 
 .empty-panel {
-  padding: 32px 0;
+  padding: 10px 0;
 }
 
 @media (max-width: 768px) {

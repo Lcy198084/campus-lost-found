@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { changeLostItemStatus, deleteLostItem, getLostItem } from '../api/lostItems'
 import type { LostItemView } from '../api/types'
 import ClaimDialog from '../components/ClaimDialog.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useAuthStore } from '../stores/auth'
 import { categoryMeta, statusDot } from '../utils/categoryMeta'
 import { formatDateTime, lostStatus } from '../utils/format'
@@ -23,6 +24,7 @@ const itemId = computed(() => Number(route.params.id))
 const status = computed(() => lostStatus(item.value?.status))
 const meta = computed(() => categoryMeta(item.value?.categoryName))
 const dot = computed(() => statusDot(status.value.type))
+const serial = computed(() => String(item.value?.id ?? 0).padStart(6, '0'))
 
 const isOwner = computed(() =>
   Boolean(item.value && auth.user && (auth.isAdmin || auth.user.id === item.value.publisherId)),
@@ -74,7 +76,7 @@ async function toggleOffShelf() {
   try {
     await ElMessageBox.confirm(
       offShelf
-        ? '下架后该失物不再展示在失物招领列表中，确定下架吗？'
+        ? '下架后该失物不再展示在失物招领中，确定下架吗？'
         : '重新上架后失物会恢复展示，并重新为寻物的同学提供线索，确定上架吗？',
       offShelf ? '下架失物' : '重新上架',
       { type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消' },
@@ -125,7 +127,7 @@ onMounted(load)
   <div class="page-container fade-up">
     <div class="back-row">
       <el-button text @click="router.back()">
-        <el-icon class="mr-1"><ArrowLeft /></el-icon>返回
+        <el-icon class="mr-1"><ArrowLeft /></el-icon>返回招领处
       </el-button>
     </div>
 
@@ -134,11 +136,9 @@ onMounted(load)
     </div>
 
     <div v-else-if="notFound || !item" class="panel">
-      <el-result icon="warning" title="失物不存在" sub-title="该失物可能已被删除或下架">
-        <template #extra>
-          <el-button type="primary" @click="router.push('/lost-items')">返回失物招领</el-button>
-        </template>
-      </el-result>
+      <EmptyState text="这件失物不见了" sub="它可能已经被删除或下架了，去招领处翻翻别的吧" pose="oops" :size="136">
+        <el-button type="primary" @click="router.push('/lost-items')">返回失物招领</el-button>
+      </EmptyState>
     </div>
 
     <div v-else class="detail-layout">
@@ -146,37 +146,40 @@ onMounted(load)
         <div class="detail-cover" :style="{ background: `linear-gradient(120deg, ${meta.from}, ${meta.to})` }">
           <div class="cover-left">
             <span class="cover-icon">
-              <el-icon :size="24"><component :is="meta.icon" /></el-icon>
+              <el-icon :size="24" :style="{ color: meta.color }"><component :is="meta.icon" /></el-icon>
             </span>
             <div>
               <div class="cover-cat">{{ item.categoryName || '未分类' }}</div>
-              <div class="cover-sub">失物登记信息</div>
+              <div class="cover-sub mono">No.{{ serial }} · LOST ITEM</div>
             </div>
           </div>
           <span class="cover-status">
-            <i :style="{ background: dot }"></i>{{ status.label }}
+            <i :style="{ background: dot, boxShadow: `0 0 8px ${dot}` }"></i>{{ status.label }}
           </span>
-          <el-icon class="cover-big" :size="126" :style="{ color: meta.color }">
+          <el-icon class="cover-big" :size="128" :style="{ color: meta.color }">
             <component :is="meta.icon" />
           </el-icon>
         </div>
 
         <div class="detail-body">
-          <h1>{{ item.title }}</h1>
-          <p class="publish-line">
-            由 {{ item.publisherName || '匿名用户' }} 发布于 {{ formatDateTime(item.createdAt) }}
-          </p>
-
-          <div class="block">
-            <h3>物品描述</h3>
-            <p class="desc-text">{{ item.description || '发布者未填写详细描述' }}</p>
+          <h1 class="serif">{{ item.title }}</h1>
+          <div class="thread-byline mono">
+            <el-avatar :size="24" class="mini-ava">{{ (item.publisherName || '匿').slice(0, 1) }}</el-avatar>
+            <span>楼主 {{ item.publisherName || '匿名用户' }}</span>
+            <i>·</i>
+            <span>发表于 {{ formatDateTime(item.createdAt) }}</span>
           </div>
 
           <div class="block">
-            <h3>物品信息</h3>
+            <h3 class="serif">[ 物品描述 ]</h3>
+            <p class="desc-text">{{ item.description || '楼主没有填写详细描述' }}</p>
+          </div>
+
+          <div class="block">
+            <h3 class="serif">[ 物品信息 ]</h3>
             <div class="info-grid">
               <div v-for="row in infoRows" :key="row.label" class="info-cell">
-                <span class="info-label">{{ row.label }}</span>
+                <span class="info-label mono">{{ row.label }}</span>
                 <span class="info-value">{{ row.value }}</span>
               </div>
             </div>
@@ -189,7 +192,7 @@ onMounted(load)
           <el-avatar :size="44" class="avatar">{{ (item.publisherName || '用').slice(0, 1) }}</el-avatar>
           <div>
             <div class="publisher-name">{{ item.publisherName || '匿名用户' }}</div>
-            <div class="publisher-role">失物发布者</div>
+            <div class="publisher-role mono">楼主 · 拾到者</div>
           </div>
         </div>
 
@@ -220,7 +223,7 @@ onMounted(load)
 
         <template v-else>
           <p class="claim-hint">
-            如果你确定这是你丢失的物品，请描述物品的细节特征完成核验，发布者审核通过后即可领取。
+            如果它真的是你丢的东西，说说只有物主才知道的细节，比如划痕、贴纸、刻字。发布者确认后就能取回。
           </p>
           <el-button v-if="canClaim" type="primary" size="large" class="claim-btn" @click="openClaim">
             {{ auth.isLoggedIn ? '申请认领' : '登录后申请认领' }}
@@ -233,9 +236,9 @@ onMounted(load)
           </el-button>
         </template>
 
-        <div class="safety-tip">
-          <el-icon><InfoFilled /></el-icon>
-          <span>认领过程中请勿提前透露关键特征，建议线下核验后领取</span>
+        <div class="night-tip">
+          <div class="tip-title mono">[ 守夜人提示 ]</div>
+          <p>认领时请描述只有物主才知道的细节，关键特征不要提前公开，建议线下核验后再领取。</p>
         </div>
       </aside>
     </div>
@@ -279,6 +282,7 @@ onMounted(load)
   height: 132px;
   padding: 22px 26px;
   overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .cover-left {
@@ -293,38 +297,41 @@ onMounted(load)
   width: 46px;
   height: 46px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(8, 13, 26, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
 }
 
 .cover-cat {
   font-size: 15px;
   font-weight: 700;
-  color: #2b303b;
+  color: #eef2fb;
 }
 
 .cover-sub {
-  font-size: 12px;
-  color: #5f6774;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(222, 231, 247, 0.62);
+  margin-top: 2px;
 }
 
 .cover-status {
   position: absolute;
   z-index: 1;
-  top: 22px;
-  right: 24px;
+  top: 20px;
+  right: 22px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(8, 13, 26, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 4px 11px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: #2b303b;
+  color: #dbe4f5;
 }
 
 .cover-status i {
@@ -335,12 +342,11 @@ onMounted(load)
 
 .cover-big {
   position: absolute;
-  right: 28px;
-  bottom: -34px;
+  right: 26px;
+  bottom: -36px;
   opacity: 0.2;
   transform: rotate(-10deg);
   pointer-events: none;
-  color: #475467;
 }
 
 .detail-body {
@@ -348,16 +354,33 @@ onMounted(load)
 }
 
 .detail-body h1 {
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  color: var(--lf-text);
 }
 
-.publish-line {
-  margin-top: 8px;
-  font-size: 13px;
+.thread-byline {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
   color: var(--lf-text-muted);
+}
+
+.thread-byline i {
+  font-style: normal;
+  opacity: 0.5;
+}
+
+.mini-ava {
+  background: rgba(255, 180, 84, 0.16);
+  color: var(--lf-amber-strong);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .block {
@@ -365,20 +388,21 @@ onMounted(load)
 }
 
 .block h3 {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
   margin-bottom: 10px;
   color: var(--lf-text);
 }
 
 .desc-text {
-  color: #333a46;
+  color: #cbd5e8;
   font-size: 14.5px;
   line-height: 1.85;
   white-space: pre-wrap;
   word-break: break-word;
-  background: #f8f9fb;
-  border: 1px solid var(--lf-border-soft);
+  background: #0e1628;
+  border: 1px solid var(--lf-border);
   border-radius: 12px;
   padding: 16px 18px;
 }
@@ -392,15 +416,16 @@ onMounted(load)
 .info-cell {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  background: #fafbfc;
-  border: 1px solid var(--lf-border-soft);
+  gap: 3px;
+  background: #0f1729;
+  border: 1px solid var(--lf-border);
   border-radius: 12px;
   padding: 11px 14px;
 }
 
 .info-label {
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--lf-text-muted);
 }
 
@@ -414,7 +439,7 @@ onMounted(load)
 .side-card {
   padding: 22px;
   position: sticky;
-  top: 84px;
+  top: 86px;
 }
 
 .publisher {
@@ -424,9 +449,9 @@ onMounted(load)
 }
 
 .avatar {
-  background: var(--lf-ink);
-  color: #fff;
-  font-weight: 700;
+  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  color: #221607;
+  font-weight: 800;
   font-size: 17px;
   flex-shrink: 0;
 }
@@ -437,19 +462,19 @@ onMounted(load)
 }
 
 .publisher-role {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--lf-text-muted);
+  letter-spacing: 0.04em;
 }
 
 .side-divider {
   height: 1px;
-  background: var(--lf-border-soft);
+  background: var(--lf-border);
   margin: 18px 0;
 }
 
 .owner-tip {
   margin-bottom: 14px;
-  border-radius: 10px;
 }
 
 .action-stack {
@@ -474,21 +499,29 @@ onMounted(load)
 .claim-btn {
   width: 100%;
   height: 46px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.safety-tip {
-  display: flex;
-  gap: 6px;
-  margin-top: 16px;
+.night-tip {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0e1628;
+  border: 1px dashed var(--lf-border);
+}
+
+.tip-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--lf-amber);
+  margin-bottom: 4px;
+}
+
+.night-tip p {
   font-size: 12px;
+  line-height: 1.7;
   color: var(--lf-text-muted);
-  line-height: 1.6;
-}
-
-.safety-tip .el-icon {
-  margin-top: 2px;
-  flex-shrink: 0;
 }
 
 @media (max-width: 900px) {
@@ -513,8 +546,8 @@ onMounted(load)
   }
 
   .cover-status {
-    top: 18px;
-    right: 16px;
+    top: 16px;
+    right: 14px;
   }
 }
 </style>

@@ -1,13 +1,24 @@
 <script setup lang="ts">
-import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
+import BotMark from './BotMark.vue'
+import KeeperGirl from './KeeperGirl.vue'
+import MascotBot from './MascotBot.vue'
+
+const points = [
+  { no: '01', title: '描述一下就能找', desc: '记不清准确名字也没关系，写清颜色、地点和特征就能搜到' },
+  { no: '02', title: '有新线索及时提醒', desc: '为你的寻物悬赏翻找相似失物，出现新线索第一时间通知你' },
+  { no: '03', title: '认领有核验', desc: '凭只有物主才知道的细节认领，经发布者确认，避免冒领误领' },
+]
 </script>
 
 <template>
   <div class="auth-shell">
     <section class="auth-panel">
       <RouterLink to="/" class="auth-brand">
-        <span class="brand-mark"><el-icon :size="17"><Search /></el-icon></span>
-        <span>校园失物招领</span>
+        <span class="brand-mark"><BotMark /></span>
+        <span class="brand-text">
+          <span class="brand-name serif">守夜人招领处</span>
+          <span class="brand-sub mono">NIGHT WATCH · LOST &amp; FOUND</span>
+        </span>
       </RouterLink>
 
       <div class="auth-center">
@@ -16,7 +27,7 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
         </div>
       </div>
 
-      <div class="auth-foot">
+      <div class="auth-foot mono">
         <RouterLink to="/" class="foot-link">
           <el-icon :size="12"><ArrowLeft /></el-icon>返回首页
         </RouterLink>
@@ -25,41 +36,41 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
     </section>
 
     <aside class="auth-aside">
-      <div class="aside-glow glow-one"></div>
-      <div class="aside-glow glow-two"></div>
+      <div class="aside-glow glow-amber"></div>
+      <div class="aside-glow glow-blue"></div>
+      <div class="aside-star st1"></div>
+      <div class="aside-star st2"></div>
+      <div class="aside-star st3"></div>
+      <div class="aside-star st4"></div>
 
       <div class="aside-top">
-        <span class="aside-tag">校园失物招领 · 校内服务</span>
-        <h2>丢了东西，<br /><span>先在这里找找。</span></h2>
-        <p class="aside-lead">全校同学的失物招领处。捡到东西的同学登记物品，丢了东西的同学写下描述，在这里碰个面。</p>
+        <span class="aside-tag mono"><i></i>[ 守夜人招领处 · 夜间在线 ]</span>
+        <h2 class="serif">夜深了，<br /><span>招领处还亮着灯。</span></h2>
+        <p class="aside-lead">全校同学的失物招领处。捡到东西的同学登记物品，丢了东西的同学写下悬赏，在这里碰个面。</p>
+      </div>
+
+      <div class="aside-visual" aria-hidden="true">
+        <div class="aside-bot">
+          <MascotBot pose="happy" />
+        </div>
+        <div class="aside-keeper">
+          <KeeperGirl />
+        </div>
       </div>
 
       <ul class="points">
-        <li>
-          <span class="pt-ic"><el-icon :size="17"><Search /></el-icon></span>
+        <li v-for="point in points" :key="point.no">
+          <span class="pt-no mono">{{ point.no }}</span>
           <div>
-            <strong>描述一下就能找</strong>
-            <p>记不清准确名字也没关系，写清颜色、地点和特征就能找到</p>
-          </div>
-        </li>
-        <li>
-          <span class="pt-ic"><el-icon :size="17"><Bell /></el-icon></span>
-          <div>
-            <strong>有新线索及时提醒</strong>
-            <p>为你的寻物启事查找相似失物，出现新线索第一时间通知你</p>
-          </div>
-        </li>
-        <li>
-          <span class="pt-ic"><el-icon :size="17"><CircleCheck /></el-icon></span>
-          <div>
-            <strong>认领有核验</strong>
-            <p>凭只有物主才知道的细节认领，经发布者确认，避免冒领误领</p>
+            <strong>{{ point.title }}</strong>
+            <p>{{ point.desc }}</p>
           </div>
         </li>
       </ul>
 
       <div class="aside-foot">
-        <span>免费使用</span><i></i><span>校园专属</span><i></i><span>认领核验</span>
+        <p class="quote serif">「凌晨两点，招领处还亮着灯。」</p>
+        <span class="quote-by mono">— 值班员 萤 · 助手 小守 NX-01</span>
       </div>
     </aside>
   </div>
@@ -69,8 +80,8 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
 .auth-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(420px, 1fr) minmax(440px, 1.06fr);
-  background: #fff;
+  grid-template-columns: minmax(420px, 1fr) minmax(460px, 1.08fr);
+  background: var(--lf-bg);
 }
 
 .auth-panel {
@@ -83,22 +94,39 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--lf-text);
   align-self: flex-start;
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: var(--lf-ink);
-  box-shadow: 0 4px 10px rgba(23, 24, 28, 0.24);
+  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  box-shadow: 0 6px 16px -6px rgba(255, 180, 84, 0.7);
+  padding: 3px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  gap: 3px;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--lf-text);
+}
+
+.brand-sub {
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--lf-text-muted);
 }
 
 .auth-center {
@@ -119,7 +147,7 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--lf-text-muted);
   flex-wrap: wrap;
 }
@@ -134,19 +162,20 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
 }
 
 .foot-link:hover {
-  color: var(--lf-primary);
+  color: var(--lf-amber-strong);
 }
 
 .auth-aside {
   position: relative;
   overflow: hidden;
-  background: #14151a;
+  background: #0e1528;
   color: #fff;
-  padding: 52px 56px 44px;
+  padding: 46px 52px 38px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 36px;
+  gap: 18px;
+  border-left: 1px solid var(--lf-border);
 }
 
 .aside-glow {
@@ -155,23 +184,68 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
   pointer-events: none;
 }
 
-.glow-one {
-  width: 420px;
-  height: 420px;
-  right: -140px;
-  top: -130px;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.42), transparent 68%);
+.glow-amber {
+  width: 460px;
+  height: 460px;
+  right: -120px;
+  bottom: -140px;
+  background: radial-gradient(circle, rgba(255, 180, 84, 0.24), transparent 66%);
 }
 
-.glow-two {
-  width: 380px;
-  height: 380px;
-  left: -150px;
-  bottom: -160px;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.22), transparent 68%);
+.glow-blue {
+  width: 460px;
+  height: 460px;
+  left: -160px;
+  top: -160px;
+  background: radial-gradient(circle, rgba(66, 100, 214, 0.32), transparent 66%);
+}
+
+.aside-star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.7;
+  animation: star-twinkle 3s ease-in-out infinite;
+}
+
+.st1 {
+  left: 12%;
+  top: 14%;
+}
+
+.st2 {
+  right: 18%;
+  top: 22%;
+  animation-delay: 0.8s;
+}
+
+.st3 {
+  left: 30%;
+  bottom: 30%;
+  animation-delay: 1.4s;
+  opacity: 0.5;
+}
+
+.st4 {
+  right: 10%;
+  bottom: 16%;
+  animation-delay: 2s;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0.2;
+  }
 }
 
 .aside-top,
+.aside-visual,
 .points,
 .aside-foot {
   position: relative;
@@ -179,34 +253,66 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
 }
 
 .aside-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 11.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  letter-spacing: 0.06em;
+  color: var(--lf-amber-strong);
+  border: 1px solid rgba(255, 180, 84, 0.32);
+  background: rgba(255, 180, 84, 0.08);
   border-radius: 999px;
   padding: 5px 12px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
+}
+
+.aside-tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lf-amber);
+  box-shadow: 0 0 10px rgba(255, 180, 84, 0.9);
 }
 
 .auth-aside h2 {
-  font-size: clamp(30px, 3.2vw, 44px);
-  line-height: 1.2;
+  font-size: clamp(30px, 3.1vw, 42px);
+  line-height: 1.22;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: 0.03em;
   margin-bottom: 14px;
 }
 
 .auth-aside h2 span {
-  color: #8fb0ff;
+  color: var(--lf-amber);
+  text-shadow: 0 0 28px rgba(255, 180, 84, 0.4);
 }
 
 .aside-lead {
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 14px;
-  line-height: 1.75;
-  max-width: 380px;
+  color: #a7b3cb;
+  font-size: 13.5px;
+  line-height: 1.8;
+  max-width: 400px;
+}
+
+.aside-visual {
+  height: 210px;
+  margin: 4px 0;
+}
+
+.aside-keeper {
+  position: absolute;
+  right: 10px;
+  bottom: -18px;
+  width: 172px;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+}
+
+.aside-bot {
+  position: absolute;
+  left: 12px;
+  bottom: -4px;
+  width: 100px;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.5));
 }
 
 .points {
@@ -215,8 +321,8 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: 400px;
+  gap: 14px;
+  max-width: 420px;
 }
 
 .points li {
@@ -225,50 +331,55 @@ import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
   align-items: flex-start;
 }
 
-.pt-ic {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #a9c1ff;
+.pt-no {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lf-amber);
+  border: 1px solid rgba(255, 180, 84, 0.35);
+  background: rgba(255, 180, 84, 0.07);
+  border-radius: 7px;
+  padding: 2px 7px;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .points strong {
   display: block;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 2px;
+  color: #eef2fb;
 }
 
 .points p {
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.56);
+  color: #93a0bb;
   line-height: 1.6;
 }
 
 .aside-foot {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.46);
+  border-top: 1px dashed var(--lf-border);
+  padding-top: 14px;
+}
+
+.quote {
+  font-size: 14px;
+  color: #dfe6f4;
   letter-spacing: 0.02em;
 }
 
-.aside-foot i {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+.quote-by {
+  font-size: 10.5px;
+  color: var(--lf-text-muted);
+  letter-spacing: 0.04em;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
   .auth-shell {
     grid-template-columns: 1fr;
   }

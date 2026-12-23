@@ -106,8 +106,9 @@ onMounted(async () => {
 
     <div class="page-heading">
       <div>
+        <span class="kicker mono">{{ isEdit ? '[ 编辑失物 · EDIT ]' : '[ 登记失物 · NEW ITEM ]' }}</span>
         <h2>{{ isEdit ? '编辑失物信息' : '登记失物' }}</h2>
-        <p>填写你捡到的物品信息，越详细越容易被失主匹配到</p>
+        <p>捡到东西了？花半分钟登记一下，写清颜色和地点，失主更容易找到它</p>
       </div>
     </div>
 
@@ -201,6 +202,15 @@ onMounted(async () => {
 }
 
 .back-row {
+  margin-bottom: 8px;
+}
+
+.kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--lf-amber);
   margin-bottom: 8px;
 }
 

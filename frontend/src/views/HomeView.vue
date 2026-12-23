@@ -1,52 +1,103 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { Key, Mug, Postcard, Umbrella } from '@element-plus/icons-vue'
 import { listCategories } from '../api/categories'
 import { listLostItems } from '../api/lostItems'
 import { listSeekPosts } from '../api/seekPosts'
-import type { CategoryView, LostItemView } from '../api/types'
-import LostItemCard from '../components/LostItemCard.vue'
+import type { CategoryView, LostItemView, SeekPostView } from '../api/types'
+import EmptyState from '../components/EmptyState.vue'
+import KeeperGirl from '../components/KeeperGirl.vue'
+import MascotBot from '../components/MascotBot.vue'
 import { categoryMeta } from '../utils/categoryMeta'
+import { formatDateTime, lostStatus, seekStatus } from '../utils/format'
 
 const router = useRouter()
 const keyword = ref('')
 const recent = ref<LostItemView[]>([])
+const seeks = ref<SeekPostView[]>([])
 const categories = ref<CategoryView[]>([])
 const loading = ref(true)
 const stats = ref({ open: 0, seeking: 0, claimed: 0 })
 
-const hotWords = ['蓝色保温杯', '校园卡', '雨伞', '钥匙']
+const hotWords = ['蓝色保温杯', '校园卡', '一把钥匙', '耳机', '雨伞']
+
+const placeholders = [
+  '试试搜：蓝色保温杯',
+  '试试搜：校园卡',
+  '试试搜：谁的钥匙',
+  '试试搜：一把雨伞',
+  '试试搜：蓝牙耳机',
+]
+const placeholderIndex = ref(0)
+let placeholderTimer: number | undefined
+
+const placeholder = computed(() => placeholders[placeholderIndex.value])
+
+const floatItems = [
+  { icon: Mug, label: '保温杯', from: '#113c35', to: '#0c2a25', color: '#5ce1c4', cls: 'fi-1' },
+  { icon: Postcard, label: '校园卡', from: '#1c2a58', to: '#131c3e', color: '#8ca4ff', cls: 'fi-2' },
+  { icon: Key, label: '钥匙', from: '#4a3a14', to: '#30260d', color: '#ffd166', cls: 'fi-3' },
+  { icon: Umbrella, label: '雨伞', from: '#48203b', to: '#31152a', color: '#ff8fc0', cls: 'fi-4' },
+]
 
 const steps = [
   {
-    no: '01',
-    title: '登记或发布',
-    desc: '捡到东西，花半分钟把物品名称、颜色和捡到的地点登记下来；丢了东西，就把它的样子和丢失经过写下来。',
+    no: 'STEP 01',
+    title: '登记或悬赏',
+    desc: '捡到东西，花半分钟把名字、颜色和地点登记下来；丢了东西，就发一张悬赏，把它的样子描述出来。',
   },
   {
-    no: '02',
-    title: '查看为你找到的线索',
-    desc: '记不清准确名字也没关系，只要描述得足够具体，系统会从已登记的失物里挑出最像的几件，按相似程度排好。',
+    no: 'STEP 02',
+    title: '看线索',
+    desc: '小守会从招领处里挑出最像的几件，按匹配度排好，并告诉你它们像在哪里。',
   },
   {
-    no: '03',
-    title: '认领并取回',
-    desc: '提交只有物主才知道的细节，经发布者确认后，就能联系取回你的物品。',
+    no: 'STEP 03',
+    title: '核验认领',
+    desc: '提交只有物主才知道的细节，发布者确认后，就能把东西带回家了。',
   },
 ]
+
+function ntagFor(type: string) {
+  if (type === 'success') {
+    return 'green'
+  }
+  if (type === 'danger') {
+    return 'hot'
+  }
+  if (type === 'info') {
+    return 'mute'
+  }
+  return 'amber'
+}
+
+function isNew(item: LostItemView) {
+  if (!item.createdAt) {
+    return false
+  }
+  const created = new Date(item.createdAt.replace(' ', 'T')).getTime()
+  return Date.now() - created < 24 * 3600 * 1000
+}
+
+function serial(id: number) {
+  return `No.${String(id).padStart(6, '0')}`
+}
 
 async function load() {
   loading.value = true
   try {
-    const [openRes, claimedRes, seekRes, recentRes, categoryRes] = await Promise.all([
+    const [openRes, claimedRes, seekCountRes, recentRes, seekRes, categoryRes] = await Promise.all([
       listLostItems({ status: 'OPEN', page: 1, size: 1 }),
       listLostItems({ status: 'CLAIMED', page: 1, size: 1 }),
       listSeekPosts({ status: 'SEARCHING', page: 1, size: 1 }),
-      listLostItems({ status: 'OPEN', page: 1, size: 8 }),
+      listLostItems({ status: 'OPEN', page: 1, size: 6 }),
+      listSeekPosts({ status: 'SEARCHING', page: 1, size: 3 }),
       listCategories(),
     ])
-    stats.value = { open: openRes.total, claimed: claimedRes.total, seeking: seekRes.total }
+    stats.value = { open: openRes.total, claimed: claimedRes.total, seeking: seekCountRes.total }
     recent.value = recentRes.list
+    seeks.value = seekRes.list
     categories.value = categoryRes
   } catch {
     recent.value = []
@@ -65,18 +116,30 @@ function searchWord(word: string) {
   search()
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  placeholderTimer = window.setInterval(() => {
+    placeholderIndex.value = (placeholderIndex.value + 1) % placeholders.length
+  }, 3000)
+})
+
+onUnmounted(() => {
+  if (placeholderTimer !== undefined) {
+    window.clearInterval(placeholderTimer)
+  }
+})
 </script>
 
 <template>
   <div class="home fade-up">
+    <!-- 首屏 -->
     <section class="hero-wrap">
       <div class="hero-inner">
         <div class="hero-copy">
-          <span class="eyebrow"><i class="eyebrow-dot"></i>校园失物招领 · 校内服务</span>
-          <h1>丢了东西别慌<br /><span class="hl">帮你把失物找回来</span></h1>
+          <span class="eyebrow mono"><i class="eyebrow-dot"></i>[ 守夜人招领处 · 夜间在线 ]</span>
+          <h1 class="serif">丢了东西，<br />别急着<span class="hl">认命</span>。</h1>
           <p class="lead">
-            登记捡到的物品，或者描述你丢失的东西。系统会从已登记的失物中找出最接近的几条线索，按相似程度排好，你只需要从中确认是不是自己的。
+            把丢掉的东西描述出来，或者把捡到的东西登记上来。守夜人替你守着，帮你从招领处里一件件翻出线索。
           </p>
 
           <div class="searchbar">
@@ -84,83 +147,192 @@ onMounted(load)
             <input
               v-model="keyword"
               class="s-input"
-              placeholder="搜索失物名称、描述或地点"
+              :placeholder="placeholder"
               @keyup.enter="search"
             />
-            <button class="s-btn" type="button" @click="search">搜索失物</button>
+            <button class="s-btn" type="button" @click="search">翻一翻招领处</button>
           </div>
 
           <div class="hot-words">
-            <span>大家在找</span>
+            <span class="mono hot-label">大家在找</span>
             <button v-for="word in hotWords" :key="word" type="button" @click="searchWord(word)">
-              {{ word }}
+              # {{ word }}
             </button>
           </div>
 
           <div class="hero-stats">
             <div class="hstat">
-              <strong>{{ stats.open }}</strong>
-              <span>件失物待认领</span>
+              <span class="num mono">{{ stats.open }}</span>
+              <span class="cap">件失物在等主人</span>
             </div>
             <i></i>
             <div class="hstat">
-              <strong>{{ stats.seeking }}</strong>
-              <span>条寻物进行中</span>
+              <span class="num mono">{{ stats.seeking }}</span>
+              <span class="cap">张悬赏正在寻找</span>
             </div>
             <i></i>
             <div class="hstat">
-              <strong>{{ stats.claimed }}</strong>
-              <span>次成功认领</span>
+              <span class="num mono">{{ stats.claimed }}</span>
+              <span class="cap">件东西已经回家</span>
             </div>
           </div>
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-          <div class="mock-toast">
-            <span class="toast-dot"></span>发现 1 条新线索
+          <div class="halo halo-amber"></div>
+          <div class="halo halo-cyan"></div>
+
+          <div
+            v-for="fi in floatItems"
+            :key="fi.label"
+            class="float-item"
+            :class="fi.cls"
+            :style="{ background: `linear-gradient(135deg, ${fi.from}, ${fi.to})`, color: fi.color }"
+          >
+            <el-icon :size="20"><component :is="fi.icon" /></el-icon>
+            <span class="fi-label">{{ fi.label }}</span>
           </div>
 
-          <div class="mock-card query">
-            <div class="mock-kicker">寻物描述</div>
-            <p class="mock-text">
-              昨天中午在二食堂丢了一个蓝色不锈钢水杯，杯盖上有卡通贴纸，杯身有点划痕
-            </p>
-            <div class="mock-chips">
-              <span>二食堂</span>
-              <span>水杯餐具</span>
-            </div>
+          <div class="keeper-wrap">
+            <KeeperGirl />
+          </div>
+          <div class="bot-wrap">
+            <MascotBot pose="wave" />
           </div>
 
-          <div class="mock-card match">
-            <div class="mock-match-main">
-              <div class="mock-kicker success"><i></i>找到一条线索</div>
-              <div class="mock-item-title">蓝色不锈钢保温杯</div>
-              <p class="mock-reason">颜色相符，地点相符，描述相似，提到相同的关键词</p>
-              <div class="mock-chips">
-                <span>二食堂二楼</span>
-                <span>待认领</span>
-              </div>
-            </div>
-            <div class="mock-ring">
-              <div class="ring-inner">
-                <span class="ring-num">84.7</span>
-                <span class="ring-cap">匹配度</span>
-              </div>
-            </div>
+          <div class="quote-bubble">
+            <p>「凌晨两点，招领处还亮着灯。」</p>
+            <span class="mono">—— 值班员 萤</span>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- 公告条 -->
+    <div class="notice-bar">
+      <span class="ntag hot">守夜人公告</span>
+      <span class="notice-text">
+        今夜招领处有 <strong class="mono">{{ stats.open }}</strong> 件东西在等主人。捡到东西请及时登记，认领需要说清只有物主才知道的细节。
+      </span>
+      <span class="notice-sign mono">— 值班员 萤</span>
+    </div>
+
+    <!-- 版块 -->
+    <section class="section">
+      <div class="board-layout">
+        <div class="board-main">
+          <div class="section-head">
+            <div>
+              <h2 class="serif">[ 今夜招领 ]</h2>
+              <p>刚被捡到、还在等主人的东西</p>
+            </div>
+            <RouterLink to="/lost-items" class="more-link mono">全部失物 →</RouterLink>
+          </div>
+
+          <div v-if="loading" class="panel skeleton-panel">
+            <el-skeleton :rows="5" animated />
+          </div>
+          <div v-else-if="recent.length > 0" class="panel thread-list">
+            <RouterLink
+              v-for="item in recent"
+              :key="item.id"
+              :to="`/lost-items/${item.id}`"
+              class="thread-row"
+            >
+              <span
+                class="thread-icon"
+                :style="{
+                  background: `linear-gradient(135deg, ${categoryMeta(item.categoryName).from}, ${categoryMeta(item.categoryName).to})`,
+                  color: categoryMeta(item.categoryName).color,
+                }"
+              >
+                <el-icon :size="21"><component :is="categoryMeta(item.categoryName).icon" /></el-icon>
+              </span>
+              <div class="thread-main">
+                <div class="thread-title-row">
+                  <span v-if="isNew(item)" class="ntag hot">新</span>
+                  <span class="ntag mute">{{ serial(item.id) }}</span>
+                  <h3 class="ellipsis-1">{{ item.title }}</h3>
+                </div>
+                <p class="thread-desc ellipsis-1">{{ item.description || '楼主没有写描述' }}</p>
+                <div class="thread-meta mono">
+                  <span>楼主 {{ item.publisherName || '匿名' }}</span>
+                  <i>·</i>
+                  <span>{{ item.location || '地点未填' }}</span>
+                  <i>·</i>
+                  <span>{{ formatDateTime(item.createdAt) }}</span>
+                </div>
+              </div>
+              <div class="thread-side">
+                <span class="ntag" :class="ntagFor(lostStatus(item.status).type)">
+                  {{ lostStatus(item.status).label }}
+                </span>
+                <el-icon class="thread-arrow" :size="14"><ArrowRight /></el-icon>
+              </div>
+            </RouterLink>
+          </div>
+          <div v-else class="panel">
+            <EmptyState text="招领处今晚很安静" sub="还没有人登记失物，捡到东西的话可以来发第一条" pose="box">
+              <el-button type="primary" @click="router.push('/lost-items/new')">登记失物</el-button>
+            </EmptyState>
+          </div>
+        </div>
+
+        <aside class="board-side">
+          <div class="panel keeper-card">
+            <div class="keeper-card-head">
+              <span class="ntag amber">值班中</span>
+              <span class="mono on-duty">ON DUTY</span>
+            </div>
+            <div class="keeper-ava">
+              <KeeperGirl :float="false" />
+            </div>
+            <div class="keeper-name serif">萤<span class="role">招领处值班学姐</span></div>
+            <p class="keeper-quote">「又丢了？编号报一下，我帮你翻。」</p>
+            <div class="keeper-bot mono">
+              <span class="bot-dot"></span>助手 小守 NX-01 在岗
+            </div>
+          </div>
+
+          <div class="panel side-block">
+            <div class="side-head">
+              <h3 class="serif">[ 悬赏高挂 ]</h3>
+              <RouterLink to="/seek-posts" class="more-link mono">全部 →</RouterLink>
+            </div>
+            <div v-if="seeks.length > 0" class="side-threads">
+              <RouterLink v-for="post in seeks" :key="post.id" :to="`/seek-posts/${post.id}`" class="side-thread">
+                <div class="st-title ellipsis-1">
+                  <span class="ntag hot">悬赏</span>{{ post.title }}
+                </div>
+                <div class="st-meta mono">
+                  {{ seekStatus(post.status).label }} · {{ post.locationHint || '地点未填' }} · {{ formatDateTime(post.createdAt) }}
+                </div>
+              </RouterLink>
+            </div>
+            <p v-else class="side-empty">暂时没有悬赏，看来大家都把东西看管得很好。</p>
+          </div>
+
+          <div class="panel side-block">
+            <div class="side-head">
+              <h3 class="serif">[ 守夜人提示 ]</h3>
+            </div>
+            <ul class="guide-list">
+              <li><span class="mono">01</span>捡到东西先在招领处登记，写清颜色和地点</li>
+              <li><span class="mono">02</span>丢了东西发一张悬赏，小守会帮你找线索</li>
+              <li><span class="mono">03</span>认领时说说只有物主才知道的细节</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 类别版块 -->
     <section v-if="categories.length > 0" class="section">
       <div class="section-head">
         <div>
-          <h2>按类别找</h2>
-          <p>看看有没有和你丢失物品同类的失物</p>
+          <h2 class="serif">[ 招领处版块 ]</h2>
+          <p>按类别翻一翻，也许就在里面</p>
         </div>
-        <RouterLink to="/lost-items" class="more-link">
-          全部失物<el-icon :size="14"><ArrowRight /></el-icon>
-        </RouterLink>
       </div>
       <div class="cat-grid">
         <RouterLink
@@ -183,57 +355,37 @@ onMounted(load)
       </div>
     </section>
 
+    <!-- 流程 -->
     <section class="section">
       <div class="section-head">
         <div>
-          <h2>最新登记的失物</h2>
-          <p>刚被捡到并登记的物品，也许就有你的</p>
-        </div>
-        <RouterLink to="/lost-items" class="more-link">
-          查看全部<el-icon :size="14"><ArrowRight /></el-icon>
-        </RouterLink>
-      </div>
-
-      <div v-if="loading" class="card-grid">
-        <div v-for="n in 4" :key="n" class="skeleton-card panel">
-          <el-skeleton :rows="3" animated />
-        </div>
-      </div>
-      <div v-else-if="recent.length === 0" class="panel empty-panel">
-        <el-empty description="还没有登记的失物，来登记第一条吧">
-          <el-button type="primary" @click="router.push('/lost-items/new')">登记失物</el-button>
-        </el-empty>
-      </div>
-      <div v-else class="card-grid">
-        <LostItemCard v-for="item in recent" :key="item.id" :item="item" />
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <h2>三步找回你的物品</h2>
-          <p>从发布到认领，简单几步</p>
+          <h2 class="serif">[ 寻回流程 ]</h2>
+          <p>从发布到认领，简单三步</p>
         </div>
       </div>
       <div class="steps">
-        <div v-for="step in steps" :key="step.no" class="step">
-          <span class="step-no">{{ step.no }}</span>
-          <h3>{{ step.title }}</h3>
+        <div v-for="step in steps" :key="step.no" class="step panel">
+          <span class="step-no mono">{{ step.no }}</span>
+          <h3 class="serif">{{ step.title }}</h3>
           <p>{{ step.desc }}</p>
         </div>
       </div>
     </section>
 
+    <!-- 底部横幅 -->
     <section class="section">
       <div class="cta-band">
         <div class="cta-text">
-          <h3>捡到东西，或者丢了东西？</h3>
-          <p>登记只需要半分钟，多一条信息就多一分找回来的机会</p>
+          <h3 class="serif">捡到东西，或者丢了东西？</h3>
+          <p>灯灭了以后，招领处还亮着。登记只需要半分钟。</p>
         </div>
         <div class="cta-actions">
-          <el-button size="large" class="cta-white" @click="router.push('/lost-items/new')">我捡到了东西</el-button>
-          <el-button size="large" class="cta-ghost" @click="router.push('/seek-posts/new')">我丢了东西</el-button>
+          <el-button size="large" class="cta-ghost" @click="router.push('/lost-items/new')">
+            我捡到了东西
+          </el-button>
+          <el-button size="large" type="primary" @click="router.push('/seek-posts/new')">
+            我丢了东西
+          </el-button>
         </div>
       </div>
     </section>
@@ -257,8 +409,8 @@ onMounted(load)
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(760px 380px at 88% -10%, #e0eaff 0%, rgba(224, 234, 255, 0) 65%),
-    radial-gradient(640px 360px at 0% 100%, #e7f4ed 0%, rgba(231, 244, 237, 0) 60%);
+    radial-gradient(820px 420px at 88% -10%, rgba(64, 100, 214, 0.24), transparent 65%),
+    radial-gradient(680px 380px at -4% 100%, rgba(255, 180, 84, 0.07), transparent 60%);
   pointer-events: none;
 }
 
@@ -266,10 +418,10 @@ onMounted(load)
   position: relative;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 60px 24px 30px;
+  padding: 58px 24px 26px;
   display: grid;
-  grid-template-columns: 1.06fr 0.94fr;
-  gap: 44px;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
   align-items: center;
 }
 
@@ -279,40 +431,53 @@ onMounted(load)
   gap: 8px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--lf-border);
-  box-shadow: var(--lf-shadow-sm);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--lf-text-secondary);
+  background: rgba(255, 180, 84, 0.08);
+  border: 1px solid rgba(255, 180, 84, 0.28);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lf-amber-strong);
+  letter-spacing: 0.04em;
 }
 
 .eyebrow-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--lf-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  background: var(--lf-amber);
+  box-shadow: 0 0 10px rgba(255, 180, 84, 0.9);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .hero-copy h1 {
   margin-top: 22px;
-  font-size: clamp(34px, 4.2vw, 52px);
-  line-height: 1.16;
+  font-size: clamp(36px, 4.4vw, 56px);
+  line-height: 1.18;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--lf-ink);
+  letter-spacing: 0.02em;
+  color: var(--lf-text);
+  text-shadow: 0 0 40px rgba(120, 150, 255, 0.18);
 }
 
 .hero-copy .hl {
-  color: var(--lf-primary);
+  color: var(--lf-amber);
+  text-shadow: 0 0 26px rgba(255, 180, 84, 0.45);
 }
 
 .lead {
   margin-top: 18px;
   max-width: 520px;
-  font-size: 15.5px;
-  line-height: 1.75;
+  font-size: 15px;
+  line-height: 1.8;
   color: var(--lf-text-secondary);
 }
 
@@ -323,16 +488,16 @@ onMounted(load)
   max-width: 560px;
   margin-top: 28px;
   padding: 6px 6px 6px 16px;
-  background: #fff;
-  border: 1px solid var(--lf-border);
+  background: #0e1628;
+  border: 1px solid #2a3a60;
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 14px 34px -16px rgba(16, 24, 40, 0.18);
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.8);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .searchbar:focus-within {
-  border-color: #a9bef7;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1), 0 14px 34px -16px rgba(16, 24, 40, 0.18);
+  border-color: rgba(255, 180, 84, 0.65);
+  box-shadow: 0 0 0 4px rgba(255, 180, 84, 0.12), 0 14px 34px -18px rgba(0, 0, 0, 0.8);
 }
 
 .s-icon {
@@ -348,7 +513,7 @@ onMounted(load)
   outline: none;
   background: transparent;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14.5px;
   color: var(--lf-text);
 }
 
@@ -358,21 +523,22 @@ onMounted(load)
 
 .s-btn {
   height: 42px;
-  padding: 0 22px;
+  padding: 0 20px;
   border: none;
   border-radius: 11px;
-  background: var(--lf-ink);
-  color: #fff;
+  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  color: #221607;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 8px 20px -8px rgba(255, 180, 84, 0.7);
+  transition: transform 0.18s ease, filter 0.18s ease;
 }
 
 .s-btn:hover {
-  background: #000;
+  filter: brightness(1.05);
   transform: translateY(-1px);
 }
 
@@ -386,21 +552,27 @@ onMounted(load)
   color: var(--lf-text-muted);
 }
 
+.hot-label {
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+}
+
 .hot-words button {
-  border: none;
-  background: rgba(23, 24, 28, 0.05);
-  color: var(--lf-text-secondary);
-  font-family: inherit;
-  font-size: 12.5px;
-  padding: 4px 11px;
+  border: 1px solid #243355;
+  background: rgba(22, 32, 58, 0.7);
+  color: #a9b6d0;
+  font-family: var(--lf-font-mono);
+  font-size: 12px;
+  padding: 3px 10px;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .hot-words button:hover {
-  background: #e6e8ec;
-  color: var(--lf-text);
+  border-color: rgba(255, 180, 84, 0.5);
+  color: var(--lf-amber-strong);
+  background: var(--lf-amber-soft);
 }
 
 .hero-stats {
@@ -410,17 +582,22 @@ onMounted(load)
   margin-top: 34px;
 }
 
-.hstat strong {
-  display: block;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  color: var(--lf-ink);
+.hstat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.hstat span {
+.hstat .num {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--lf-amber-strong);
+  text-shadow: 0 0 18px rgba(255, 180, 84, 0.3);
+}
+
+.hstat .cap {
   font-size: 12.5px;
   color: var(--lf-text-muted);
 }
@@ -428,175 +605,173 @@ onMounted(load)
 .hero-stats > i {
   width: 1px;
   height: 30px;
-  background: var(--lf-border);
+  background: #243355;
 }
 
-/* ---------- Hero 产品预览 ---------- */
+/* ---------- Hero 视觉：萤 + 小守 + 漂浮失物 ---------- */
 
 .hero-visual {
   position: relative;
-  padding: 26px 0 14px;
+  height: 440px;
 }
 
-.mock-card {
-  background: #fff;
-  border: 1px solid rgba(232, 233, 235, 0.9);
-  border-radius: 18px;
-  padding: 16px 18px;
-  box-shadow: 0 24px 60px -22px rgba(16, 24, 40, 0.24);
-}
-
-.mock-card.query {
-  width: 86%;
-  transform: rotate(-1.2deg);
-}
-
-.mock-card.match {
-  width: 92%;
-  margin-left: auto;
-  margin-top: 12px;
-  transform: rotate(0.8deg);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.mock-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--lf-text-muted);
-  margin-bottom: 6px;
-}
-
-.mock-kicker.success {
-  color: #15803d;
-}
-
-.mock-kicker.success i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #16a34a;
-}
-
-.mock-text {
-  font-size: 13px;
-  line-height: 1.65;
-  color: #333a46;
-  margin-bottom: 10px;
-}
-
-.mock-match-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.mock-item-title {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin-bottom: 4px;
-}
-
-.mock-reason {
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--lf-text-secondary);
-  margin-bottom: 10px;
-}
-
-.mock-chips {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.mock-chips span {
-  font-size: 11.5px;
-  color: var(--lf-text-secondary);
-  background: #f3f4f6;
-  padding: 2px 9px;
-  border-radius: 999px;
-  line-height: 1.6;
-}
-
-.mock-chips span.blue {
-  color: var(--lf-primary-ink);
-  background: var(--lf-primary-soft);
-}
-
-.mock-ring {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: conic-gradient(#2563eb 0 84.7%, #e6ecf7 84.7% 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.ring-inner {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
-}
-
-.ring-num {
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--lf-primary-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.ring-cap {
-  font-size: 9.5px;
-  color: var(--lf-text-muted);
-  margin-top: 2px;
-}
-
-.mock-toast {
+.halo {
   position: absolute;
-  top: 0;
-  right: 4px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: #fff;
-  border: 1px solid var(--lf-border);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--lf-text);
-  box-shadow: 0 14px 34px -14px rgba(16, 24, 40, 0.24);
-  transform: rotate(1.5deg);
-}
-
-.toast-dot {
-  width: 7px;
-  height: 7px;
   border-radius: 50%;
-  background: #16a34a;
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+  filter: blur(2px);
+  pointer-events: none;
 }
 
-/* ---------- Sections ---------- */
+.halo-amber {
+  width: 300px;
+  height: 300px;
+  right: 10px;
+  bottom: 0;
+  background: radial-gradient(circle, rgba(255, 180, 84, 0.16), transparent 68%);
+}
+
+.halo-cyan {
+  width: 260px;
+  height: 260px;
+  left: 10px;
+  top: 10px;
+  background: radial-gradient(circle, rgba(110, 231, 242, 0.12), transparent 68%);
+}
+
+.keeper-wrap {
+  position: absolute;
+  right: 34px;
+  bottom: -8px;
+  width: 280px;
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55));
+}
+
+.bot-wrap {
+  position: absolute;
+  left: 26px;
+  bottom: 6px;
+  width: 132px;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.5));
+}
+
+.float-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 8px 9px;
+  border-radius: 14px;
+  border: 1px solid rgba(160, 190, 255, 0.22);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  animation: float-y 5.2s ease-in-out infinite;
+  z-index: 2;
+}
+
+.fi-label {
+  color: #dbe4f5;
+}
+
+.fi-1 {
+  left: 4px;
+  top: 44px;
+  animation-delay: 0.2s;
+}
+
+.fi-2 {
+  right: 6px;
+  top: 20px;
+  animation-delay: 1.1s;
+}
+
+.fi-3 {
+  left: 116px;
+  top: 154px;
+  animation-delay: 1.9s;
+}
+
+.fi-4 {
+  right: 0;
+  top: 176px;
+  animation-delay: 2.6s;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(1.5deg);
+  }
+}
+
+.quote-bubble {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  max-width: 230px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(18, 27, 48, 0.92);
+  border: 1px solid #2b3b60;
+  box-shadow: var(--lf-shadow);
+  font-size: 12.5px;
+  color: #d5def0;
+  z-index: 3;
+}
+
+.quote-bubble::after {
+  content: '';
+  position: absolute;
+  right: 26px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: rgba(18, 27, 48, 0.92);
+  border-right: 1px solid #2b3b60;
+  border-bottom: 1px solid #2b3b60;
+  transform: rotate(45deg);
+}
+
+.quote-bubble span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--lf-amber);
+  text-align: right;
+}
+
+/* ---------- 公告条 ---------- */
+
+.notice-bar {
+  max-width: 1200px;
+  margin: 14px auto 0;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--lf-text-secondary);
+}
+
+.notice-text strong {
+  color: var(--lf-amber-strong);
+}
+
+.notice-sign {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--lf-text-muted);
+}
+
+/* ---------- 版块布局 ---------- */
 
 .section {
   max-width: 1200px;
-  margin: 58px auto 0;
+  margin: 40px auto 0;
   padding: 0 24px;
 }
 
@@ -605,38 +780,303 @@ onMounted(load)
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .section-head h2 {
   font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--lf-ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--lf-text);
   margin-bottom: 4px;
 }
 
 .section-head p {
   color: var(--lf-text-secondary);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .more-link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--lf-text-secondary);
-  font-size: 13.5px;
-  font-weight: 500;
+  color: var(--lf-amber);
+  font-size: 12.5px;
+  font-weight: 600;
   white-space: nowrap;
   transition: color 0.18s ease;
 }
 
 .more-link:hover {
-  color: var(--lf-primary);
+  color: var(--lf-amber-strong);
 }
 
-/* 类别入口 */
+.board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 22px;
+  align-items: start;
+}
+
+.skeleton-panel {
+  padding: 22px;
+}
+
+.thread-list {
+  overflow: hidden;
+}
+
+.thread-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px dashed var(--lf-border);
+  transition: background 0.18s ease;
+}
+
+.thread-row:last-child {
+  border-bottom: none;
+}
+
+.thread-row:hover {
+  background: rgba(255, 180, 84, 0.05);
+}
+
+.thread-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.thread-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.thread-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.thread-title-row h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--lf-text);
+  min-width: 0;
+}
+
+.thread-desc {
+  font-size: 13px;
+  color: var(--lf-text-secondary);
+  margin-bottom: 6px;
+}
+
+.thread-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--lf-text-muted);
+}
+
+.thread-meta i {
+  font-style: normal;
+  opacity: 0.5;
+}
+
+.thread-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.thread-arrow {
+  color: var(--lf-text-muted);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.thread-row:hover .thread-arrow {
+  color: var(--lf-amber);
+  transform: translateX(2px);
+}
+
+/* ---------- 侧栏 ---------- */
+
+.board-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.keeper-card {
+  padding: 16px 18px 18px;
+  background: linear-gradient(170deg, #15203a, #101829);
+  border-color: #2a3a60;
+  position: relative;
+  overflow: hidden;
+}
+
+.keeper-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.on-duty {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--lf-text-muted);
+}
+
+.keeper-ava {
+  width: 108px;
+  margin: 6px auto 2px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+}
+
+.keeper-name {
+  text-align: center;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--lf-text);
+}
+
+.keeper-name .role {
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--lf-text-muted);
+  margin-left: 8px;
+}
+
+.keeper-quote {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 13px;
+  color: #c7d2e6;
+}
+
+.keeper-bot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--lf-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--lf-text-secondary);
+}
+
+.bot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lf-cyan);
+  box-shadow: 0 0 8px rgba(110, 231, 242, 0.9);
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+.side-block {
+  padding: 16px 18px;
+}
+
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.side-head h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lf-text);
+  letter-spacing: 0.02em;
+}
+
+.side-threads {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-thread {
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--lf-border);
+  display: block;
+}
+
+.side-thread:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.side-thread:first-child {
+  padding-top: 2px;
+}
+
+.st-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--lf-text);
+  transition: color 0.18s ease;
+}
+
+.side-thread:hover .st-title {
+  color: var(--lf-amber-strong);
+}
+
+.st-meta {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--lf-text-muted);
+}
+
+.side-empty {
+  font-size: 12.5px;
+  color: var(--lf-text-muted);
+  line-height: 1.7;
+}
+
+.guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-list li {
+  display: flex;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--lf-text-secondary);
+  line-height: 1.65;
+}
+
+.guide-list li span {
+  color: var(--lf-amber);
+  font-size: 11.5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ---------- 类别 ---------- */
+
 .cat-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -648,18 +1088,17 @@ onMounted(load)
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 18px 8px 14px;
-  background: #fff;
+  padding: 18px 8px 15px;
+  background: var(--lf-surface);
   border: 1px solid var(--lf-border);
   border-radius: 14px;
-  box-shadow: var(--lf-shadow-sm);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cat-tile:hover {
   transform: translateY(-3px);
-  box-shadow: var(--lf-shadow);
-  border-color: #d8dbe0;
+  border-color: rgba(255, 180, 84, 0.45);
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 180, 84, 0.1);
 }
 
 .cat-icon {
@@ -672,45 +1111,48 @@ onMounted(load)
 }
 
 .cat-name {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--lf-text);
   white-space: nowrap;
 }
 
-.skeleton-card {
-  padding: 20px;
-}
+/* ---------- 流程 ---------- */
 
-.empty-panel {
-  padding: 30px 0;
-}
-
-/* 三步 */
 .steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
+  gap: 18px;
 }
 
 .step {
-  border-top: 1px solid #d5d8dd;
-  padding-top: 18px;
+  padding: 22px 22px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 180, 84, 0.65), transparent);
 }
 
 .step-no {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--lf-primary);
+  letter-spacing: 0.12em;
+  color: var(--lf-amber);
 }
 
 .step h3 {
   margin: 10px 0 6px;
   font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--lf-ink);
+  font-weight: 800;
+  color: var(--lf-text);
 }
 
 .step p {
@@ -719,14 +1161,16 @@ onMounted(load)
   color: var(--lf-text-secondary);
 }
 
-/* CTA */
+/* ---------- CTA ---------- */
+
 .cta-band {
   position: relative;
   overflow: hidden;
-  background: #17181c;
+  background: linear-gradient(140deg, #172a52, #121d38 55%, #101829);
+  border: 1px solid #2a3a60;
   color: #fff;
-  border-radius: 24px;
-  padding: 40px 44px;
+  border-radius: 22px;
+  padding: 36px 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -737,12 +1181,12 @@ onMounted(load)
 .cta-band::before {
   content: '';
   position: absolute;
-  right: -80px;
-  top: -120px;
+  right: -60px;
+  top: -140px;
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.4), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 180, 84, 0.22), transparent 68%);
   pointer-events: none;
 }
 
@@ -752,14 +1196,15 @@ onMounted(load)
 
 .cta-text h3 {
   font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   margin-bottom: 6px;
+  color: #f3f6ff;
 }
 
 .cta-text p {
-  color: rgba(255, 255, 255, 0.66);
-  font-size: 14px;
+  color: rgba(214, 224, 245, 0.66);
+  font-size: 13.5px;
 }
 
 .cta-actions {
@@ -769,27 +1214,15 @@ onMounted(load)
   flex-wrap: wrap;
 }
 
-.cta-white {
-  border: none;
-  background: #fff;
-  color: var(--lf-ink);
-  font-weight: 600;
-}
-
-.cta-white:hover {
-  background: #f1f2f4;
-  color: var(--lf-ink);
-}
-
 .cta-ghost {
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: transparent;
-  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #eef2ff;
 }
 
 .cta-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.38);
   color: #fff;
 }
 
@@ -799,63 +1232,95 @@ onMounted(load)
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
   .hero-inner {
     grid-template-columns: 1fr;
-    padding-top: 40px;
-    gap: 28px;
+    padding-top: 38px;
+    gap: 26px;
   }
 
   .hero-visual {
-    max-width: 560px;
+    height: 380px;
+    max-width: 540px;
+  }
+
+  .keeper-wrap {
+    width: 240px;
+    right: 20px;
+  }
+
+  .board-layout {
+    grid-template-columns: 1fr;
   }
 
   .steps {
     grid-template-columns: 1fr;
-    gap: 22px;
   }
 
   .cta-band {
-    padding: 30px 26px;
-  }
-
-  .section {
-    margin-top: 44px;
+    padding: 28px 24px;
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 620px) {
   .hero-inner {
     padding-left: 16px;
     padding-right: 16px;
   }
 
-  .searchbar {
-    padding-left: 12px;
+  .hero-visual {
+    height: 330px;
+  }
+
+  .keeper-wrap {
+    width: 200px;
+    right: 8px;
+  }
+
+  .bot-wrap {
+    width: 104px;
+    left: 4px;
+  }
+
+  .float-item {
+    padding: 6px 9px 6px 7px;
+    font-size: 11px;
+  }
+
+  .fi-3 {
+    left: 84px;
+    top: 128px;
+  }
+
+  .quote-bubble {
+    max-width: 185px;
+    font-size: 11.5px;
+    top: 0;
   }
 
   .s-btn {
-    padding: 0 14px;
+    padding: 0 12px;
+    font-size: 13px;
   }
 
   .hero-stats {
-    gap: 16px;
+    gap: 14px;
   }
 
-  .hstat strong {
+  .hstat .num {
     font-size: 22px;
-  }
-
-  .hero-visual {
-    display: none;
   }
 
   .cat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .cta-text h3 {
-    font-size: 20px;
+  .notice-sign {
+    margin-left: 0;
+  }
+
+  .thread-side .ntag {
+    display: none;
   }
 }
 </style>

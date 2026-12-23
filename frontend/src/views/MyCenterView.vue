@@ -6,6 +6,8 @@ import { listMyClaims, listReceivedClaims, handleClaim } from '../api/claims'
 import { changeLostItemStatus, deleteLostItem, listMyLostItems } from '../api/lostItems'
 import { changeSeekPostStatus, deleteSeekPost, listMySeekPosts, rematchSeekPost } from '../api/seekPosts'
 import type { ClaimView, LostItemView, SeekPostView } from '../api/types'
+import CelebrationStamp from '../components/CelebrationStamp.vue'
+import EmptyState from '../components/EmptyState.vue'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notification'
 import { claimStatus, formatDateTime, lostStatus, seekStatus } from '../utils/format'
@@ -25,6 +27,8 @@ function initialTab(): TabName {
 
 const activeTab = ref<TabName>(initialTab())
 const pageSize = 8
+const celebrateVisible = ref(false)
+const celebrateTitle = ref('')
 
 const itemState = reactive({ list: [] as LostItemView[], total: 0, page: 1, loading: false })
 const seekState = reactive({ list: [] as SeekPostView[], total: 0, page: 1, loading: false })
@@ -249,6 +253,10 @@ async function reviewClaim(claim: ClaimView, approve: boolean) {
   try {
     await handleClaim(claim.id, approve ? 'APPROVED' : 'REJECTED')
     ElMessage.success(`已${actionText}该认领申请`)
+    if (approve) {
+      celebrateTitle.value = claim.lostItemTitle
+      celebrateVisible.value = true
+    }
     await loadReceived()
     notification.refreshUnread()
   } catch {
@@ -265,6 +273,7 @@ onMounted(() => {
   <div class="page-container fade-up">
     <div class="page-heading">
       <div>
+        <span class="kicker mono">[ 我的守夜档案 · MY NIGHT WATCH ]</span>
         <h2>个人中心</h2>
         <p>管理你发布的失物、寻物启事和认领申请</p>
       </div>
@@ -325,9 +334,15 @@ onMounted(() => {
                 </template>
               </el-table-column>
             </el-table>
-            <el-empty v-else-if="!itemState.loading" description="还没有发布过失物">
-              <el-button type="primary" round @click="router.push('/lost-items/new')">去登记失物</el-button>
-            </el-empty>
+            <EmptyState
+              v-else-if="!itemState.loading"
+              text="还没有发布过失物"
+              sub="捡到东西时，记得来招领处登记一下"
+              pose="box"
+              :size="112"
+            >
+              <el-button type="primary" @click="router.push('/lost-items/new')">去登记失物</el-button>
+            </EmptyState>
             <div v-if="itemState.total > pageSize" class="pagination-wrap">
               <el-pagination
                 background
@@ -373,9 +388,15 @@ onMounted(() => {
                 </template>
               </el-table-column>
             </el-table>
-            <el-empty v-else-if="!seekState.loading" description="还没有发布过寻物启事">
-              <el-button type="primary" round @click="router.push('/seek-posts/new')">去发布寻物</el-button>
-            </el-empty>
+            <EmptyState
+              v-else-if="!seekState.loading"
+              text="还没有发布过悬赏"
+              sub="丢了东西就发一张悬赏，小守帮你翻线索"
+              pose="search"
+              :size="112"
+            >
+              <el-button type="primary" @click="router.push('/seek-posts/new')">去发布寻物</el-button>
+            </EmptyState>
             <div v-if="seekState.total > pageSize" class="pagination-wrap">
               <el-pagination
                 background
@@ -416,9 +437,15 @@ onMounted(() => {
                 <template #default="{ row }">{{ row.handledAt ? formatDateTime(row.handledAt) : '待处理' }}</template>
               </el-table-column>
             </el-table>
-            <el-empty v-else-if="!claimState.loading" description="还没有提交过认领申请">
-              <el-button round @click="router.push('/lost-items')">去看看失物招领</el-button>
-            </el-empty>
+            <EmptyState
+              v-else-if="!claimState.loading"
+              text="还没有提交过认领申请"
+              sub="在招领处看到自己的东西，就可以申请认领"
+              pose="sleep"
+              :size="112"
+            >
+              <el-button @click="router.push('/lost-items')">去招领处看看</el-button>
+            </EmptyState>
             <div v-if="claimState.total > pageSize" class="pagination-wrap">
               <el-pagination
                 background
@@ -468,7 +495,13 @@ onMounted(() => {
                 </template>
               </el-table-column>
             </el-table>
-            <el-empty v-else-if="!receivedState.loading" description="还没有收到认领申请" />
+            <EmptyState
+              v-else-if="!receivedState.loading"
+              text="还没有收到认领申请"
+              sub="有人认领你登记的失物时，会出现在这里"
+              pose="sleep"
+              :size="112"
+            />
             <div v-if="receivedState.total > pageSize" class="pagination-wrap">
               <el-pagination
                 background
@@ -483,12 +516,23 @@ onMounted(() => {
         </el-tab-pane>
       </el-tabs>
     </div>
+
+    <CelebrationStamp v-model="celebrateVisible" :title="celebrateTitle" />
   </div>
 </template>
 
 <style scoped>
 .mr-1 {
   margin-right: 4px;
+}
+
+.kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--lf-amber);
+  margin-bottom: 8px;
 }
 
 .profile-card {
@@ -501,9 +545,9 @@ onMounted(() => {
 }
 
 .avatar {
-  background: linear-gradient(135deg, #4a6cf7, #7c9cff);
-  color: #fff;
-  font-weight: 700;
+  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  color: #221607;
+  font-weight: 800;
   font-size: 20px;
   flex-shrink: 0;
 }

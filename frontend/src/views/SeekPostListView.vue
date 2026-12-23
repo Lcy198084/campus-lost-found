@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { listSeekPosts } from '../api/seekPosts'
 import type { SeekPostView } from '../api/types'
+import EmptyState from '../components/EmptyState.vue'
 import { formatDateTime, SEEK_STATUS_OPTIONS, seekStatus } from '../utils/format'
 
 const route = useRoute()
@@ -77,6 +78,19 @@ function changePage(page: number) {
   load()
 }
 
+function ntagFor(type: string) {
+  if (type === 'success') {
+    return 'green'
+  }
+  if (type === 'danger') {
+    return 'hot'
+  }
+  if (type === 'info') {
+    return 'mute'
+  }
+  return 'amber'
+}
+
 onMounted(load)
 </script>
 
@@ -84,11 +98,12 @@ onMounted(load)
   <div class="page-container fade-up">
     <div class="page-heading">
       <div>
+        <span class="kicker mono">[ 悬赏板 · WANTED ]</span>
         <h2>寻物启事</h2>
-        <p>没找到自己的东西？说说它长什么样、丢在哪里，大家帮你一起留意</p>
+        <p>没找到自己的东西？发一张悬赏，把它的样子描述出来，守夜人帮你翻遍招领处</p>
       </div>
       <el-button type="primary" @click="router.push('/seek-posts/new')">
-        <el-icon class="mr-1"><Promotion /></el-icon>发布寻物
+        <el-icon class="mr-1"><Promotion /></el-icon>发悬赏寻物
       </el-button>
     </div>
 
@@ -107,7 +122,7 @@ onMounted(load)
       <div class="toolbar-right">
         <el-input
           v-model="filters.keyword"
-          placeholder="搜索寻物标题、描述或地点"
+          placeholder="搜索悬赏标题、描述或地点"
           clearable
           @keyup.enter="search"
           @clear="search"
@@ -121,8 +136,8 @@ onMounted(load)
       </div>
     </div>
 
-    <div class="result-line">
-      <span>共 <strong>{{ total }}</strong> 条寻物启事</span>
+    <div class="result-line mono">
+      <span>共 <strong>{{ total }}</strong> 张悬赏</span>
     </div>
 
     <div v-loading="loading" class="list-wrap">
@@ -133,35 +148,51 @@ onMounted(load)
           </span>
           <div class="seek-main">
             <div class="seek-title-row">
+              <span class="ntag hot">悬赏</span>
               <h3 class="ellipsis-1">{{ post.title }}</h3>
-              <span class="status-pill">
-                <i :class="'dot-' + seekStatus(post.status).type"></i>{{ seekStatus(post.status).label }}
+              <span class="ntag" :class="ntagFor(seekStatus(post.status).type)">
+                {{ seekStatus(post.status).label }}
               </span>
             </div>
             <p class="desc ellipsis-2">{{ post.description }}</p>
-            <div class="seek-meta">
+            <div class="seek-meta mono">
               <span class="meta-item">
                 <el-icon><User /></el-icon>{{ post.userName || '匿名用户' }}
               </span>
               <span class="meta-item">
-                <el-icon><Location /></el-icon>{{ post.locationHint || '地点未填写' }}
+                <el-icon><Location /></el-icon>{{ post.locationHint || '地点未填' }}
               </span>
               <span class="meta-item">
-                <el-icon><Clock /></el-icon>丢失时间 {{ formatDateTime(post.lostTime) }}
+                <el-icon><Clock /></el-icon>丢失于 {{ formatDateTime(post.lostTime) }}
               </span>
               <span class="meta-item">发布于 {{ formatDateTime(post.createdAt) }}</span>
             </div>
           </div>
-          <span class="go">
+          <span class="go mono">
             查看线索<el-icon :size="13"><ArrowRight /></el-icon>
           </span>
         </RouterLink>
       </div>
       <div v-else-if="!loading" class="panel empty-panel">
-        <el-empty :description="hasFilter ? '没有找到符合条件的寻物启事' : '还没有人发布寻物启事'">
-          <el-button v-if="hasFilter" @click="reset">清空筛选条件</el-button>
-          <el-button type="primary" @click="router.push('/seek-posts/new')">发布寻物</el-button>
-        </el-empty>
+        <EmptyState
+          v-if="hasFilter"
+          text="没有找到符合条件的悬赏"
+          sub="换个关键词，或者清空筛选条件再试试"
+          pose="search"
+          :size="120"
+        >
+          <el-button @click="reset">清空筛选条件</el-button>
+          <el-button type="primary" @click="router.push('/seek-posts/new')">发悬赏寻物</el-button>
+        </EmptyState>
+        <EmptyState
+          v-else
+          text="悬赏板还没有帖子"
+          sub="还没人发布寻物启事，希望大家都别丢东西"
+          pose="sleep"
+          :size="120"
+        >
+          <el-button type="primary" @click="router.push('/seek-posts/new')">发悬赏寻物</el-button>
+        </EmptyState>
       </div>
     </div>
 
@@ -181,6 +212,15 @@ onMounted(load)
 <style scoped>
 .mr-1 {
   margin-right: 5px;
+}
+
+.kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--lf-amber);
+  margin-bottom: 8px;
 }
 
 .toolbar {
@@ -204,14 +244,13 @@ onMounted(load)
 
 .result-line {
   margin: 18px 2px 16px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--lf-text-muted);
 }
 
 .result-line strong {
-  color: var(--lf-text);
+  color: var(--lf-amber-strong);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .list-wrap {
@@ -234,20 +273,21 @@ onMounted(load)
 
 .seek-row:hover {
   transform: translateY(-2px);
-  box-shadow: var(--lf-shadow);
-  border-color: #d8dbe0;
+  border-color: rgba(255, 180, 84, 0.45);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 180, 84, 0.07);
 }
 
 .row-icon {
   width: 46px;
   height: 46px;
   border-radius: 13px;
-  background: linear-gradient(135deg, #eef4ff, #e0eaff);
-  color: var(--lf-primary-ink);
+  background: linear-gradient(135deg, #4a2a16, #301d0f);
+  color: #ffb454;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  border: 1px solid rgba(255, 180, 84, 0.24);
 }
 
 .seek-main {
@@ -258,49 +298,16 @@ onMounted(load)
 .seek-title-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 5px;
+  flex-wrap: wrap;
 }
 
 .seek-title-row h3 {
   font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: -0.01em;
   color: var(--lf-text);
   min-width: 0;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--lf-text-secondary);
-  background: #f3f4f6;
-  padding: 2px 9px;
-  border-radius: 999px;
-  line-height: 1.6;
-}
-
-.status-pill i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #64748b;
-}
-
-.status-pill i.dot-primary {
-  background: #2563eb;
-}
-
-.status-pill i.dot-success {
-  background: #16a34a;
-}
-
-.status-pill i.dot-info {
-  background: #64748b;
 }
 
 .desc {
@@ -314,7 +321,7 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   gap: 5px 18px;
-  font-size: 12.5px;
+  font-size: 11.5px;
   color: var(--lf-text-muted);
 }
 
@@ -328,8 +335,8 @@ onMounted(load)
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--lf-text);
-  font-size: 13px;
+  color: var(--lf-text-secondary);
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -337,11 +344,11 @@ onMounted(load)
 }
 
 .seek-row:hover .go {
-  color: var(--lf-primary);
+  color: var(--lf-amber);
 }
 
 .empty-panel {
-  padding: 32px 0;
+  padding: 10px 0;
 }
 
 @media (max-width: 720px) {

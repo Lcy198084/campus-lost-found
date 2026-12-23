@@ -2,6 +2,7 @@
 import { watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import BotMark from '../components/BotMark.vue'
 import { useAuthStore } from '../stores/auth'
 import { useNotificationStore } from '../stores/notification'
 
@@ -50,8 +51,11 @@ function handleCommand(command: string) {
     <header class="topbar">
       <div class="topbar-inner">
         <RouterLink to="/" class="brand">
-          <span class="brand-mark"><el-icon :size="17"><Search /></el-icon></span>
-          <span class="brand-text">校园失物招领</span>
+          <span class="brand-mark"><BotMark /></span>
+          <span class="brand-text">
+            <span class="brand-name serif">守夜人招领处</span>
+            <span class="brand-sub mono">NIGHT WATCH · LOST &amp; FOUND</span>
+          </span>
         </RouterLink>
 
         <nav class="nav">
@@ -117,28 +121,28 @@ function handleCommand(command: string) {
       <div class="footer-inner">
         <div class="footer-top">
           <div class="footer-brand">
-            <span class="brand-mark small"><el-icon :size="14"><Search /></el-icon></span>
+            <span class="brand-mark small"><BotMark /></span>
             <div>
-              <div class="footer-title">校园失物招领</div>
-              <div class="footer-desc">让每一件丢失的物品，都能回到主人身边</div>
+              <div class="footer-title serif">守夜人招领处</div>
+              <div class="footer-desc">灯灭了以后，这里也为你留着灯 · 校园失物招领</div>
             </div>
           </div>
           <div class="footer-links">
             <div class="link-col">
-              <span class="col-title">逛一逛</span>
+              <span class="col-title mono">EXPLORE</span>
               <RouterLink to="/lost-items">失物招领</RouterLink>
               <RouterLink to="/seek-posts">寻物启事</RouterLink>
             </div>
             <div class="link-col">
-              <span class="col-title">发布信息</span>
+              <span class="col-title mono">POST</span>
               <RouterLink to="/lost-items/new">登记失物</RouterLink>
               <RouterLink to="/seek-posts/new">发布寻物</RouterLink>
             </div>
           </div>
         </div>
-        <div class="footer-bottom">
-          <span>© 2026 校园失物招领 · 哈尔滨工业大学（威海）</span>
-          <span>免费使用 · 仅用于校园失物招领</span>
+        <div class="footer-bottom mono">
+          <span>© 2026 守夜人招领处 · 哈尔滨工业大学（威海）</span>
+          <span>夜深了，注意休息 · 小守在岗</span>
         </div>
       </div>
     </footer>
@@ -156,16 +160,16 @@ function handleCommand(command: string) {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid var(--lf-border);
+  background: rgba(9, 14, 28, 0.82);
+  backdrop-filter: saturate(1.3) blur(14px);
+  border-bottom: 1px solid #1a2540;
 }
 
 .topbar-inner {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
-  height: 64px;
+  height: 66px;
   display: flex;
   align-items: center;
   gap: 22px;
@@ -179,41 +183,58 @@ function handleCommand(command: string) {
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: var(--lf-ink);
-  box-shadow: 0 4px 10px rgba(23, 24, 28, 0.24);
+  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  box-shadow: 0 6px 16px -6px rgba(255, 180, 84, 0.7);
+  padding: 3px;
+  flex-shrink: 0;
 }
 
 .brand-mark.small {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  padding: 2px;
 }
 
 .brand-text {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  gap: 3px;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   color: var(--lf-text);
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: var(--lf-text-muted);
   white-space: nowrap;
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   flex: 1;
 }
 
 .nav-link {
-  padding: 8px 14px;
+  padding: 7px 14px;
   border-radius: 999px;
+  border: 1px solid transparent;
   color: var(--lf-text-secondary);
   font-size: 14.5px;
   font-weight: 500;
@@ -223,13 +244,14 @@ function handleCommand(command: string) {
 
 .nav-link:hover {
   color: var(--lf-text);
-  background: #f2f3f5;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .nav-link.active {
-  color: var(--lf-text);
-  background: #eff0f2;
-  font-weight: 600;
+  color: var(--lf-amber-strong);
+  background: var(--lf-amber-soft);
+  border-color: rgba(255, 180, 84, 0.35);
+  font-weight: 700;
 }
 
 .actions {
@@ -244,15 +266,15 @@ function handleCommand(command: string) {
 }
 
 .ghost-btn {
-  background: #fff;
-  border-color: var(--lf-border);
-  color: var(--lf-text);
+  background: rgba(22, 32, 58, 0.7);
+  border-color: #2a3a60;
+  color: #dbe3f3;
 }
 
 .ghost-btn:hover {
-  border-color: #cfd3da;
-  background: #fafafa;
-  color: var(--lf-text);
+  border-color: rgba(255, 180, 84, 0.55);
+  color: var(--lf-amber-strong);
+  background: var(--lf-amber-soft);
 }
 
 .icon-btn {
@@ -270,14 +292,34 @@ function handleCommand(command: string) {
 }
 
 .icon-btn:hover {
-  color: var(--lf-text);
-  background: #f2f3f5;
+  color: var(--lf-amber-strong);
+  background: var(--lf-amber-soft);
+}
+
+.icon-btn:hover .el-icon {
+  animation: bell-ring 0.55s ease;
+}
+
+@keyframes bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(14deg);
+  }
+  50% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
 }
 
 .divider {
   width: 1px;
   height: 20px;
-  background: var(--lf-border);
+  background: #243355;
 }
 
 .user-chip {
@@ -292,13 +334,13 @@ function handleCommand(command: string) {
 }
 
 .user-chip:hover {
-  background: #f2f3f5;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .avatar {
-  background: var(--lf-ink);
-  color: #fff;
-  font-weight: 600;
+  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  color: #221607;
+  font-weight: 800;
   font-size: 13px;
 }
 
@@ -331,7 +373,7 @@ function handleCommand(command: string) {
 }
 
 .text-btn:hover {
-  background: #f2f3f5;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .main {
@@ -339,8 +381,8 @@ function handleCommand(command: string) {
 }
 
 .footer {
-  border-top: 1px solid var(--lf-border);
-  background: #fff;
+  border-top: 1px solid #1a2540;
+  background: rgba(8, 12, 24, 0.8);
 }
 
 .footer-inner {
@@ -365,15 +407,16 @@ function handleCommand(command: string) {
 }
 
 .footer-title {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   color: var(--lf-text);
 }
 
 .footer-desc {
   font-size: 12.5px;
   color: var(--lf-text-muted);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .footer-links {
@@ -390,10 +433,11 @@ function handleCommand(command: string) {
 }
 
 .col-title {
-  color: var(--lf-text);
-  font-weight: 600;
+  color: var(--lf-amber);
+  font-weight: 700;
   margin-bottom: 2px;
-  font-size: 12.5px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
 }
 
 .link-col a {
@@ -402,7 +446,7 @@ function handleCommand(command: string) {
 }
 
 .link-col a:hover {
-  color: var(--lf-primary);
+  color: var(--lf-amber-strong);
 }
 
 .footer-bottom {
@@ -412,9 +456,15 @@ function handleCommand(command: string) {
   gap: 12px;
   flex-wrap: wrap;
   padding-top: 16px;
-  border-top: 1px solid var(--lf-border-soft);
-  font-size: 12px;
+  border-top: 1px dashed var(--lf-border);
+  font-size: 11.5px;
   color: var(--lf-text-muted);
+}
+
+@media (max-width: 1040px) {
+  .brand-sub {
+    display: none;
+  }
 }
 
 @media (max-width: 960px) {
@@ -442,12 +492,17 @@ function handleCommand(command: string) {
 }
 
 @media (max-width: 640px) {
-  .brand-text {
-    display: none;
+  .brand-name {
+    font-size: 15px;
   }
 
-  .footer-meta {
-    align-items: flex-start;
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .footer-links {
+    gap: 36px;
   }
 }
 </style>

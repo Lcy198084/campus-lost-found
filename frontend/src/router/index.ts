@@ -109,7 +109,7 @@ router.beforeEach(async (to) => {
 
 router.afterEach((to) => {
   const title = typeof to.meta.title === 'string' ? to.meta.title : ''
-  document.title = title && title !== '首页' ? `${title} · 校园失物招领` : '校园失物招领'
+  document.title = title && title !== '首页' ? `${title} · 守夜人招领处` : '守夜人招领处'
 })
 
 export default router

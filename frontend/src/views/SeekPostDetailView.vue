@@ -11,8 +11,9 @@ import {
 } from '../api/seekPosts'
 import type { MatchView, SeekPostView } from '../api/types'
 import ClaimDialog from '../components/ClaimDialog.vue'
+import EmptyState from '../components/EmptyState.vue'
+import MascotBot from '../components/MascotBot.vue'
 import { useAuthStore } from '../stores/auth'
-import { statusDot } from '../utils/categoryMeta'
 import { formatDateTime, lostStatus, seekStatus } from '../utils/format'
 
 const route = useRoute()
@@ -45,12 +46,25 @@ function formatScore(score: number) {
 
 function scoreColor(score: number) {
   if (score >= 80) {
-    return '#16a34a'
+    return '#4ade80'
   }
   if (score >= 60) {
-    return '#2563eb'
+    return '#ffb454'
   }
-  return '#d97706'
+  return '#ff8b7a'
+}
+
+function ntagFor(type: string) {
+  if (type === 'success') {
+    return 'green'
+  }
+  if (type === 'danger') {
+    return 'hot'
+  }
+  if (type === 'info') {
+    return 'mute'
+  }
+  return 'amber'
 }
 
 async function loadPost() {
@@ -106,7 +120,7 @@ async function refreshMatches() {
   if (matches.value.length === 0 && post.value?.status === 'SEARCHING') {
     startPolling()
   } else if (matches.value.length === 0) {
-    ElMessage.info('暂时没有新的匹配结果')
+    ElMessage.info('暂时没有新的线索')
   }
 }
 
@@ -114,7 +128,7 @@ async function handleRematch() {
   acting.value = true
   try {
     await rematchSeekPost(postId.value)
-    ElMessage.success('已重新加入匹配队列，结果稍后自动刷新')
+    ElMessage.success('已重新加入搜索队列，线索稍后自动刷新')
     startPolling()
   } catch {
     // 错误提示由请求拦截器统一处理
@@ -131,8 +145,8 @@ async function toggleStatus() {
   try {
     await ElMessageBox.confirm(
       target === 'FOUND'
-        ? '确认已经找回物品了吗？标记后该启事不再参与新的匹配'
-        : '重新开启后该启事会恢复寻找状态并重新参与匹配，确定开启吗？',
+        ? '确认已经找回物品了吗？标记后这张悬赏不再参与新的匹配'
+        : '重新开启后这张悬赏会恢复寻找状态并重新参与匹配，确定开启吗？',
       target === 'FOUND' ? '标记已找回' : '重新开启寻找',
       { type: 'info', confirmButtonText: '确定', cancelButtonText: '取消' },
     )
@@ -142,7 +156,7 @@ async function toggleStatus() {
   acting.value = true
   try {
     post.value = await changeSeekPostStatus(post.value.id, target)
-    ElMessage.success(target === 'FOUND' ? '已标记为找回' : '已重新开启寻找')
+    ElMessage.success(target === 'FOUND' ? '已标记为找回，恭喜' : '已重新开启寻找')
     if (target === 'SEARCHING') {
       startPolling()
     }
@@ -158,7 +172,7 @@ async function remove() {
     return
   }
   try {
-    await ElMessageBox.confirm('删除后不可恢复，匹配记录也会一并清理，确定删除吗？', '删除寻物启事', {
+    await ElMessageBox.confirm('删除后不可恢复，匹配线索也会一并清理，确定删除吗？', '删除寻物启事', {
       type: 'warning',
       confirmButtonText: '删除',
       cancelButtonText: '取消',
@@ -169,7 +183,7 @@ async function remove() {
   acting.value = true
   try {
     await deleteSeekPost(post.value.id)
-    ElMessage.success('寻物启事已删除')
+    ElMessage.success('悬赏已删除')
     router.push('/seek-posts')
   } catch {
     // 错误提示由请求拦截器统一处理
@@ -211,7 +225,7 @@ onUnmounted(stopPolling)
   <div class="page-container fade-up">
     <div class="back-row">
       <el-button text @click="router.back()">
-        <el-icon class="mr-1"><ArrowLeft /></el-icon>返回
+        <el-icon class="mr-1"><ArrowLeft /></el-icon>返回悬赏板
       </el-button>
     </div>
 
@@ -220,11 +234,9 @@ onUnmounted(stopPolling)
     </div>
 
     <div v-else-if="notFound || !post" class="panel">
-      <el-result icon="warning" title="寻物启事不存在" sub-title="该启事可能已被删除">
-        <template #extra>
-          <el-button type="primary" @click="router.push('/seek-posts')">返回寻物启事</el-button>
-        </template>
-      </el-result>
+      <EmptyState text="这张悬赏被吞了" sub="它可能已经被删除，去悬赏板看看别的帖子吧" pose="oops" :size="136">
+        <el-button type="primary" @click="router.push('/seek-posts')">返回悬赏板</el-button>
+      </EmptyState>
     </div>
 
     <template v-else>
@@ -232,21 +244,22 @@ onUnmounted(stopPolling)
         <div class="post-head">
           <div class="post-heading">
             <div class="tags">
-              <span class="status-pill">
-                <i :style="{ background: statusDot(seekStatus(post.status).type) }"></i>
+              <span class="ntag hot">悬赏</span>
+              <span class="ntag" :class="ntagFor(seekStatus(post.status).type)">
                 {{ seekStatus(post.status).label }}
               </span>
+              <span class="ntag mute">No.{{ String(post.id).padStart(6, '0') }}</span>
             </div>
-            <h1>{{ post.title }}</h1>
-            <div class="post-meta">
+            <h1 class="serif">{{ post.title }}</h1>
+            <div class="post-meta mono">
               <span class="meta-item">
                 <el-icon><User /></el-icon>{{ post.userName || '匿名用户' }}
               </span>
               <span class="meta-item">
-                <el-icon><Location /></el-icon>{{ post.locationHint || '丢失地点未填写' }}
+                <el-icon><Location /></el-icon>{{ post.locationHint || '地点未填' }}
               </span>
               <span class="meta-item">
-                <el-icon><Clock /></el-icon>丢失时间 {{ formatDateTime(post.lostTime) }}
+                <el-icon><Clock /></el-icon>丢失于 {{ formatDateTime(post.lostTime) }}
               </span>
               <span class="meta-item">发布于 {{ formatDateTime(post.createdAt) }}</span>
             </div>
@@ -254,7 +267,7 @@ onUnmounted(stopPolling)
 
           <div v-if="isOwner" class="owner-actions">
             <el-button type="primary" plain :loading="acting" :disabled="post.status !== 'SEARCHING'" @click="handleRematch">
-              <el-icon class="mr-1"><Refresh /></el-icon>重新匹配
+              <el-icon class="mr-1"><Refresh /></el-icon>重新搜索
             </el-button>
             <el-button :loading="acting" @click="toggleStatus">
               {{ post.status === 'SEARCHING' ? '标记已找回' : '重新开启寻找' }}
@@ -270,11 +283,14 @@ onUnmounted(stopPolling)
 
       <div class="matches-head">
         <div>
-          <h2>匹配线索<span class="count-badge">{{ matches.length }}</span></h2>
-          <p>根据你描述的颜色、地点和特征，从已登记的失物中挑出的相似物品</p>
+          <h2 class="serif">
+            <span class="bracket">[</span> 线索 <span class="bracket">]</span>
+            <span class="count-badge mono">{{ matches.length }}</span>
+          </h2>
+          <p>小守根据你描述的颜色、地点和特征，从招领处里挑出来的相似失物</p>
         </div>
         <el-button :loading="matchesLoading" @click="refreshMatches">
-          <el-icon class="mr-1"><Refresh /></el-icon>刷新结果
+          <el-icon class="mr-1"><Refresh /></el-icon>刷新线索
         </el-button>
       </div>
 
@@ -282,77 +298,100 @@ onUnmounted(stopPolling)
         <el-skeleton :rows="4" animated />
       </div>
 
-      <div v-else-if="matches.length === 0" class="panel empty-matches">
-        <el-empty
-          :description="
-            post.status === 'SEARCHING'
-              ? '正在为你查找相似的失物，通常几秒内出结果'
-              : '该寻物启事当前状态不再进行匹配'
-          "
-        >
-          <p v-if="post.status === 'SEARCHING'" class="empty-tip">
-            稍等片刻点击刷新即可，有新线索时也会通过消息通知你
-          </p>
-        </el-empty>
-      </div>
-
-      <div v-else class="match-list">
-        <div v-for="(match, index) in matches" :key="match.id" class="match-card panel">
-          <div class="rank" :class="{ top: index < 3 }">{{ index + 1 }}</div>
-
-          <div class="match-main">
-            <div class="match-title-row">
-              <h3>{{ match.itemTitle }}</h3>
-              <span v-if="match.itemStatus" class="status-pill">
-                <i :style="{ background: statusDot(lostStatus(match.itemStatus).type) }"></i>
-                {{ lostStatus(match.itemStatus).label }}
-              </span>
-            </div>
-
-            <p v-if="match.reason" class="reason">
-              <el-icon><CircleCheck /></el-icon>
-              <span>{{ match.reason }}</span>
-            </p>
-
-            <div class="match-tags">
-              <span class="tag-pill">
-                <el-icon><Location /></el-icon>{{ match.itemLocation || '地点未填写' }}
-              </span>
-            </div>
-
-            <div class="match-actions">
-              <el-button size="small" @click="router.push(`/lost-items/${match.lostItemId}`)">
-                查看失物详情
-              </el-button>
-              <el-button
-                v-if="itemClaimable(match)"
-                size="small"
-                type="primary"
-                @click="openClaimFor(match)"
-              >
-                {{ auth.isLoggedIn ? '申请认领' : '登录后申请认领' }}
-              </el-button>
+      <div v-else-if="matches.length === 0" class="panel scan-panel">
+        <template v-if="post.status === 'SEARCHING'">
+          <div class="scan-visual">
+            <span class="radar-ring r1"></span>
+            <span class="radar-ring r2"></span>
+            <span class="radar-ring r3"></span>
+            <div class="scan-bot">
+              <MascotBot pose="search" />
             </div>
           </div>
+          <p class="scan-title serif">小守正在翻遍招领处…</p>
+          <p class="scan-sub mono">SCANNING · 通常几秒内就能翻出线索</p>
+          <el-button class="scan-btn" :loading="matchesLoading" @click="refreshMatches">
+            <el-icon class="mr-1"><Refresh /></el-icon>再翻一次
+          </el-button>
+        </template>
+        <EmptyState
+          v-else
+          text="这张悬赏已经不再匹配了"
+          sub="它当前不是寻找中的状态，重新开启后小守会继续帮你翻"
+          pose="sleep"
+          :size="124"
+        />
+      </div>
 
-          <div class="match-score">
-            <el-progress
-              type="circle"
-              :percentage="Math.min(Math.round(match.score), 100)"
-              :width="64"
-              :stroke-width="5"
-              :color="scoreColor(match.score)"
-            >
-              <div class="ring-content">
-                <span class="score-num" :style="{ color: scoreColor(match.score) }">
-                  {{ formatScore(match.score) }}
+      <template v-else>
+        <div class="result-banner">
+          <span class="mono">叮！找到 {{ matches.length }} 条线索</span>
+          <span class="result-hint mono">按匹配度从高到低排列</span>
+        </div>
+        <div class="match-list">
+          <div
+            v-for="(match, index) in matches"
+            :key="match.id"
+            class="match-card panel"
+            :style="{ animationDelay: `${index * 90}ms` }"
+          >
+            <div class="rank mono">{{ index + 1 }}F</div>
+
+            <div class="match-main">
+              <div class="match-title-row">
+                <span class="mono floor-mark">{{ index + 1 }}F</span>
+                <h3>{{ match.itemTitle }}</h3>
+                <span v-if="match.itemStatus" class="ntag" :class="ntagFor(lostStatus(match.itemStatus).type)">
+                  {{ lostStatus(match.itemStatus).label }}
                 </span>
-                <span class="score-cap">匹配度</span>
               </div>
-            </el-progress>
+
+              <p v-if="match.reason" class="reason">
+                <el-icon><CircleCheck /></el-icon>
+                <span>{{ match.reason }}</span>
+              </p>
+
+              <div class="match-tags">
+                <span class="tag-pill">
+                  <el-icon><Location /></el-icon>{{ match.itemLocation || '地点未填' }}
+                </span>
+                <span class="tag-pill">来自招领处</span>
+              </div>
+
+              <div class="match-actions">
+                <el-button size="small" @click="router.push(`/lost-items/${match.lostItemId}`)">
+                  查看失物详情
+                </el-button>
+                <el-button
+                  v-if="itemClaimable(match)"
+                  size="small"
+                  type="primary"
+                  @click="openClaimFor(match)"
+                >
+                  {{ auth.isLoggedIn ? '申请认领' : '登录后申请认领' }}
+                </el-button>
+              </div>
+            </div>
+
+            <div class="match-score">
+              <el-progress
+                type="circle"
+                :percentage="Math.min(Math.round(match.score), 100)"
+                :width="66"
+                :stroke-width="5"
+                :color="scoreColor(match.score)"
+              >
+                <div class="ring-content">
+                  <span class="score-num mono" :style="{ color: scoreColor(match.score) }">
+                    {{ formatScore(match.score) }}
+                  </span>
+                  <span class="score-cap">匹配度</span>
+                </div>
+              </el-progress>
+            </div>
           </div>
         </div>
-      </div>
+      </template>
 
       <ClaimDialog
         v-if="claimTarget"
@@ -400,46 +439,15 @@ onUnmounted(stopPolling)
 .tags {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--lf-text-secondary);
-  background: #f3f4f6;
-  padding: 2px 10px;
-  border-radius: 999px;
-  line-height: 1.7;
-}
-
-.status-pill i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.ai-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--lf-primary-ink);
-  background: var(--lf-primary-soft);
-  padding: 2px 10px;
-  border-radius: 999px;
-  line-height: 1.7;
+  gap: 7px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .post-card h1 {
-  font-size: 25px;
+  font-size: 27px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
   line-height: 1.35;
   margin-bottom: 10px;
 }
@@ -449,7 +457,7 @@ onUnmounted(stopPolling)
   flex-wrap: wrap;
   gap: 6px 20px;
   color: var(--lf-text-muted);
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 .meta-item {
@@ -469,9 +477,9 @@ onUnmounted(stopPolling)
   margin-top: 18px;
   font-size: 14.5px;
   line-height: 1.85;
-  color: #333a46;
-  background: #f8f9fb;
-  border: 1px solid var(--lf-border-soft);
+  color: #cbd5e8;
+  background: #0e1628;
+  border: 1px solid var(--lf-border);
   border-radius: 12px;
   padding: 16px 18px;
   white-space: pre-wrap;
@@ -487,13 +495,17 @@ onUnmounted(stopPolling)
 }
 
 .matches-head h2 {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 4px;
+}
+
+.bracket {
+  color: var(--lf-amber);
 }
 
 .count-badge {
@@ -503,12 +515,12 @@ onUnmounted(stopPolling)
   min-width: 24px;
   height: 22px;
   padding: 0 7px;
-  border-radius: 999px;
-  background: var(--lf-ink);
-  color: #fff;
+  border-radius: 6px;
+  background: var(--lf-amber-soft);
+  border: 1px solid rgba(255, 180, 84, 0.45);
+  color: var(--lf-amber-strong);
   font-size: 12px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .matches-head p {
@@ -516,14 +528,101 @@ onUnmounted(stopPolling)
   font-size: 13px;
 }
 
-.empty-matches {
-  padding: 28px 0;
+/* 扫描等待 */
+.scan-panel {
+  padding: 26px 20px 34px;
+  text-align: center;
+  background: radial-gradient(600px 260px at 50% 0%, rgba(110, 231, 242, 0.08), transparent 70%), var(--lf-surface);
 }
 
-.empty-tip {
-  color: var(--lf-text-muted);
-  font-size: 13px;
-  margin-top: -6px;
+.scan-visual {
+  position: relative;
+  width: 240px;
+  height: 210px;
+  margin: 0 auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scan-bot {
+  position: relative;
+  z-index: 2;
+  width: 128px;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+}
+
+.radar-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(110, 231, 242, 0.55);
+  animation: radar-expand 2.8s ease-out infinite;
+}
+
+.radar-ring.r2 {
+  animation-delay: 0.9s;
+}
+
+.radar-ring.r3 {
+  animation-delay: 1.8s;
+}
+
+@keyframes radar-expand {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.scan-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--lf-text);
+}
+
+.scan-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--lf-cyan);
+  opacity: 0.8;
+}
+
+.scan-btn {
+  margin-top: 16px;
+}
+
+/* 结果 */
+.result-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--lf-amber-soft);
+  border: 1px solid rgba(255, 180, 84, 0.3);
+  color: var(--lf-amber-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.result-hint {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--lf-text-secondary);
 }
 
 .match-list {
@@ -537,33 +636,33 @@ onUnmounted(stopPolling)
   align-items: center;
   gap: 16px;
   padding: 20px 22px;
+  animation: lf-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .match-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--lf-shadow);
-  border-color: #d8dbe0;
+  border-color: rgba(255, 180, 84, 0.45);
+  box-shadow: 0 16px 34px -20px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 180, 84, 0.07);
 }
 
 .rank {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: #f2f3f5;
-  color: var(--lf-text-secondary);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 180, 84, 0.14);
+  border: 1px solid rgba(255, 180, 84, 0.42);
+  color: var(--lf-amber-strong);
   font-weight: 800;
-  font-size: 14px;
+  font-size: 12.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
 }
 
-.rank.top {
-  background: var(--lf-ink);
-  color: #fff;
+.floor-mark {
+  display: none;
 }
 
 .match-main {
@@ -582,7 +681,6 @@ onUnmounted(stopPolling)
 .match-title-row h3 {
   font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: -0.01em;
   color: var(--lf-text);
   word-break: break-word;
 }
@@ -592,13 +690,13 @@ onUnmounted(stopPolling)
   gap: 6px;
   align-items: flex-start;
   font-size: 13.5px;
-  color: #475467;
+  color: #b9c5db;
   line-height: 1.6;
   margin-bottom: 10px;
 }
 
 .reason .el-icon {
-  color: #16a34a;
+  color: var(--lf-green);
   margin-top: 2px;
   flex-shrink: 0;
 }
@@ -614,9 +712,10 @@ onUnmounted(stopPolling)
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--lf-text-secondary);
-  background: #f3f4f6;
+  background: rgba(30, 42, 71, 0.65);
+  border: 1px solid #243355;
   padding: 2px 10px;
   border-radius: 999px;
   line-height: 1.7;
@@ -646,7 +745,6 @@ onUnmounted(stopPolling)
 .score-num {
   font-size: 15px;
   font-weight: 800;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -654,6 +752,7 @@ onUnmounted(stopPolling)
   font-size: 9.5px;
   color: var(--lf-text-muted);
   margin-top: 2px;
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 @media (max-width: 720px) {
@@ -672,13 +771,24 @@ onUnmounted(stopPolling)
     flex-wrap: wrap;
   }
 
-  .match-score {
-    order: -1;
-    margin-left: auto;
-  }
-
   .rank {
     display: none;
+  }
+
+  .floor-mark {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--lf-amber-soft);
+    border: 1px solid rgba(255, 180, 84, 0.42);
+    color: var(--lf-amber-strong);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .match-score {
+    margin-left: auto;
   }
 }
 </style>

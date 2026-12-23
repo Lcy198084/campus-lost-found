@@ -8,6 +8,15 @@ const props = defineProps<{ item: LostItemView }>()
 const status = computed(() => lostStatus(props.item.status))
 const meta = computed(() => categoryMeta(props.item.categoryName))
 const dot = computed(() => statusDot(status.value.type))
+const serial = computed(() => `No.${String(props.item.id).padStart(6, '0')}`)
+
+const isNew = computed(() => {
+  if (!props.item.createdAt) {
+    return false
+  }
+  const created = new Date(props.item.createdAt.replace(' ', 'T')).getTime()
+  return Date.now() - created < 24 * 3600 * 1000 && props.item.status === 'OPEN'
+})
 </script>
 
 <template>
@@ -18,23 +27,25 @@ const dot = computed(() => statusDot(status.value.type))
         {{ item.categoryName || '未分类' }}
       </span>
       <span class="cover-status">
-        <i :style="{ background: dot }"></i>{{ status.label }}
+        <i :style="{ background: dot, boxShadow: `0 0 8px ${dot}` }"></i>{{ status.label }}
       </span>
-      <el-icon class="cover-icon" :size="78" :style="{ color: meta.color }">
+      <el-icon class="cover-icon" :size="82" :style="{ color: meta.color }">
         <component :is="meta.icon" />
       </el-icon>
+      <span class="cover-serial mono">{{ serial }}</span>
+      <span v-if="isNew" class="sticker-new">新</span>
     </div>
 
     <div class="body">
       <h3 class="title ellipsis-1">{{ item.title }}</h3>
-      <p class="desc ellipsis-2">{{ item.description || '发布者未填写描述' }}</p>
+      <p class="desc ellipsis-2">{{ item.description || '楼主没有写描述' }}</p>
 
       <div class="meta-row">
         <span class="meta-item">
           <el-icon><Location /></el-icon>
-          <span class="ellipsis-1">{{ item.location || '地点未填写' }}</span>
+          <span class="ellipsis-1">{{ item.location || '地点未填' }}</span>
         </span>
-        <span class="meta-sep"></span>
+        <i class="meta-sep"></i>
         <span class="meta-item shrink">
           <el-icon><Clock /></el-icon>
           <span>{{ formatDateTime(item.foundTime) }}</span>
@@ -46,9 +57,7 @@ const dot = computed(() => statusDot(status.value.type))
           <span class="pub-avatar">{{ (item.publisherName || '匿').slice(0, 1) }}</span>
           <span class="ellipsis-1">{{ item.publisherName || '匿名用户' }}</span>
         </span>
-        <span class="go">
-          查看详情<el-icon :size="12"><ArrowRight /></el-icon>
-        </span>
+        <span class="go mono">查看 →</span>
       </div>
     </div>
   </RouterLink>
@@ -69,15 +78,16 @@ const dot = computed(() => statusDot(status.value.type))
 
 .item-card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--lf-shadow);
-  border-color: #d8dbe0;
+  border-color: rgba(255, 180, 84, 0.45);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 180, 84, 0.08);
 }
 
 .cover {
   position: relative;
   height: 104px;
-  padding: 12px;
+  padding: 11px 12px;
   overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .cover-cat {
@@ -86,31 +96,33 @@ const dot = computed(() => statusDot(status.value.type))
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: #333a46;
-  background: rgba(255, 255, 255, 0.72);
+  color: #dbe4f5;
+  background: rgba(8, 13, 26, 0.55);
   backdrop-filter: blur(4px);
-  padding: 3px 9px;
+  padding: 2px 9px;
   border-radius: 999px;
-  line-height: 1.5;
+  line-height: 1.6;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .cover-status {
   position: absolute;
   z-index: 1;
-  top: 12px;
-  right: 12px;
+  top: 11px;
+  right: 11px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: #333a46;
-  background: rgba(255, 255, 255, 0.86);
-  padding: 3px 9px;
+  color: #dbe4f5;
+  background: rgba(8, 13, 26, 0.6);
+  padding: 2px 9px;
   border-radius: 999px;
-  line-height: 1.5;
+  line-height: 1.6;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .cover-status i {
@@ -121,11 +133,50 @@ const dot = computed(() => statusDot(status.value.type))
 
 .cover-icon {
   position: absolute;
-  right: 14px;
-  bottom: -14px;
-  opacity: 0.24;
+  right: 12px;
+  bottom: -16px;
+  opacity: 0.28;
   transform: rotate(-8deg);
   pointer-events: none;
+}
+
+.cover-serial {
+  position: absolute;
+  left: 12px;
+  bottom: 9px;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: rgba(219, 228, 245, 0.55);
+}
+
+.sticker-new {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--lf-red);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(6deg);
+  box-shadow: 0 4px 12px -4px rgba(255, 93, 108, 0.8);
+  border: 1.5px solid rgba(8, 13, 26, 0.6);
+  animation: new-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes new-pulse {
+  0%,
+  100% {
+    box-shadow: 0 4px 12px -4px rgba(255, 93, 108, 0.8);
+  }
+  50% {
+    box-shadow: 0 4px 16px -2px rgba(255, 93, 108, 1);
+  }
 }
 
 .body {
@@ -140,7 +191,6 @@ const dot = computed(() => statusDot(status.value.type))
 .title {
   font-size: 15.5px;
   font-weight: 700;
-  letter-spacing: -0.01em;
   color: var(--lf-text);
 }
 
@@ -155,9 +205,10 @@ const dot = computed(() => statusDot(status.value.type))
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--lf-text-secondary);
   min-width: 0;
+  font-family: var(--lf-font-mono);
 }
 
 .meta-item {
@@ -180,7 +231,7 @@ const dot = computed(() => statusDot(status.value.type))
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: #cdd2da;
+  background: #3c4c70;
   flex-shrink: 0;
 }
 
@@ -191,7 +242,7 @@ const dot = computed(() => statusDot(status.value.type))
   gap: 8px;
   padding-top: 10px;
   margin-top: auto;
-  border-top: 1px solid var(--lf-border-soft);
+  border-top: 1px dashed var(--lf-border);
 }
 
 .publisher {
@@ -207,10 +258,10 @@ const dot = computed(() => statusDot(status.value.type))
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #eef0f3;
-  color: #565d6b;
+  background: rgba(255, 180, 84, 0.16);
+  color: var(--lf-amber-strong);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -218,18 +269,15 @@ const dot = computed(() => statusDot(status.value.type))
 }
 
 .go {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: var(--lf-text);
+  color: var(--lf-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
   transition: color 0.18s ease;
 }
 
 .item-card:hover .go {
-  color: var(--lf-primary);
+  color: var(--lf-amber);
 }
 </style>

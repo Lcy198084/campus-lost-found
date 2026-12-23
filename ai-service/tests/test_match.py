@@ -170,6 +170,15 @@ def test_seek_index_and_match(client):
     assert client.get("/health").get_json()["data"]["indexed_seeks"] == 1
 
 
+def test_seek_prompt_uses_seek_template():
+    from services.reranker import Reranker
+
+    reranker = Reranker("", "", "qwen")
+    candidates = [{"id": 1, "item": {"title": "寻找白色耳机"}}]
+    assert "候选寻物启事" in reranker._build_prompt("M105 白色耳机", candidates, target="seek")
+    assert "候选失物" in reranker._build_prompt("M105 白色耳机", candidates)
+
+
 def test_semantic_recall_branch():
     """模拟向量相似度命中，验证两路召回合并去重与来源标记。"""
     app = create_app()

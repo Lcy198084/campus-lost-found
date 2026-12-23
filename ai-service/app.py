@@ -92,7 +92,7 @@ def create_app():
     register_index_routes("items", "items", store, "item")
     register_index_routes("seeks", "seeks", seek_store, "seek")
 
-    def run_match(target_store, body):
+    def run_match(target_store, body, target="item"):
         query = body.get("query", "")
         if not isinstance(query, str) or not query.strip():
             return fail("query is required")
@@ -113,16 +113,17 @@ def create_app():
             app.extensions["reranker"],
             filters=filters,
             top_k=top_k,
+            target=target,
         )
         return ok(data)
 
     @app.post("/api/match")
     def match_endpoint():
-        return run_match(store, request.get_json(silent=True) or {})
+        return run_match(store, request.get_json(silent=True) or {}, target="item")
 
     @app.post("/api/match/seeks")
     def match_seeks_endpoint():
-        return run_match(seek_store, request.get_json(silent=True) or {})
+        return run_match(seek_store, request.get_json(silent=True) or {}, target="seek")
 
     return app
 

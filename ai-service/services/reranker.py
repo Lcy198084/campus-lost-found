@@ -19,6 +19,19 @@ PROMPT = """你是校园失物招领系统的匹配助手。
 {candidates}
 """
 
+SEEK_PROMPT = """你是校园失物招领系统的匹配助手。
+给定一条查询描述和多条候选寻物启事，判断每条寻物启事与查询描述的匹配程度。
+重点考虑物品类别与名称是否一致，颜色品牌等属性是否一致，地点时间是否吻合，描述中的特征是否对应。
+对每条候选给出 0 到 100 的匹配分数，80 以上表示很可能就是对方在找的东西，50 到 80 表示部分特征吻合，50 以下表示不相关。
+同时用不超过 12 个字写一句匹配理由。
+只输出结果行，不要输出解释、标题或其他内容，每行一个候选，格式为：
+候选id|分数|理由
+
+查询描述：{query}
+候选寻物启事：
+{candidates}
+"""
+
 
 def heuristic_score(query: str, item: dict, semantic: float | None, keyword: float) -> tuple[float, str]:
     """没有大模型时的降级打分，返回 0-100 的分数和匹配理由。"""
@@ -102,15 +115,18 @@ class Reranker:
             return "qwen-local"
         return "heuristic"
 
-    def rerank(self, query: str, candidates: list[dict]) -> list[dict]:
-        """candidates 每项需含 id 与 item，原样返回并补充 score(0-100) 与 reason。"""
+    def rerank(self, query: str, candidates: list[dict], target: str = "item") -> list[dict]:
+        """candidates 每项需含 id 与 item，原样返回并补充 score(0-100) 与 reason。
+
+        target 为 item 时按失物匹配提示词精排，为 seek 时按寻物启事提示词精排。
+        """
         if not candidates:
             return []
         result = None
         if self.status() == "qwen":
-            result = self._llm_rerank(query, candidates)
+            result = self._llm_rerank(query, candidates, target)
         elif self.status() == "qwen-local":
-            result = self._local_rerank(query, candidates)
+            result = self._local_rerank(query, candidates, target)
         if result is not None:
             self.last_backend = self.status()
             return result
@@ -121,7 +137,7 @@ class Reranker:
             )
         return candidates
 
-    def _build_prompt(self, query: str, candidates: list[dict]) -> str:
+    def _build_prompt(self, query: str, candidates: list[dict], target: str = "item") -> str:
         lines = []
         for c in candidates:
             it = c["item"]
@@ -130,7 +146,8 @@ class Reranker:
                 f"颜色={it.get('color', '')} 品牌={it.get('brand', '')} "
                 f"地点={it.get('location', '')} 描述={it.get('description', '')}"
             )
-        return PROMPT.format(query=query, candidates="\n".join(lines))
+        template = SEEK_PROMPT if target == "seek" else PROMPT
+        return template.format(query=query, candidates="\n".join(lines))
 
     def _apply_llm_output(self, content: str, candidates: list[dict]) -> list[dict] | None:
         ids = {int(c["id"]) for c in candidates}
@@ -172,8 +189,8 @@ class Reranker:
             out.append(c)
         return out or None
 
-    def _llm_rerank(self, query: str, candidates: list[dict]) -> list[dict] | None:
-        prompt = self._build_prompt(query, candidates)
+    def _llm_rerank(self, query: str, candidates: list[dict], target: str = "item") -> list[dict] | None:
+        prompt = self._build_prompt(query, candidates, target)
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
@@ -196,7 +213,7 @@ class Reranker:
             logger.warning("qwen rerank failed, fallback to heuristic: %s", exc)
             return None
 
-    def _local_rerank(self, query: str, candidates: list[dict]) -> list[dict] | None:
+    def _local_rerank(self, query: str, candidates: list[dict], target: str = "item") -> list[dict] | None:
         try:
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -208,7 +225,7 @@ class Reranker:
                     self.local_model_path, dtype="auto"
                 )
                 self._local_model.eval()
-            prompt = self._build_prompt(query, candidates)
+            prompt = self._build_prompt(query, candidates, target)
             messages = [{"role": "user", "content": prompt}]
             text = self._tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
             inputs = self._tokenizer(text, return_tensors="pt")

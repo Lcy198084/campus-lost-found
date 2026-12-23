@@ -4,6 +4,7 @@ import com.lostfound.backend.ai.AiClient;
 import com.lostfound.backend.ai.AiClient.AiCandidate;
 import com.lostfound.backend.common.BusinessException;
 import com.lostfound.backend.common.PageResult;
+import com.lostfound.backend.config.AppProperties;
 import com.lostfound.backend.dto.LostItemDtos.LostItemView;
 import com.lostfound.backend.dto.SearchDtos.SearchHit;
 import com.lostfound.backend.dto.SearchDtos.SearchResult;
@@ -29,11 +30,14 @@ public class SearchService {
     private final AiClient aiClient;
     private final LostItemService lostItemService;
     private final SeekPostService seekPostService;
+    private final AppProperties properties;
 
-    public SearchService(AiClient aiClient, LostItemService lostItemService, SeekPostService seekPostService) {
+    public SearchService(AiClient aiClient, LostItemService lostItemService, SeekPostService seekPostService,
+                         AppProperties properties) {
         this.aiClient = aiClient;
         this.lostItemService = lostItemService;
         this.seekPostService = seekPostService;
+        this.properties = properties;
     }
 
     public SearchResult<LostItemView> searchLost(String query, Long categoryId, String status, int size) {
@@ -69,10 +73,14 @@ public class SearchService {
             views.put(view.id(), view);
         }
         List<SearchHit<LostItemView>> hits = new ArrayList<>();
+        double minScore = properties.getMatch().getMinScore();
         for (Long id : ids) {
             LostItemView view = views.get(id);
             AiCandidate candidate = byId.get(id);
             if (view == null || candidate == null) {
+                continue;
+            }
+            if (candidate.score() != null && candidate.score() < minScore) {
                 continue;
             }
             if (categoryId != null && !categoryId.equals(view.categoryId())) {
@@ -118,10 +126,14 @@ public class SearchService {
             views.put(view.id(), view);
         }
         List<SearchHit<SeekPostView>> hits = new ArrayList<>();
+        double minScore = properties.getMatch().getMinScore();
         for (Long id : ids) {
             SeekPostView view = views.get(id);
             AiCandidate candidate = byId.get(id);
             if (view == null || candidate == null) {
+                continue;
+            }
+            if (candidate.score() != null && candidate.score() < minScore) {
                 continue;
             }
             if (normalizedStatus != null && !normalizedStatus.equals(view.status())) {

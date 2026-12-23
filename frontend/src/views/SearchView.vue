@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { listCategories } from '../api/categories'
 import { listLostItems } from '../api/lostItems'
@@ -72,6 +72,39 @@ function syncQuery() {
   }
   router.replace({ path: '/search', query })
 }
+
+function applyRouteQuery() {
+  const nextType = route.query.type === 'seek' ? 'seek' : 'lost'
+  const nextKeyword = typeof route.query.keyword === 'string' ? route.query.keyword : ''
+  const nextCategory =
+    typeof route.query.categoryId === 'string' && route.query.categoryId !== ''
+      ? Number(route.query.categoryId)
+      : null
+  const nextStatus = typeof route.query.status === 'string' ? route.query.status : ''
+  if (
+    nextType === type.value &&
+    nextKeyword === keyword.value &&
+    nextCategory === categoryId.value &&
+    nextStatus === status.value
+  ) {
+    return false
+  }
+  type.value = nextType
+  keyword.value = nextKeyword
+  categoryId.value = nextType === 'lost' ? nextCategory : null
+  status.value = nextStatus
+  page.value = 1
+  return true
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (route.path === '/search' && applyRouteQuery()) {
+      load()
+    }
+  },
+)
 
 async function load() {
   loading.value = true

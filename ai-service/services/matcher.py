@@ -10,10 +10,12 @@ def match(
     reranker,
     filters: dict | None = None,
     top_k: int = 10,
+    target: str = "item",
 ) -> dict:
     """两阶段语义匹配：多路召回 + 大模型精排。
 
     filters 支持 category_name、color、location 等字段的精确过滤。
+    target 为 item 时匹配失物，为 seek 时匹配寻物启事，用于选择精排提示词。
     """
     query = (query or "").strip()
     if not query:
@@ -81,7 +83,7 @@ def match(
     candidates = candidates[:RERANK_TOP_K]
 
     # 3. 大模型精排
-    reranked = reranker.rerank(query, candidates)
+    reranked = reranker.rerank(query, candidates, target=target)
     reranked.sort(key=lambda c: c["score"], reverse=True)
 
     result = []

@@ -196,7 +196,7 @@ AI 服务额外维护寻物启事索引，Java 后端在寻物发布、修改、
 | status | 状态筛选，失物为 OPEN、CLAIMING、CLAIMED、CLOSED，寻物为 SEARCHING、FOUND、CLOSED |
 | size | 返回条数，默认 20，最大 50 |
 
-返回 data 结构为 { list, total, fallback }。list 每一项为 { item, score, reason, source, semanticScore, keywordScore }，item 为失物或寻物详情，按匹配分降序。AI 服务不可用时 fallback 为 true，结果降级为关键词匹配，score 与 reason 为 null。
+返回 data 结构为 { list, total, fallback }。list 每一项为 { item, score, reason, source, semanticScore, keywordScore }，item 为失物或寻物详情，按匹配分降序，score 低于 app.match.min-score（默认 30）的候选会被过滤。AI 服务不可用时 fallback 为 true，结果降级为关键词匹配，score 与 reason 为 null。
 
 ## 私信 /api/conversations
 

@@ -22,11 +22,14 @@ LOCAL_QWEN_PATH = os.getenv(
     "LOCAL_QWEN_PATH", str(Path(__file__).resolve().parent / "models" / "qwen2.5-1.5b-instruct")
 )
 
-# 是否在运行中的 AI 服务里启用本地 Qwen 精排（实测 CPU 上 3 条候选单次约 27 秒，10 条候选更久，
-# 默认关闭走启发式保证接口响应；离线评测脚本会直接使用 models 下的本地权重）
+# 是否在运行中的 AI 服务里启用本地 Qwen 精排（有 CUDA 显卡时约 1 到 3 秒，纯 CPU 很慢默认关闭走启发式；
+# 离线评测脚本会直接使用 models 下的本地权重）
 ENABLE_LOCAL_RERANK = os.getenv("ENABLE_LOCAL_RERANK", "0") == "1"
 
 # 两阶段参数
 SEMANTIC_TOP_K = int(os.getenv("SEMANTIC_TOP_K", "20"))
 KEYWORD_TOP_K = int(os.getenv("KEYWORD_TOP_K", "20"))
 RERANK_TOP_K = int(os.getenv("RERANK_TOP_K", "10"))
+# 运行时接口精排候选数与最大输出 token，控制在 5 条和 192 以内可把显卡单次耗时压到 3 秒左右
+RUNTIME_RERANK_TOP_K = int(os.getenv("RUNTIME_RERANK_TOP_K", "5"))
+RERANK_MAX_NEW_TOKENS = int(os.getenv("RERANK_MAX_NEW_TOKENS", "256"))

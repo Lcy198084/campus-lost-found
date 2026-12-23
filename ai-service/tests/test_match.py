@@ -59,6 +59,7 @@ class FakeEmbedder:
 def client():
     app = create_app()
     app.extensions["embedder"]._failed = True  # 测试环境不加载真实模型
+    app.extensions["reranker"].local_model_path = None  # 测试统一走启发式，避免加载大模型
     return app.test_client()
 
 
@@ -170,6 +171,50 @@ def test_seek_index_and_match(client):
     assert client.get("/health").get_json()["data"]["indexed_seeks"] == 1
 
 
+def test_ground_reason_drops_ungrounded_claims():
+    from services.reranker import ground_reason
+
+    item = {"title": "黑色耳机", "color": "", "brand": "", "location": "N401", "description": "谁的耳机落在N401了"}
+    reason = ground_reason("白色蓝牙耳机 M105", item, "名称相符、颜色相符、地点相符", 0.5, 0.2)
+    assert "颜色相符" not in reason
+    assert "地点相符" not in reason
+
+    white = {"title": "白色耳机", "color": "白色", "location": "M105教室", "description": "M105捡到白色耳机"}
+    grounded = ground_reason("昨天在M105丢了一只白色蓝牙耳机", white, "名称相符、颜色相符、地点相符", 0.8, 0.5)
+    assert "颜色相符" in grounded
+    assert "地点相符" in grounded
+
+
+def test_llm_missing_candidate_falls_back_to_heuristic():
+    from services.reranker import Reranker
+
+    reranker = Reranker("", "", "qwen")
+    candidates = [
+        {"id": 1, "item": {"title": "白色耳机", "color": "白色", "location": "M105教室", "description": "M105捡到白色耳机"},
+         "semantic_score": 0.8, "keyword_score": 0.5, "sources": ["semantic"]},
+        {"id": 2, "item": {"title": "蓝色雨伞", "color": "蓝色", "location": "M106教室", "description": "M106蓝色雨伞"},
+         "semantic_score": 0.4, "keyword_score": 0.1, "sources": ["semantic"]},
+    ]
+    out = reranker._apply_llm_output("1|90|名称相符、颜色相符、地点相符", candidates, "白色耳机 M105")
+    assert len(out) == 2
+    assert out[0]["score"] == 90.0
+    assert "颜色相符" in out[0]["reason"]
+    assert out[1]["score"] > 0
+    assert out[1]["score"] < out[0]["score"]
+
+
+def test_llm_negative_reason_clamps_score():
+    from services.reranker import Reranker
+
+    reranker = Reranker("", "", "qwen")
+    candidates = [
+        {"id": 7, "item": {"title": "蓝色雨伞", "color": "蓝色", "location": "M106教室", "description": "M106蓝色雨伞"},
+         "semantic_score": 0.4, "keyword_score": 0.1, "sources": ["semantic"]},
+    ]
+    out = reranker._apply_llm_output("7|70|名称不符、颜色不符、描述相似", candidates, "白色耳机 M105")
+    assert out[0]["score"] <= 25.0
+
+
 def test_seek_prompt_uses_seek_template():
     from services.reranker import Reranker
 
@@ -191,6 +236,7 @@ def test_semantic_recall_branch():
         }
     )
     app.extensions["embedder"] = fake
+    app.extensions["reranker"].local_model_path = None
     client = app.test_client()
     client.post("/api/index/items", json={"items": ITEMS})
 

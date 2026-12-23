@@ -44,7 +44,10 @@ def create_app():
         config.QWEN_MODEL,
         config.QWEN_TIMEOUT,
         local_model_path=config.LOCAL_QWEN_PATH if config.ENABLE_LOCAL_RERANK else None,
+        max_new_tokens=config.RERANK_MAX_NEW_TOKENS,
     )
+    if config.ENABLE_LOCAL_RERANK:
+        reranker.warmup()
     app.extensions["store"] = store
     app.extensions["seek_store"] = seek_store
     app.extensions["embedder"] = embedder
@@ -114,6 +117,7 @@ def create_app():
             filters=filters,
             top_k=top_k,
             target=target,
+            rerank_top_k=config.RUNTIME_RERANK_TOP_K,
         )
         return ok(data)
 

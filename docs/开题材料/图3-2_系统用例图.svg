@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470">
+  <rect x="0" y="0" width="920" height="470" fill="#ffffff"/>
+
+  <!-- system boundary -->
+  <rect x="320" y="20" width="580" height="430" rx="8" fill="#f7f9fc" stroke="#333333" stroke-width="1.5"/>
+  <text x="330" y="52" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="18" fill="#555555">校园AI失物招领系统</text>
+
+  <!-- actors -->
+  <rect x="40" y="92" width="150" height="50" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="115" y="123" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="20" fill="#222222">失主（寻物人）</text>
+
+  <rect x="40" y="237" width="150" height="50" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="115" y="268" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="20" fill="#222222">拾到者</text>
+
+  <rect x="40" y="382" width="150" height="50" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="115" y="413" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="20" fill="#222222">系统管理员</text>
+
+  <!-- use case ellipses, row 1 (失主) -->
+  <ellipse cx="480" cy="117" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="480" y="123" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">发布寻物描述</text>
+  <ellipse cx="650" cy="117" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="650" y="123" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">检索失物</text>
+  <ellipse cx="820" cy="117" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="820" y="123" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">发起认领</text>
+
+  <!-- row 2 (拾到者) -->
+  <ellipse cx="480" cy="262" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="480" y="268" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">登记失物</text>
+  <ellipse cx="650" cy="262" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="650" y="268" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">维护失物</text>
+  <ellipse cx="820" cy="262" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="820" y="268" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">认领交接</text>
+
+  <!-- row 3 (管理员) -->
+  <ellipse cx="480" cy="407" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="480" y="413" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">审核信息</text>
+  <ellipse cx="650" cy="407" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="650" y="413" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">管理用户</text>
+  <ellipse cx="820" cy="407" rx="80" ry="26" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="820" y="413" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="16" fill="#222222">查看统计</text>
+
+  <!-- lines from actors to use cases -->
+  <line x1="190" y1="117" x2="400" y2="117" stroke="#555555" stroke-width="1.2"/>
+  <line x1="190" y1="117" x2="570" y2="117" stroke="#555555" stroke-width="1.2"/>
+  <line x1="190" y1="117" x2="740" y2="117" stroke="#555555" stroke-width="1.2"/>
+
+  <line x1="190" y1="262" x2="400" y2="262" stroke="#555555" stroke-width="1.2"/>
+  <line x1="190" y1="262" x2="570" y2="262" stroke="#555555" stroke-width="1.2"/>
+  <line x1="190" y1="262" x2="740" y2="262" stroke="#555555" stroke-width="1.2"/>
+
+  <line x1="190" y1="407" x2="400" y2="407" stroke="#555555" stroke-width="1.2"/>
+  <line x1="190" y1="407" x2="570" y2="407" stroke="#555555" stroke-width="1.2"/>
+  <line x1="190" y1="407" x2="740" y2="407" stroke="#555555" stroke-width="1.2"/>
+</svg>

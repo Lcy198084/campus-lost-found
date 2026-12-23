@@ -1,0 +1,35 @@
+# 基于大模型语义匹配的校园AI失物招领系统
+
+毕业设计项目。核心能力是失物登记信息与寻物描述之间的语义匹配，采用多路召回与大模型精排的两阶段架构。
+
+## 模块结构
+
+| 目录 | 说明 | 技术栈 | 端口 |
+|---|---|---|---|
+| backend/ | 业务后端 | SpringBoot 3 / Java 21 / Maven | 8080 |
+| frontend/ | 前端界面 | Vue 3 / Vite / Pinia | 5173 |
+| ai-service/ | AI 推理服务 | Flask / bge / FAISS / Qwen | 5000 |
+| docs/ | 毕设材料（开题、中期、论文） | Markdown / docx / pptx | - |
+| docker-compose.yml | MySQL 8 与 Redis 7 | Docker | 3307 / 6379 |
+
+## 快速开始
+
+```powershell
+# 1. 启动数据库与缓存
+docker compose up -d
+
+# 2. 业务后端（Maven 3.9.16 已装在 C:\Users\Administrator\tools\apache-maven-3.9.16）
+cd backend; mvn spring-boot:run
+
+# 3. 前端
+cd frontend; npm install; npm run dev
+
+# 4. AI 服务
+cd ai-service; uv sync; uv run flask --app app run --port 5000
+```
+
+默认账号：MySQL `127.0.0.1:3307`，`root / root123456`，数据库 `lost_found`（宿主机 3306 已被本机 MySQL80 服务占用，所以映射到 3307），Redis `localhost:6379` 无密码。
+
+## 语义匹配流程
+
+寻物描述 -> 结构化抽取 -> 关键词属性精确召回 + 语义向量召回（bge + FAISS）-> 合并去重 -> 大模型精排（Qwen）-> 按匹配度排序返回候选列表。

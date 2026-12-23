@@ -1,0 +1,31 @@
+# Java / Maven
+backend/target/
+*.class
+
+# Node / Vue
+node_modules/
+frontend/dist/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Env / secrets
+.env
+.env.local
+
+# Runtime data
+data/
+logs/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store

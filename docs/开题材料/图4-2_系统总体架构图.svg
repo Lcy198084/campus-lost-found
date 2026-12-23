@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">
+  <rect x="0" y="0" width="820" height="560" fill="#ffffff"/>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#555555"/>
+    </marker>
+  </defs>
+
+  <!-- layer 1 frontend -->
+  <rect x="20" y="20" width="780" height="72" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="40" y="52" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="19" fill="#222222" font-weight="bold">表示层</text>
+  <text x="410" y="62" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="19" fill="#222222">前端 Vue.js（用户交互界面、匹配结果展示）</text>
+
+  <line x1="410" y1="92" x2="410" y2="122" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="418" y="112" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="14" fill="#555555">RESTful API</text>
+
+  <!-- layer 2 business -->
+  <rect x="20" y="124" width="780" height="72" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="40" y="156" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="19" fill="#222222" font-weight="bold">业务层</text>
+  <text x="410" y="166" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="19" fill="#222222">业务后端 SpringBoot（用户管理、失物登记、认领流程、消息通知）</text>
+
+  <line x1="410" y1="196" x2="410" y2="226" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="418" y="216" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="14" fill="#555555">RESTful API</text>
+
+  <!-- layer 3 AI -->
+  <rect x="20" y="228" width="780" height="150" rx="6" fill="#f7f9fc" stroke="#333333" stroke-width="1.5"/>
+  <text x="40" y="260" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="19" fill="#222222" font-weight="bold">AI 服务层</text>
+  <text x="410" y="260" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="19" fill="#222222">AI 后端 Flask（语义匹配引擎）</text>
+
+  <rect x="50" y="290" width="220" height="62" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="160" y="316" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="17" fill="#222222">bge 语义向量化</text>
+  <text x="160" y="340" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="14" fill="#666666">文本编码为语义向量</text>
+
+  <rect x="300" y="290" width="220" height="62" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="410" y="316" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="17" fill="#222222">FAISS 向量检索</text>
+  <text x="410" y="340" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="14" fill="#666666">近似最近邻召回</text>
+
+  <rect x="550" y="290" width="220" height="62" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="660" y="316" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="17" fill="#222222">Qwen 大模型精排</text>
+  <text x="660" y="340" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="14" fill="#666666">语义一致性判断与打分</text>
+
+  <line x1="410" y1="378" x2="410" y2="408" stroke="#555555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- layer 4 data -->
+  <rect x="20" y="410" width="780" height="130" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="40" y="442" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="19" fill="#222222" font-weight="bold">数据层</text>
+
+  <rect x="180" y="460" width="220" height="56" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="290" y="494" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="17" fill="#222222">MySQL 结构化数据</text>
+
+  <rect x="420" y="460" width="220" height="56" rx="5" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+  <text x="530" y="494" text-anchor="middle" font-family="SimHei, Microsoft YaHei, sans-serif" font-size="17" fill="#222222">Redis 缓存与队列</text>
+</svg>

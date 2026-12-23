@@ -1,0 +1,24 @@
+[project]
+name = "lostfound-ai-service"
+version = "0.1.0"
+description = "AI 推理服务：语义向量化、FAISS 向量检索与大模型精排"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "flask>=3.0",
+    "python-dotenv>=1.0",
+    "redis>=5.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+ml = [
+    "sentence-transformers>=3.0",
+    "faiss-cpu>=1.8",
+    "torch>=2.2",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

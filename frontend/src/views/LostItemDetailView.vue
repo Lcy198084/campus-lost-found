@@ -6,6 +6,7 @@ import { changeLostItemStatus, deleteLostItem, getLostItem } from '../api/lostIt
 import type { LostItemView } from '../api/types'
 import ClaimDialog from '../components/ClaimDialog.vue'
 import { useAuthStore } from '../stores/auth'
+import { categoryMeta, statusDot } from '../utils/categoryMeta'
 import { formatDateTime, lostStatus } from '../utils/format'
 
 const route = useRoute()
@@ -19,6 +20,10 @@ const claimVisible = ref(false)
 const acting = ref(false)
 
 const itemId = computed(() => Number(route.params.id))
+const status = computed(() => lostStatus(item.value?.status))
+const meta = computed(() => categoryMeta(item.value?.categoryName))
+const dot = computed(() => statusDot(status.value.type))
+
 const isOwner = computed(() =>
   Boolean(item.value && auth.user && (auth.isAdmin || auth.user.id === item.value.publisherId)),
 )
@@ -131,49 +136,64 @@ onMounted(load)
     <div v-else-if="notFound || !item" class="panel">
       <el-result icon="warning" title="失物不存在" sub-title="该失物可能已被删除或下架">
         <template #extra>
-          <el-button type="primary" round @click="router.push('/lost-items')">返回失物招领</el-button>
+          <el-button type="primary" @click="router.push('/lost-items')">返回失物招领</el-button>
         </template>
       </el-result>
     </div>
 
     <div v-else class="detail-layout">
       <div class="panel main-card">
-        <div class="title-block">
-          <div class="tags">
-            <el-tag :type="lostStatus(item.status).type" round effect="light">
-              {{ lostStatus(item.status).label }}
-            </el-tag>
-            <span class="category-chip">{{ item.categoryName || '未分类' }}</span>
+        <div class="detail-cover" :style="{ background: `linear-gradient(120deg, ${meta.from}, ${meta.to})` }">
+          <div class="cover-left">
+            <span class="cover-icon">
+              <el-icon :size="24"><component :is="meta.icon" /></el-icon>
+            </span>
+            <div>
+              <div class="cover-cat">{{ item.categoryName || '未分类' }}</div>
+              <div class="cover-sub">失物登记信息</div>
+            </div>
           </div>
+          <span class="cover-status">
+            <i :style="{ background: dot }"></i>{{ status.label }}
+          </span>
+          <el-icon class="cover-big" :size="126" :style="{ color: meta.color }">
+            <component :is="meta.icon" />
+          </el-icon>
+        </div>
+
+        <div class="detail-body">
           <h1>{{ item.title }}</h1>
-        </div>
+          <p class="publish-line">
+            由 {{ item.publisherName || '匿名用户' }} 发布于 {{ formatDateTime(item.createdAt) }}
+          </p>
 
-        <div class="block">
-          <h3>物品描述</h3>
-          <p class="desc-text">{{ item.description || '发布者未填写详细描述' }}</p>
-        </div>
+          <div class="block">
+            <h3>物品描述</h3>
+            <p class="desc-text">{{ item.description || '发布者未填写详细描述' }}</p>
+          </div>
 
-        <div class="block">
-          <h3>物品信息</h3>
-          <div class="info-grid">
-            <div v-for="row in infoRows" :key="row.label" class="info-cell">
-              <span class="info-label">{{ row.label }}</span>
-              <span class="info-value">{{ row.value }}</span>
+          <div class="block">
+            <h3>物品信息</h3>
+            <div class="info-grid">
+              <div v-for="row in infoRows" :key="row.label" class="info-cell">
+                <span class="info-label">{{ row.label }}</span>
+                <span class="info-value">{{ row.value }}</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <aside class="panel side-card">
+      <aside class="side-card panel">
         <div class="publisher">
-          <el-avatar :size="46" class="avatar">{{ (item.publisherName || '用').slice(0, 1) }}</el-avatar>
+          <el-avatar :size="44" class="avatar">{{ (item.publisherName || '用').slice(0, 1) }}</el-avatar>
           <div>
             <div class="publisher-name">{{ item.publisherName || '匿名用户' }}</div>
             <div class="publisher-role">失物发布者</div>
           </div>
         </div>
 
-        <el-divider />
+        <div class="side-divider"></div>
 
         <template v-if="isOwner">
           <el-alert
@@ -202,13 +222,7 @@ onMounted(load)
           <p class="claim-hint">
             如果你确定这是你丢失的物品，请描述物品的细节特征完成核验，发布者审核通过后即可领取。
           </p>
-          <el-button
-            v-if="canClaim"
-            type="primary"
-            size="large"
-            class="claim-btn"
-            @click="openClaim"
-          >
+          <el-button v-if="canClaim" type="primary" size="large" class="claim-btn" @click="openClaim">
             {{ auth.isLoggedIn ? '申请认领' : '登录后申请认领' }}
           </el-button>
           <el-button v-else-if="item.status === 'CLAIMED'" size="large" disabled class="claim-btn">
@@ -238,7 +252,7 @@ onMounted(load)
 
 <style scoped>
 .back-row {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .mr-1 {
@@ -251,78 +265,138 @@ onMounted(load)
 
 .detail-layout {
   display: grid;
-  grid-template-columns: 1fr 330px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  gap: 22px;
   align-items: start;
 }
 
 .main-card {
-  padding: 28px 30px 32px;
+  overflow: hidden;
 }
 
-.title-block {
-  margin-bottom: 24px;
+.detail-cover {
+  position: relative;
+  height: 132px;
+  padding: 22px 26px;
+  overflow: hidden;
 }
 
-.tags {
+.cover-left {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 12px;
 }
 
-.category-chip {
+.cover-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+}
+
+.cover-cat {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2b303b;
+}
+
+.cover-sub {
   font-size: 12px;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-weight: 500;
+  color: #5f6774;
 }
 
-.title-block h1 {
-  font-size: 26px;
+.cover-status {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.88);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2b303b;
+}
+
+.cover-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.cover-big {
+  position: absolute;
+  right: 28px;
+  bottom: -34px;
+  opacity: 0.2;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  color: #475467;
+}
+
+.detail-body {
+  padding: 24px 28px 32px;
+}
+
+.detail-body h1 {
+  font-size: 27px;
   font-weight: 800;
-  line-height: 1.35;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.publish-line {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--lf-text-muted);
 }
 
 .block {
-  margin-top: 22px;
+  margin-top: 26px;
 }
 
 .block h3 {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   margin-bottom: 10px;
   color: var(--lf-text);
 }
 
 .desc-text {
-  color: #344054;
+  color: #333a46;
   font-size: 14.5px;
-  line-height: 1.8;
+  line-height: 1.85;
   white-space: pre-wrap;
   word-break: break-word;
-  background: #f8faff;
-  border: 1px solid #edf1fa;
+  background: #f8f9fb;
+  border: 1px solid var(--lf-border-soft);
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 16px 18px;
 }
 
 .info-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .info-cell {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  background: #fafbfe;
-  border: 1px solid #eef1f8;
+  background: #fafbfc;
+  border: 1px solid var(--lf-border-soft);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: 11px 14px;
 }
 
 .info-label {
@@ -350,10 +424,10 @@ onMounted(load)
 }
 
 .avatar {
-  background: linear-gradient(135deg, #4a6cf7, #7c9cff);
+  background: var(--lf-ink);
   color: #fff;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 17px;
   flex-shrink: 0;
 }
 
@@ -365,6 +439,12 @@ onMounted(load)
 .publisher-role {
   font-size: 12px;
   color: var(--lf-text-muted);
+}
+
+.side-divider {
+  height: 1px;
+  background: var(--lf-border-soft);
+  margin: 18px 0;
 }
 
 .owner-tip {
@@ -381,17 +461,20 @@ onMounted(load)
 .action-stack .el-button {
   width: 100%;
   margin-left: 0;
+  height: 44px;
 }
 
 .claim-hint {
   font-size: 13.5px;
   color: var(--lf-text-secondary);
-  line-height: 1.7;
-  margin-bottom: 14px;
+  line-height: 1.75;
+  margin-bottom: 16px;
 }
 
 .claim-btn {
   width: 100%;
+  height: 46px;
+  font-weight: 600;
 }
 
 .safety-tip {
@@ -421,8 +504,17 @@ onMounted(load)
     grid-template-columns: 1fr;
   }
 
-  .main-card {
-    padding: 22px 18px 26px;
+  .detail-body {
+    padding: 20px 18px 26px;
+  }
+
+  .detail-cover {
+    padding: 18px;
+  }
+
+  .cover-status {
+    top: 18px;
+    right: 16px;
   }
 }
 </style>

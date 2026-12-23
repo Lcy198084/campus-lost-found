@@ -14,7 +14,9 @@ const items = ref<LostItemView[]>([])
 const categories = ref<CategoryView[]>([])
 const total = ref(0)
 const loading = ref(false)
-const pageSize = 10
+const pageSize = 12
+
+const statusTabs = [{ value: '', label: '全部' }, ...LOST_STATUS_OPTIONS]
 
 const filters = reactive<{ keyword: string; categoryId: number | null | undefined; status: string; page: number }>({
   keyword: typeof route.query.keyword === 'string' ? route.query.keyword : '',
@@ -70,6 +72,11 @@ function search() {
   load()
 }
 
+function setStatus(value: string) {
+  filters.status = value
+  search()
+}
+
 function reset() {
   filters.keyword = ''
   filters.status = ''
@@ -103,35 +110,46 @@ onMounted(() => {
         <h2>失物招领</h2>
         <p>这里是拾到物品的同学登记的失物信息，找到你的物品后可以提交认领申请</p>
       </div>
-      <el-button type="primary" round @click="router.push('/lost-items/new')">
+      <el-button type="primary" @click="router.push('/lost-items/new')">
         <el-icon class="mr-1"><Plus /></el-icon>登记失物
       </el-button>
     </div>
 
-    <div class="panel filter-bar">
-      <el-input
-        v-model="filters.keyword"
-        placeholder="搜索物品名称、描述或地点"
-        clearable
-        @keyup.enter="search"
-        @clear="search"
-      >
-        <template #prefix>
-          <el-icon><Search /></el-icon>
-        </template>
-      </el-input>
-      <el-select v-model="filters.categoryId" placeholder="全部类别" clearable @change="search">
-        <el-option v-for="category in categories" :key="category.id" :label="category.name" :value="category.id" />
-      </el-select>
-      <el-select v-model="filters.status" placeholder="全部状态" @change="search">
-        <el-option label="全部状态" value="" />
-        <el-option v-for="option in LOST_STATUS_OPTIONS" :key="option.value" :label="option.label" :value="option.value" />
-      </el-select>
-      <el-button type="primary" @click="search">
-        <el-icon class="mr-1"><Search /></el-icon>搜索
-      </el-button>
-      <el-button v-if="hasFilter" @click="reset">重置</el-button>
-      <span class="result-count">共 {{ total }} 件失物</span>
+    <div class="toolbar">
+      <div class="pill-tabs">
+        <button
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          type="button"
+          :class="{ active: filters.status === tab.value }"
+          @click="setStatus(tab.value)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <el-input
+          v-model="filters.keyword"
+          placeholder="搜索物品名称、描述或地点"
+          clearable
+          @keyup.enter="search"
+          @clear="search"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+        <el-select v-model="filters.categoryId" placeholder="全部类别" clearable @change="search">
+          <el-option v-for="category in categories" :key="category.id" :label="category.name" :value="category.id" />
+        </el-select>
+        <el-button type="primary" @click="search">搜索</el-button>
+        <el-button v-if="hasFilter" @click="reset">重置</el-button>
+      </div>
+    </div>
+
+    <div class="result-line">
+      <span>共 <strong>{{ total }}</strong> 件失物</span>
+      <span v-if="hasFilter" class="filter-hint">已应用筛选条件</span>
     </div>
 
     <div v-loading="loading" class="list-wrap">
@@ -140,8 +158,8 @@ onMounted(() => {
       </div>
       <div v-else-if="!loading" class="panel empty-panel">
         <el-empty :description="hasFilter ? '没有找到符合条件的失物，换个关键词试试' : '还没有登记的失物'">
-          <el-button v-if="hasFilter" round @click="reset">清空筛选条件</el-button>
-          <el-button type="primary" round @click="router.push('/lost-items/new')">登记失物</el-button>
+          <el-button v-if="hasFilter" @click="reset">清空筛选条件</el-button>
+          <el-button type="primary" @click="router.push('/lost-items/new')">登记失物</el-button>
         </el-empty>
       </div>
     </div>
@@ -161,14 +179,53 @@ onMounted(() => {
 
 <style scoped>
 .mr-1 {
-  margin-right: 4px;
+  margin-right: 5px;
 }
 
-.result-count {
-  margin-left: auto;
-  color: var(--lf-text-secondary);
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar-right .el-input {
+  width: 260px;
+}
+
+.toolbar-right .el-select {
+  width: 136px;
+}
+
+.result-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 2px 16px;
   font-size: 13px;
-  white-space: nowrap;
+  color: var(--lf-text-muted);
+}
+
+.result-line strong {
+  color: var(--lf-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-hint {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  font-size: 12px;
 }
 
 .list-wrap {
@@ -176,12 +233,21 @@ onMounted(() => {
 }
 
 .empty-panel {
-  padding: 28px 0;
+  padding: 32px 0;
 }
 
 @media (max-width: 768px) {
-  .result-count {
-    margin-left: 0;
+  .toolbar-right {
+    width: 100%;
+  }
+
+  .toolbar-right .el-input {
+    width: 100%;
+  }
+
+  .toolbar-right .el-select {
+    flex: 1;
+    min-width: 120px;
   }
 }
 </style>

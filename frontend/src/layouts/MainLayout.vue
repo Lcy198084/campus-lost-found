@@ -50,7 +50,7 @@ function handleCommand(command: string) {
     <header class="topbar">
       <div class="topbar-inner">
         <RouterLink to="/" class="brand">
-          <span class="brand-mark"><el-icon :size="20"><Search /></el-icon></span>
+          <span class="brand-mark"><el-icon :size="17"><Search /></el-icon></span>
           <span class="brand-text">校园AI失物招领</span>
         </RouterLink>
 
@@ -66,20 +66,21 @@ function handleCommand(command: string) {
 
         <div class="actions">
           <template v-if="auth.isLoggedIn">
-            <el-button type="primary" round class="hide-sm" @click="router.push('/lost-items/new')">
+            <el-button type="primary" class="hide-sm" @click="router.push('/lost-items/new')">
               <el-icon class="btn-icon"><Plus /></el-icon>登记失物
             </el-button>
-            <el-button round class="hide-sm" @click="router.push('/seek-posts/new')">
+            <el-button class="hide-sm ghost-btn" @click="router.push('/seek-posts/new')">
               <el-icon class="btn-icon"><Promotion /></el-icon>发布寻物
             </el-button>
             <el-badge :value="notification.unread" :hidden="notification.unread === 0" :max="99">
               <button class="icon-btn" type="button" aria-label="消息通知" @click="router.push('/notifications')">
-                <el-icon :size="19"><Bell /></el-icon>
+                <el-icon :size="18"><Bell /></el-icon>
               </button>
             </el-badge>
+            <span class="divider"></span>
             <el-dropdown trigger="click" @command="handleCommand">
               <span class="user-chip">
-                <el-avatar :size="32" class="avatar">{{ auth.avatarText }}</el-avatar>
+                <el-avatar :size="30" class="avatar">{{ auth.avatarText }}</el-avatar>
                 <span class="user-name">{{ auth.displayName }}</span>
                 <el-icon class="caret"><ArrowDown /></el-icon>
               </span>
@@ -99,10 +100,10 @@ function handleCommand(command: string) {
             </el-dropdown>
           </template>
           <template v-else>
-            <el-button text @click="router.push({ name: 'login', query: { redirect: route.fullPath } })">
+            <button class="text-btn" type="button" @click="router.push({ name: 'login', query: { redirect: route.fullPath } })">
               登录
-            </el-button>
-            <el-button type="primary" round @click="router.push('/register')">注册</el-button>
+            </button>
+            <el-button type="primary" @click="router.push('/register')">免费注册</el-button>
           </template>
         </div>
       </div>
@@ -113,8 +114,19 @@ function handleCommand(command: string) {
     </main>
 
     <footer class="footer">
-      <p>基于大模型语义匹配的校园AI失物招领系统</p>
-      <p class="footer-sub">哈尔滨工业大学（威海）本科毕业设计</p>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark small"><el-icon :size="14"><Search /></el-icon></span>
+          <div>
+            <div class="footer-title">校园AI失物招领</div>
+            <div class="footer-desc">基于大模型语义匹配的校园失物招领系统</div>
+          </div>
+        </div>
+        <div class="footer-meta">
+          <span>哈尔滨工业大学（威海）本科毕业设计</span>
+          <span>SpringBoot · Vue · Flask · bge · Qwen</span>
+        </div>
+      </div>
     </footer>
   </div>
 </template>
@@ -130,19 +142,19 @@ function handleCommand(command: string) {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid var(--lf-border);
 }
 
 .topbar-inner {
-  max-width: 1160px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
   height: 64px;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 22px;
 }
 
 .brand {
@@ -153,20 +165,27 @@ function handleCommand(command: string) {
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  background: linear-gradient(135deg, #4a6cf7, #6f8cff);
-  box-shadow: 0 6px 14px rgba(74, 108, 247, 0.35);
+  background: var(--lf-ink);
+  box-shadow: 0 4px 10px rgba(23, 24, 28, 0.24);
+}
+
+.brand-mark.small {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
 }
 
 .brand-text {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--lf-text);
   white-space: nowrap;
 }
@@ -174,28 +193,28 @@ function handleCommand(command: string) {
 .nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   flex: 1;
 }
 
 .nav-link {
-  padding: 7px 14px;
-  border-radius: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
   color: var(--lf-text-secondary);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: all 0.18s ease;
   white-space: nowrap;
 }
 
 .nav-link:hover {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
+  color: var(--lf-text);
+  background: #f2f3f5;
 }
 
 .nav-link.active {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
+  color: var(--lf-text);
+  background: #eff0f2;
   font-weight: 600;
 }
 
@@ -207,27 +226,44 @@ function handleCommand(command: string) {
 }
 
 .btn-icon {
-  margin-right: 4px;
+  margin-right: 5px;
+}
+
+.ghost-btn {
+  background: #fff;
+  border-color: var(--lf-border);
+  color: var(--lf-text);
+}
+
+.ghost-btn:hover {
+  border-color: #cfd3da;
+  background: #fafafa;
+  color: var(--lf-text);
 }
 
 .icon-btn {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--lf-border);
-  background: #fff;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--lf-text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.18s ease;
 }
 
 .icon-btn:hover {
-  color: var(--el-color-primary);
-  border-color: var(--el-color-primary-light-5);
-  background: var(--el-color-primary-light-9);
+  color: var(--lf-text);
+  background: #f2f3f5;
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--lf-border);
 }
 
 .user-chip {
@@ -235,34 +271,53 @@ function handleCommand(command: string) {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  padding: 4px 6px 4px 4px;
-  border-radius: 22px;
-  transition: background 0.2s;
+  padding: 3px 8px 3px 3px;
+  border-radius: 999px;
+  transition: background 0.18s ease;
   outline: none;
 }
 
 .user-chip:hover {
-  background: #f2f4fa;
+  background: #f2f3f5;
 }
 
 .avatar {
-  background: linear-gradient(135deg, #4a6cf7, #7c9cff);
+  background: var(--lf-ink);
   color: #fff;
   font-weight: 600;
+  font-size: 13px;
 }
 
 .user-name {
-  max-width: 90px;
+  max-width: 88px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
+  font-size: 13.5px;
   color: var(--lf-text);
 }
 
 .caret {
   color: var(--lf-text-muted);
-  font-size: 12px;
+  font-size: 11px;
+}
+
+.text-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--lf-text);
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.text-btn:hover {
+  background: #f2f3f5;
 }
 
 .main {
@@ -270,35 +325,67 @@ function handleCommand(command: string) {
 }
 
 .footer {
-  padding: 26px 20px 30px;
-  text-align: center;
-  color: var(--lf-text-muted);
-  font-size: 13px;
   border-top: 1px solid var(--lf-border);
   background: #fff;
 }
 
-.footer-sub {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #b3bccb;
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 26px 24px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-@media (max-width: 900px) {
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--lf-text);
+}
+
+.footer-desc {
+  font-size: 12px;
+  color: var(--lf-text-muted);
+}
+
+.footer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--lf-text-muted);
+}
+
+@media (max-width: 960px) {
   .hide-sm {
     display: none;
   }
 
   .topbar-inner {
-    gap: 12px;
+    gap: 10px;
+    padding: 0 16px;
   }
 
   .nav-link {
-    padding: 6px 9px;
+    padding: 7px 10px;
     font-size: 14px;
   }
 
   .user-name {
+    display: none;
+  }
+
+  .divider {
     display: none;
   }
 }
@@ -306,6 +393,10 @@ function handleCommand(command: string) {
 @media (max-width: 640px) {
   .brand-text {
     display: none;
+  }
+
+  .footer-meta {
+    align-items: flex-start;
   }
 }
 </style>

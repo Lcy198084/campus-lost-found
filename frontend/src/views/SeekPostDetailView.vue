@@ -12,6 +12,7 @@ import {
 import type { MatchView, SeekPostView } from '../api/types'
 import ClaimDialog from '../components/ClaimDialog.vue'
 import { useAuthStore } from '../stores/auth'
+import { statusDot } from '../utils/categoryMeta'
 import { formatDateTime, lostStatus, seekStatus, sourceLabel } from '../utils/format'
 
 const route = useRoute()
@@ -47,9 +48,9 @@ function scoreColor(score: number) {
     return '#16a34a'
   }
   if (score >= 60) {
-    return '#4a6cf7'
+    return '#2563eb'
   }
-  return '#f59e0b'
+  return '#d97706'
 }
 
 async function loadPost() {
@@ -221,47 +222,53 @@ onUnmounted(stopPolling)
     <div v-else-if="notFound || !post" class="panel">
       <el-result icon="warning" title="寻物启事不存在" sub-title="该启事可能已被删除">
         <template #extra>
-          <el-button type="primary" round @click="router.push('/seek-posts')">返回寻物启事</el-button>
+          <el-button type="primary" @click="router.push('/seek-posts')">返回寻物启事</el-button>
         </template>
       </el-result>
     </div>
 
     <template v-else>
       <div class="panel post-card">
-        <div class="tags">
-          <el-tag :type="seekStatus(post.status).type" round effect="light">
-            {{ seekStatus(post.status).label }}
-          </el-tag>
-          <span class="ai-chip">
-            <el-icon><MagicStick /></el-icon>AI 语义匹配
-          </span>
-        </div>
-        <h1>{{ post.title }}</h1>
-        <div class="post-meta">
-          <span class="meta-item">
-            <el-icon><User /></el-icon>{{ post.userName || '匿名用户' }}
-          </span>
-          <span class="meta-item">
-            <el-icon><Location /></el-icon>{{ post.locationHint || '丢失地点未填写' }}
-          </span>
-          <span class="meta-item">
-            <el-icon><Clock /></el-icon>丢失时间 {{ formatDateTime(post.lostTime) }}
-          </span>
-          <span class="meta-item">发布于 {{ formatDateTime(post.createdAt) }}</span>
-        </div>
-        <div class="post-desc">{{ post.description }}</div>
+        <div class="post-head">
+          <div class="post-heading">
+            <div class="tags">
+              <span class="status-pill">
+                <i :style="{ background: statusDot(seekStatus(post.status).type) }"></i>
+                {{ seekStatus(post.status).label }}
+              </span>
+              <span class="ai-chip">
+                <el-icon :size="13"><MagicStick /></el-icon>AI 语义匹配
+              </span>
+            </div>
+            <h1>{{ post.title }}</h1>
+            <div class="post-meta">
+              <span class="meta-item">
+                <el-icon><User /></el-icon>{{ post.userName || '匿名用户' }}
+              </span>
+              <span class="meta-item">
+                <el-icon><Location /></el-icon>{{ post.locationHint || '丢失地点未填写' }}
+              </span>
+              <span class="meta-item">
+                <el-icon><Clock /></el-icon>丢失时间 {{ formatDateTime(post.lostTime) }}
+              </span>
+              <span class="meta-item">发布于 {{ formatDateTime(post.createdAt) }}</span>
+            </div>
+          </div>
 
-        <div v-if="isOwner" class="owner-actions">
-          <el-button type="primary" plain :loading="acting" :disabled="post.status !== 'SEARCHING'" @click="handleRematch">
-            <el-icon class="mr-1"><Refresh /></el-icon>重新匹配
-          </el-button>
-          <el-button :loading="acting" @click="toggleStatus">
-            {{ post.status === 'SEARCHING' ? '标记已找回' : '重新开启寻找' }}
-          </el-button>
-          <el-button type="danger" plain :loading="acting" @click="remove">
-            <el-icon class="mr-1"><Delete /></el-icon>删除启事
-          </el-button>
+          <div v-if="isOwner" class="owner-actions">
+            <el-button type="primary" plain :loading="acting" :disabled="post.status !== 'SEARCHING'" @click="handleRematch">
+              <el-icon class="mr-1"><Refresh /></el-icon>重新匹配
+            </el-button>
+            <el-button :loading="acting" @click="toggleStatus">
+              {{ post.status === 'SEARCHING' ? '标记已找回' : '重新开启寻找' }}
+            </el-button>
+            <el-button type="danger" plain :loading="acting" @click="remove">
+              <el-icon class="mr-1"><Delete /></el-icon>删除
+            </el-button>
+          </div>
         </div>
+
+        <div class="post-desc">{{ post.description }}</div>
       </div>
 
       <div class="matches-head">
@@ -295,40 +302,13 @@ onUnmounted(stopPolling)
       <div v-else class="match-list">
         <div v-for="(match, index) in matches" :key="match.id" class="match-card panel">
           <div class="rank" :class="{ top: index < 3 }">{{ index + 1 }}</div>
-          <div class="match-body">
-            <div class="match-top">
-              <div class="match-title-row">
-                <h3>{{ match.itemTitle }}</h3>
-                <el-tag
-                  v-if="match.itemStatus"
-                  :type="lostStatus(match.itemStatus).type"
-                  size="small"
-                  round
-                  effect="light"
-                >
-                  {{ lostStatus(match.itemStatus).label }}
-                </el-tag>
-              </div>
-              <div class="score-box">
-                <span class="score-num" :style="{ color: scoreColor(match.score) }">
-                  {{ formatScore(match.score) }}
-                </span>
-                <span class="score-label">匹配分</span>
-              </div>
-            </div>
 
-            <el-progress
-              :percentage="Math.min(Math.round(match.score), 100)"
-              :stroke-width="8"
-              :show-text="false"
-              :color="scoreColor(match.score)"
-              class="score-bar"
-            />
-
-            <div class="match-tags">
-              <span class="tag-pill">{{ sourceLabel(match.source) }}</span>
-              <span class="tag-pill">
-                <el-icon><Location /></el-icon>{{ match.itemLocation || '地点未填写' }}
+          <div class="match-main">
+            <div class="match-title-row">
+              <h3>{{ match.itemTitle }}</h3>
+              <span v-if="match.itemStatus" class="status-pill">
+                <i :style="{ background: statusDot(lostStatus(match.itemStatus).type) }"></i>
+                {{ lostStatus(match.itemStatus).label }}
               </span>
             </div>
 
@@ -337,20 +317,43 @@ onUnmounted(stopPolling)
               <span>{{ match.reason }}</span>
             </p>
 
+            <div class="match-tags">
+              <span class="tag-pill">{{ sourceLabel(match.source) }}</span>
+              <span class="tag-pill">
+                <el-icon><Location /></el-icon>{{ match.itemLocation || '地点未填写' }}
+              </span>
+            </div>
+
             <div class="match-actions">
-              <el-button size="small" round @click="router.push(`/lost-items/${match.lostItemId}`)">
+              <el-button size="small" @click="router.push(`/lost-items/${match.lostItemId}`)">
                 查看失物详情
               </el-button>
               <el-button
                 v-if="itemClaimable(match)"
                 size="small"
                 type="primary"
-                round
                 @click="openClaimFor(match)"
               >
                 {{ auth.isLoggedIn ? '申请认领' : '登录后申请认领' }}
               </el-button>
             </div>
+          </div>
+
+          <div class="match-score">
+            <el-progress
+              type="circle"
+              :percentage="Math.min(Math.round(match.score), 100)"
+              :width="64"
+              :stroke-width="5"
+              :color="scoreColor(match.score)"
+            >
+              <div class="ring-content">
+                <span class="score-num" :style="{ color: scoreColor(match.score) }">
+                  {{ formatScore(match.score) }}
+                </span>
+                <span class="score-cap">匹配分</span>
+              </div>
+            </el-progress>
           </div>
         </div>
       </div>
@@ -369,7 +372,7 @@ onUnmounted(stopPolling)
 
 <style scoped>
 .back-row {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .mr-1 {
@@ -381,8 +384,21 @@ onUnmounted(stopPolling)
 }
 
 .post-card {
-  padding: 26px 30px;
-  margin-bottom: 26px;
+  padding: 26px 28px 28px;
+  margin-bottom: 30px;
+}
+
+.post-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.post-heading {
+  flex: 1;
+  min-width: 260px;
 }
 
 .tags {
@@ -392,21 +408,42 @@ onUnmounted(stopPolling)
   margin-bottom: 10px;
 }
 
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lf-text-secondary);
+  background: #f3f4f6;
+  padding: 2px 10px;
+  border-radius: 999px;
+  line-height: 1.7;
+}
+
+.status-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
 .ai-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #3d5afe;
-  background: #eef1ff;
-  padding: 3px 10px;
+  color: var(--lf-primary-ink);
+  background: var(--lf-primary-soft);
+  padding: 2px 10px;
   border-radius: 999px;
+  line-height: 1.7;
 }
 
 .post-card h1 {
   font-size: 25px;
   font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.35;
   margin-bottom: 10px;
 }
@@ -417,7 +454,6 @@ onUnmounted(stopPolling)
   gap: 6px 20px;
   color: var(--lf-text-muted);
   font-size: 13px;
-  margin-bottom: 16px;
 }
 
 .meta-item {
@@ -426,23 +462,24 @@ onUnmounted(stopPolling)
   gap: 5px;
 }
 
-.post-desc {
-  font-size: 14.5px;
-  line-height: 1.8;
-  color: #344054;
-  background: #f8faff;
-  border: 1px solid #edf1fa;
-  border-radius: 12px;
-  padding: 14px 16px;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 .owner-actions {
   display: flex;
+  gap: 8px;
   flex-wrap: wrap;
-  gap: 10px;
+  flex-shrink: 0;
+}
+
+.post-desc {
   margin-top: 18px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: #333a46;
+  background: #f8f9fb;
+  border: 1px solid var(--lf-border-soft);
+  border-radius: 12px;
+  padding: 16px 18px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .matches-head {
@@ -450,12 +487,13 @@ onUnmounted(stopPolling)
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .matches-head h2 {
   font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -470,10 +508,11 @@ onUnmounted(stopPolling)
   height: 22px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-  font-size: 12.5px;
+  background: var(--lf-ink);
+  color: #fff;
+  font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .matches-head p {
@@ -482,7 +521,7 @@ onUnmounted(stopPolling)
 }
 
 .empty-matches {
-  padding: 26px 0;
+  padding: 28px 0;
 }
 
 .empty-tip {
@@ -499,47 +538,41 @@ onUnmounted(stopPolling)
 
 .match-card {
   display: flex;
+  align-items: center;
   gap: 16px;
   padding: 20px 22px;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .match-card:hover {
-  box-shadow: 0 12px 28px rgba(74, 108, 247, 0.13);
-  border-color: var(--el-color-primary-light-7);
+  transform: translateY(-2px);
+  box-shadow: var(--lf-shadow);
+  border-color: #d8dbe0;
 }
 
 .rank {
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  background: #f2f4fa;
+  background: #f2f3f5;
   color: var(--lf-text-secondary);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .rank.top {
-  background: linear-gradient(135deg, #4a6cf7, #6f8cff);
+  background: var(--lf-ink);
   color: #fff;
-  box-shadow: 0 6px 14px rgba(74, 108, 247, 0.3);
 }
 
-.match-body {
+.match-main {
   flex: 1;
   min-width: 0;
-}
-
-.match-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 10px;
 }
 
 .match-title-row {
@@ -547,54 +580,15 @@ onUnmounted(stopPolling)
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  min-width: 0;
+  margin-bottom: 8px;
 }
 
 .match-title-row h3 {
   font-size: 16.5px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--lf-text);
   word-break: break-word;
-}
-
-.score-box {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  flex-shrink: 0;
-}
-
-.score-num {
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.score-label {
-  font-size: 11.5px;
-  color: var(--lf-text-muted);
-}
-
-.score-bar {
-  margin-bottom: 12px;
-}
-
-.match-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.tag-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--lf-text-secondary);
-  background: #f5f7fb;
-  padding: 2px 10px;
-  border-radius: 999px;
 }
 
 .reason {
@@ -604,7 +598,7 @@ onUnmounted(stopPolling)
   font-size: 13.5px;
   color: #475467;
   line-height: 1.6;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .reason .el-icon {
@@ -613,15 +607,62 @@ onUnmounted(stopPolling)
   flex-shrink: 0;
 }
 
+.match-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--lf-text-secondary);
+  background: #f3f4f6;
+  padding: 2px 10px;
+  border-radius: 999px;
+  line-height: 1.7;
+}
+
 .match-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-@media (max-width: 640px) {
+.match-score {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.score-num {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-cap {
+  font-size: 9.5px;
+  color: var(--lf-text-muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 720px) {
   .post-card {
-    padding: 20px 16px;
+    padding: 20px 16px 22px;
   }
 
   .matches-head {
@@ -632,6 +673,16 @@ onUnmounted(stopPolling)
   .match-card {
     padding: 16px;
     gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .match-score {
+    order: -1;
+    margin-left: auto;
+  }
+
+  .rank {
+    display: none;
   }
 }
 </style>

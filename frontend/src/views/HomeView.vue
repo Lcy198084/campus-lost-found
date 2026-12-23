@@ -20,13 +20,13 @@ const categories = ref<CategoryView[]>([])
 const loading = ref(true)
 const stats = ref({ open: 0, seeking: 0, claimed: 0 })
 
-const hotWords = ['蓝色保温杯', '校园卡', '一把钥匙', '耳机', '雨伞']
+const hotWords = ['水杯', '校园卡', '钥匙', '耳机', '雨伞']
 
 const placeholders = [
-  '试试搜：蓝色保温杯',
+  '试试搜：水杯',
   '试试搜：校园卡',
-  '试试搜：谁的钥匙',
-  '试试搜：一把雨伞',
+  '试试搜：钥匙',
+  '试试搜：耳机',
   '试试搜：蓝牙耳机',
 ]
 const placeholderIndex = ref(0)
@@ -108,7 +108,7 @@ async function load() {
 
 function search() {
   const kw = keyword.value.trim()
-  router.push({ path: '/lost-items', query: kw ? { keyword: kw } : {} })
+  router.push({ path: '/search', query: kw ? { keyword: kw } : {} })
 }
 
 function searchWord(word: string) {
@@ -150,7 +150,7 @@ onUnmounted(() => {
               :placeholder="placeholder"
               @keyup.enter="search"
             />
-            <button class="s-btn" type="button" @click="search">翻一翻招领处</button>
+            <button class="s-btn" type="button" @click="search">语义搜索</button>
           </div>
 
           <div class="hot-words">
@@ -226,7 +226,7 @@ onUnmounted(() => {
               <h2 class="serif">[ 今夜招领 ]</h2>
               <p>刚被捡到、还在等主人的东西</p>
             </div>
-            <RouterLink to="/lost-items" class="more-link mono">全部失物 →</RouterLink>
+            <RouterLink to="/search?type=lost" class="more-link mono">全部失物 →</RouterLink>
           </div>
 
           <div v-if="loading" class="panel skeleton-panel">
@@ -297,7 +297,7 @@ onUnmounted(() => {
           <div class="panel side-block">
             <div class="side-head">
               <h3 class="serif">[ 悬赏高挂 ]</h3>
-              <RouterLink to="/seek-posts" class="more-link mono">全部 →</RouterLink>
+              <RouterLink to="/search?type=seek" class="more-link mono">全部 →</RouterLink>
             </div>
             <div v-if="seeks.length > 0" class="side-threads">
               <RouterLink v-for="post in seeks" :key="post.id" :to="`/seek-posts/${post.id}`" class="side-thread">
@@ -338,7 +338,7 @@ onUnmounted(() => {
         <RouterLink
           v-for="category in categories"
           :key="category.id"
-          :to="{ path: '/lost-items', query: { categoryId: String(category.id) } }"
+          :to="{ path: '/search', query: { type: 'lost', categoryId: String(category.id) } }"
           class="cat-tile"
         >
           <span

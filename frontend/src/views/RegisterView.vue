@@ -76,6 +76,7 @@ async function submit() {
       phone: form.phone.trim() || undefined,
     })
     await auth.login({ username: form.username.trim(), password: form.password })
+    localStorage.setItem('lf_show_guide', '1')
     ElMessage.success('注册成功，已自动登录')
     router.replace(redirectTarget())
   } catch {

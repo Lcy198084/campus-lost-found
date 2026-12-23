@@ -3,7 +3,8 @@ import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { listMyClaims, listReceivedClaims, handleClaim } from '../api/claims'
-import { changeLostItemStatus, deleteLostItem, listMyLostItems } from '../api/lostItems'
+import { changeLostItemStatus, deleteLostItem, getLostItem, listMyLostItems } from '../api/lostItems'
+import { openConversation } from '../api/messages'
 import { changeSeekPostStatus, deleteSeekPost, listMySeekPosts, rematchSeekPost } from '../api/seekPosts'
 import type { ClaimView, LostItemView, SeekPostView } from '../api/types'
 import CelebrationStamp from '../components/CelebrationStamp.vue'
@@ -29,6 +30,24 @@ const activeTab = ref<TabName>(initialTab())
 const pageSize = 8
 const celebrateVisible = ref(false)
 const celebrateTitle = ref('')
+
+async function openChatWith(targetUserId: number) {
+  try {
+    const conv = await openConversation(targetUserId)
+    router.push(`/messages/${conv.id}`)
+  } catch {
+    // 错误提示由请求拦截器统一处理
+  }
+}
+
+async function chatWithPublisher(row: ClaimView) {
+  try {
+    const item = await getLostItem(row.lostItemId)
+    await openChatWith(item.publisherId)
+  } catch {
+    // 错误提示由请求拦截器统一处理
+  }
+}
 
 // ---------- 编辑资料 ----------
 
@@ -485,6 +504,14 @@ onMounted(() => {
               <el-table-column label="处理时间" width="150">
                 <template #default="{ row }">{{ row.handledAt ? formatDateTime(row.handledAt) : '待处理' }}</template>
               </el-table-column>
+              <el-table-column label="操作" width="120">
+                <template #default="{ row }">
+                  <el-button v-if="row.status === 'APPROVED'" link type="primary" @click="chatWithPublisher(row)">
+                    私信发布者
+                  </el-button>
+                  <span v-else class="text-muted">—</span>
+                </template>
+              </el-table-column>
             </el-table>
             <EmptyState
               v-else-if="!claimState.loading"
@@ -534,12 +561,20 @@ onMounted(() => {
               <el-table-column label="申请时间" width="150">
                 <template #default="{ row }">{{ formatDateTime(row.createdAt) }}</template>
               </el-table-column>
-              <el-table-column label="操作" width="140" fixed="right">
+              <el-table-column label="操作" width="180" fixed="right">
                 <template #default="{ row }">
                   <template v-if="row.status === 'PENDING'">
                     <el-button link type="success" @click="reviewClaim(row, true)">通过</el-button>
                     <el-button link type="danger" @click="reviewClaim(row, false)">拒绝</el-button>
                   </template>
+                  <el-button
+                    v-else-if="row.status === 'APPROVED'"
+                    link
+                    type="primary"
+                    @click="openChatWith(row.applicantId)"
+                  >
+                    私信申请人
+                  </el-button>
                   <span v-else class="text-muted">已处理</span>
                 </template>
               </el-table-column>

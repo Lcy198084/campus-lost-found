@@ -17,10 +17,14 @@ const router = createRouter({
           meta: { title: '首页' },
         },
         {
+          path: 'search',
+          name: 'search',
+          component: () => import('../views/SearchView.vue'),
+          meta: { title: '搜索' },
+        },
+        {
           path: 'lost-items',
-          name: 'lost-list',
-          component: () => import('../views/LostItemListView.vue'),
-          meta: { title: '失物招领' },
+          redirect: (to) => ({ path: '/search', query: { ...to.query, type: 'lost' } }),
         },
         {
           path: 'lost-items/new',
@@ -42,9 +46,7 @@ const router = createRouter({
         },
         {
           path: 'seek-posts',
-          name: 'seek-list',
-          component: () => import('../views/SeekPostListView.vue'),
-          meta: { title: '寻物启事' },
+          redirect: (to) => ({ path: '/search', query: { ...to.query, type: 'seek' } }),
         },
         {
           path: 'seek-posts/new',
@@ -81,6 +83,18 @@ const router = createRouter({
           name: 'notifications',
           component: () => import('../views/NotificationsView.vue'),
           meta: { requiresAuth: true, title: '消息通知' },
+        },
+        {
+          path: 'messages',
+          name: 'messages',
+          component: () => import('../views/MessagesView.vue'),
+          meta: { requiresAuth: true, title: '私聊' },
+        },
+        {
+          path: 'messages/:conversationId',
+          name: 'messages-detail',
+          component: () => import('../views/MessagesView.vue'),
+          meta: { requiresAuth: true, title: '私聊' },
         },
       ],
     },

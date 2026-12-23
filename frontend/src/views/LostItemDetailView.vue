@@ -3,7 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { changeLostItemStatus, deleteLostItem, getLostItem } from '../api/lostItems'
-import type { LostItemView } from '../api/types'
+import { listMyClaims } from '../api/claims'
+import { openConversation } from '../api/messages'
+import type { ClaimView, LostItemView } from '../api/types'
 import ClaimDialog from '../components/ClaimDialog.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { useAuthStore } from '../stores/auth'
@@ -19,6 +21,7 @@ const loading = ref(true)
 const notFound = ref(false)
 const claimVisible = ref(false)
 const acting = ref(false)
+const myClaim = ref<ClaimView | null>(null)
 
 const itemId = computed(() => Number(route.params.id))
 const status = computed(() => lostStatus(item.value?.status))
@@ -37,21 +40,42 @@ const infoRows = computed(() => {
   if (!item.value) {
     return []
   }
-  return [
+  const rows: { label: string; value: string }[] = [
     { label: '物品类别', value: item.value.categoryName || '未分类' },
-    { label: '颜色', value: item.value.color || '未填写' },
-    { label: '品牌', value: item.value.brand || '未填写' },
+  ]
+  if (item.value.color) {
+    rows.push({ label: '颜色', value: item.value.color })
+  }
+  if (item.value.brand) {
+    rows.push({ label: '品牌', value: item.value.brand })
+  }
+  rows.push(
     { label: '拾取地点', value: item.value.location || '未填写' },
     { label: '拾取时间', value: formatDateTime(item.value.foundTime) },
     { label: '发布时间', value: formatDateTime(item.value.createdAt) },
-  ]
+  )
+  return rows
 })
+
+async function loadMyClaim() {
+  if (!auth.isLoggedIn) {
+    myClaim.value = null
+    return
+  }
+  try {
+    const res = await listMyClaims({ page: 1, size: 50 })
+    myClaim.value = res.list.find((claim) => claim.lostItemId === itemId.value) ?? null
+  } catch {
+    myClaim.value = null
+  }
+}
 
 async function load() {
   loading.value = true
   notFound.value = false
   try {
     item.value = await getLostItem(itemId.value)
+    await loadMyClaim()
   } catch {
     notFound.value = true
   } finally {
@@ -66,6 +90,23 @@ function openClaim() {
     return
   }
   claimVisible.value = true
+}
+
+async function openChat() {
+  if (!auth.isLoggedIn) {
+    ElMessage.info('请先登录后再私信发布者')
+    router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!item.value) {
+    return
+  }
+  try {
+    const conv = await openConversation(item.value.publisherId)
+    router.push(`/messages/${conv.id}`)
+  } catch {
+    // 错误提示由请求拦截器统一处理
+  }
 }
 
 async function toggleOffShelf() {
@@ -235,14 +276,30 @@ onMounted(load)
           <p class="claim-hint">
             如果它真的是你丢的东西，说说只有物主才知道的细节，比如划痕、贴纸、刻字。发布者确认后就能取回。
           </p>
-          <el-button v-if="canClaim" type="primary" size="large" class="claim-btn" @click="openClaim">
-            {{ auth.isLoggedIn ? '申请认领' : '登录后申请认领' }}
+          <el-button v-if="myClaim?.status === 'PENDING'" size="large" disabled class="claim-btn">
+            已申请，等待审核
+          </el-button>
+          <el-button v-else-if="myClaim?.status === 'APPROVED'" size="large" disabled class="claim-btn">
+            认领已通过
+          </el-button>
+          <el-button v-else-if="canClaim" type="primary" size="large" class="claim-btn" @click="openClaim">
+            {{
+              auth.isLoggedIn
+                ? myClaim?.status === 'REJECTED'
+                  ? '重新申请认领'
+                  : '申请认领'
+                : '登录后申请认领'
+            }}
           </el-button>
           <el-button v-else-if="item.status === 'CLAIMED'" size="large" disabled class="claim-btn">
             该失物已被认领
           </el-button>
           <el-button v-else-if="item.status === 'CLOSED'" size="large" disabled class="claim-btn">
             该失物已下架
+          </el-button>
+          <el-button size="large" class="claim-btn chat-btn" @click="openChat">
+            <el-icon class="mr-1"><ChatDotRound /></el-icon>
+            {{ auth.isLoggedIn ? '私信发布者' : '登录后私信发布者' }}
           </el-button>
         </template>
 
@@ -527,7 +584,13 @@ onMounted(load)
 .claim-btn {
   width: 100%;
   height: 46px;
+  margin-left: 0;
+  margin-bottom: 8px;
   font-weight: 700;
+}
+
+.chat-btn {
+  margin-top: 2px;
 }
 
 .night-tip {

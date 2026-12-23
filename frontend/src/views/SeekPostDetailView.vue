@@ -9,6 +9,8 @@ import {
   getSeekPost,
   rematchSeekPost,
 } from '../api/seekPosts'
+import { openConversation } from '../api/messages'
+import { listMyClaims } from '../api/claims'
 import type { MatchView, SeekPostView } from '../api/types'
 import ClaimDialog from '../components/ClaimDialog.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -29,6 +31,7 @@ const matchesLoading = ref(false)
 const acting = ref(false)
 const claimVisible = ref(false)
 const claimTarget = ref<MatchView | null>(null)
+const myClaimStatus = ref<Record<number, string>>({})
 
 let pollTimer: number | undefined
 
@@ -36,8 +39,35 @@ const isOwner = computed(() =>
   Boolean(post.value && auth.user && (auth.isAdmin || auth.user.id === post.value.userId)),
 )
 
+function claimStateFor(match: MatchView) {
+  return myClaimStatus.value[match.lostItemId] || ''
+}
+
 function itemClaimable(match: MatchView) {
+  const status = claimStateFor(match)
+  if (status === 'PENDING' || status === 'APPROVED') {
+    return false
+  }
   return Boolean(match.itemStatus && ['OPEN', 'CLAIMING'].includes(match.itemStatus))
+}
+
+async function loadMyClaims() {
+  if (!auth.isLoggedIn) {
+    myClaimStatus.value = {}
+    return
+  }
+  try {
+    const res = await listMyClaims({ page: 1, size: 50 })
+    const map: Record<number, string> = {}
+    res.list.forEach((claim) => {
+      if (!map[claim.lostItemId]) {
+        map[claim.lostItemId] = claim.status
+      }
+    })
+    myClaimStatus.value = map
+  } catch {
+    myClaimStatus.value = {}
+  }
 }
 
 function formatScore(score: number) {
@@ -203,7 +233,27 @@ function openClaimFor(match: MatchView) {
 }
 
 function onClaimSubmitted() {
+  if (claimTarget.value) {
+    myClaimStatus.value = { ...myClaimStatus.value, [claimTarget.value.lostItemId]: 'PENDING' }
+  }
   loadMatches(true)
+}
+
+async function openChatWithOwner() {
+  if (!auth.isLoggedIn) {
+    ElMessage.info('请先登录后再私信失主')
+    router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!post.value) {
+    return
+  }
+  try {
+    const conv = await openConversation(post.value.userId)
+    router.push(`/messages/${conv.id}`)
+  } catch {
+    // 错误提示由请求拦截器统一处理
+  }
 }
 
 onMounted(async () => {
@@ -211,6 +261,7 @@ onMounted(async () => {
   await loadPost()
   if (post.value) {
     await loadMatches()
+    await loadMyClaims()
     if (post.value.status === 'SEARCHING' && matches.value.length === 0) {
       startPolling()
     }
@@ -277,6 +328,12 @@ onUnmounted(stopPolling)
             </el-button>
             <el-button type="danger" plain :loading="acting" @click="remove">
               <el-icon class="mr-1"><Delete /></el-icon>删除
+            </el-button>
+          </div>
+          <div v-else class="owner-actions">
+            <el-button type="primary" plain @click="openChatWithOwner">
+              <el-icon class="mr-1"><ChatDotRound /></el-icon>
+              {{ auth.isLoggedIn ? '私信失主' : '登录后私信失主' }}
             </el-button>
           </div>
         </div>
@@ -367,12 +424,19 @@ onUnmounted(stopPolling)
                   查看失物详情
                 </el-button>
                 <el-button
-                  v-if="itemClaimable(match)"
+                  v-if="claimStateFor(match) === 'PENDING'"
+                  size="small"
+                  disabled
+                >
+                  已申请，等待审核
+                </el-button>
+                <el-button
+                  v-else-if="itemClaimable(match)"
                   size="small"
                   type="primary"
                   @click="openClaimFor(match)"
                 >
-                  {{ auth.isLoggedIn ? '申请认领' : '登录后申请认领' }}
+                  {{ auth.isLoggedIn ? (claimStateFor(match) === 'REJECTED' ? '重新申请认领' : '申请认领') : '登录后申请认领' }}
                 </el-button>
               </div>
             </div>

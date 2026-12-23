@@ -151,3 +151,43 @@ export interface NotificationView {
   isRead: boolean
   createdAt: string
 }
+
+export interface SearchHit<T> {
+  item: T
+  score: number | null
+  reason: string | null
+  source: string | null
+  semanticScore: number | null
+  keywordScore: number | null
+}
+
+export interface SearchResult<T> {
+  list: SearchHit<T>[]
+  total: number
+  fallback: boolean
+}
+
+export interface ConversationView {
+  id: number
+  targetUserId: number
+  targetName: string
+  lastMessage: string | null
+  lastMessageAt: string | null
+  unreadCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface MessageView {
+  id: number
+  conversationId: number
+  senderId: number
+  content: string
+  isRead: boolean
+  createdAt: string
+}
+
+export interface MessagePage {
+  list: MessageView[]
+  hasMore: boolean
+}

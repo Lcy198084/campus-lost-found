@@ -1,24 +1,35 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import BotMark from '../components/BotMark.vue'
+import OnboardingDialog from '../components/OnboardingDialog.vue'
 import { useAuthStore } from '../stores/auth'
+import { useChatStore } from '../stores/chat'
 import { useNotificationStore } from '../stores/notification'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const notification = useNotificationStore()
+const chat = useChatStore()
+const guideVisible = ref(false)
 
 watch(
   () => auth.isLoggedIn,
   (loggedIn) => {
     if (loggedIn) {
       notification.startPolling()
+      chat.startPolling()
+      if (localStorage.getItem('lf_show_guide') === '1') {
+        localStorage.removeItem('lf_show_guide')
+        guideVisible.value = true
+      }
     } else {
       notification.stopPolling()
       notification.reset()
+      chat.stopPolling()
+      chat.reset()
     }
   },
   { immediate: true },
@@ -36,14 +47,28 @@ function handleCommand(command: string) {
     router.push('/me')
   } else if (command === 'notifications') {
     router.push('/notifications')
+  } else if (command === 'messages') {
+    router.push('/messages')
+  } else if (command === 'guide') {
+    guideVisible.value = true
   } else if (command === 'admin') {
     router.push('/admin')
   } else if (command === 'logout') {
     auth.logoutLocal()
     notification.stopPolling()
     notification.reset()
+    chat.stopPolling()
+    chat.reset()
     ElMessage.success('已退出登录')
     router.push('/')
+  }
+}
+
+function handlePublish(command: string) {
+  if (command === 'lost') {
+    router.push('/lost-items/new')
+  } else if (command === 'seek') {
+    router.push('/seek-posts/new')
   }
 }
 </script>
@@ -62,28 +87,26 @@ function handleCommand(command: string) {
 
         <nav class="nav">
           <RouterLink to="/" class="nav-link" :class="{ active: isActive('/') }">首页</RouterLink>
-          <RouterLink to="/lost-items" class="nav-link" :class="{ active: isActive('/lost-items') }">
-            失物招领
-          </RouterLink>
-          <RouterLink to="/seek-posts" class="nav-link" :class="{ active: isActive('/seek-posts') }">
-            寻物启事
-          </RouterLink>
+          <RouterLink to="/search" class="nav-link" :class="{ active: isActive('/search') }">搜索</RouterLink>
+          <el-dropdown trigger="click" @command="handlePublish">
+            <span class="nav-link publish-nav" :class="{ active: route.path.endsWith('/new') }">
+              发布<el-icon class="caret"><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="lost">
+                  <el-icon><Plus /></el-icon>我捡到了东西
+                </el-dropdown-item>
+                <el-dropdown-item command="seek">
+                  <el-icon><Promotion /></el-icon>我丢了东西
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </nav>
 
         <div class="actions">
           <template v-if="auth.isLoggedIn">
-            <el-button type="primary" class="hide-sm" @click="router.push('/lost-items/new')">
-              <el-icon class="btn-icon"><Plus /></el-icon>登记失物
-            </el-button>
-            <el-button class="hide-sm ghost-btn" @click="router.push('/seek-posts/new')">
-              <el-icon class="btn-icon"><Promotion /></el-icon>发布寻物
-            </el-button>
-            <el-badge :value="notification.unread" :hidden="notification.unread === 0" :max="99">
-              <button class="icon-btn" type="button" aria-label="消息通知" @click="router.push('/notifications')">
-                <el-icon :size="18"><Bell /></el-icon>
-              </button>
-            </el-badge>
-            <span class="divider"></span>
             <el-dropdown trigger="click" @command="handleCommand">
               <span class="user-chip">
                 <el-avatar :size="30" class="avatar">{{ auth.avatarText }}</el-avatar>
@@ -95,8 +118,14 @@ function handleCommand(command: string) {
                   <el-dropdown-item command="me">
                     <el-icon><User /></el-icon>个人中心
                   </el-dropdown-item>
+                  <el-dropdown-item command="messages">
+                    <el-icon><ChatDotRound /></el-icon>我的私聊
+                  </el-dropdown-item>
                   <el-dropdown-item command="notifications">
                     <el-icon><Bell /></el-icon>我的通知
+                  </el-dropdown-item>
+                  <el-dropdown-item command="guide">
+                    <el-icon><Help /></el-icon>新手指引
                   </el-dropdown-item>
                   <el-dropdown-item v-if="auth.isAdmin" command="admin">
                     <el-icon><Setting /></el-icon>管理后台
@@ -107,6 +136,16 @@ function handleCommand(command: string) {
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
+            <el-badge :value="chat.unread" :hidden="chat.unread === 0" :max="99">
+              <button class="icon-btn" type="button" aria-label="私聊" @click="router.push('/messages')">
+                <el-icon :size="18"><ChatDotRound /></el-icon>
+              </button>
+            </el-badge>
+            <el-badge :value="notification.unread" :hidden="notification.unread === 0" :max="99">
+              <button class="icon-btn" type="button" aria-label="消息通知" @click="router.push('/notifications')">
+                <el-icon :size="18"><Bell /></el-icon>
+              </button>
+            </el-badge>
           </template>
           <template v-else>
             <button class="text-btn" type="button" @click="router.push({ name: 'login', query: { redirect: route.fullPath } })">
@@ -154,6 +193,8 @@ function handleCommand(command: string) {
         </div>
       </div>
     </footer>
+
+    <OnboardingDialog v-model="guideVisible" />
   </div>
 </template>
 
@@ -230,6 +271,14 @@ function handleCommand(command: string) {
   letter-spacing: 0.12em;
   color: var(--lf-text-muted);
   white-space: nowrap;
+}
+
+.publish-nav {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  outline: none;
 }
 
 .nav {

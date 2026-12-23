@@ -33,7 +33,7 @@ def create_app():
         config.QWEN_API_KEY,
         config.QWEN_MODEL,
         config.QWEN_TIMEOUT,
-        local_model_path=config.LOCAL_QWEN_PATH,
+        local_model_path=config.LOCAL_QWEN_PATH if config.ENABLE_LOCAL_RERANK else None,
     )
     app.extensions["store"] = store
     app.extensions["embedder"] = embedder

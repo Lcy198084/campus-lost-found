@@ -22,6 +22,10 @@ LOCAL_QWEN_PATH = os.getenv(
     "LOCAL_QWEN_PATH", str(Path(__file__).resolve().parent / "models" / "qwen2.5-1.5b-instruct")
 )
 
+# 是否在运行中的 AI 服务里启用本地 Qwen 精排（CPU 上单条约 50 秒，默认关闭走启发式保证接口响应）
+# 离线评测脚本 evaluate_matching.py 不受此开关影响，会直接使用 models 下的本地权重
+ENABLE_LOCAL_RERANK = os.getenv("ENABLE_LOCAL_RERANK", "0") == "1"
+
 # 两阶段参数
 SEMANTIC_TOP_K = int(os.getenv("SEMANTIC_TOP_K", "20"))
 KEYWORD_TOP_K = int(os.getenv("KEYWORD_TOP_K", "20"))

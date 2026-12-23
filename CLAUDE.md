@@ -38,7 +38,7 @@ cd ai-service; uv run pytest
 - Java 业务后端与 Python AI 后端通过 RESTful API 通信，AI 后端不直接写业务库
 - AI 服务接口见 docs/api.md：POST /api/match 语义匹配，POST /api/index/items 同步失物到向量索引
 - 匹配任务耗时较长，由 Redis 队列异步解耦，Java 端轮询或订阅结果
-- AI 服务已装 ml 依赖（torch CPU、sentence-transformers、faiss-cpu），bge-small-zh-v1.5 已下载到本地缓存；精排后端优先级为 OpenAI 兼容接口(Qwen 云端或 Ollama) > 本地 transformers 权重(ai-service/models/) > 启发式降级
+- AI 服务已装 ml 依赖（torch CPU、sentence-transformers、faiss-cpu），bge-small-zh-v1.5 已下载到本地缓存；精排后端优先级为 OpenAI 兼容接口(Qwen 云端或 Ollama) > 本地 transformers 权重(ai-service/models/，运行中服务需设置 ENABLE_LOCAL_RERANK=1 才启用，默认启发式) > 启发式降级；离线评测脚本 evaluate_matching.py 会自动使用本地权重
 - 数据库结构在 db/schema.sql，已导入容器 MySQL 的 lost_found 库
 - 已配置 MCP（用户级）：playwright 浏览器操作、context7 查文档、mysql 直连容器库（3307），Claude Code 重启后生效
 - 常用命令权限白名单在 .claude/settings.json

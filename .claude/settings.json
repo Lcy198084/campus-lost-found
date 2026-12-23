@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn *)",
+      "Bash(npm *)",
+      "Bash(node *)",
+      "Bash(npx *)",
+      "Bash(uv *)",
+      "Bash(uvx *)",
+      "Bash(docker compose *)",
+      "Bash(docker exec *)",
+      "Bash(pytest *)",
+      "Bash(curl *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(python *)",
+      "PowerShell(mvn *)",
+      "PowerShell(npm *)",
+      "PowerShell(node *)",
+      "PowerShell(npx *)",
+      "PowerShell(uv *)",
+      "PowerShell(uvx *)",
+      "PowerShell(docker compose *)",
+      "PowerShell(docker exec *)",
+      "PowerShell(pytest *)",
+      "PowerShell(curl *)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)",
+      "PowerShell(python *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "PowerShell(rm -rf *)"
+    ]
+  }
+}

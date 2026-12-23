@@ -10,7 +10,7 @@ AI 服务默认地址 http://127.0.0.1:5000 ，统一响应格式 { code, messag
 {"code":0,"message":"ok","data":{"status":"ok","indexed_items":3,"semantic_ready":true,"embedder":"ready","reranker":"heuristic"}}
 ```
 
-embedder 取值 ready、not_loaded 或 unavailable。reranker 取值 qwen 或 heuristic，heuristic 表示未配置大模型，走降级打分。
+embedder 取值 ready、not_loaded 或 unavailable。reranker 取值 qwen（OpenAI 兼容接口，Qwen 云端或 Ollama）、qwen-local（本地 transformers 权重）或 heuristic（未配置大模型，走降级打分）。
 
 ## POST /api/index/items
 

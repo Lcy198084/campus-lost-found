@@ -54,43 +54,71 @@ def heuristic_score(query: str, item: dict, semantic: float | None, keyword: flo
 
 
 class Reranker:
-    """大模型精排，调用 OpenAI 兼容接口（Qwen 云端或本地 Ollama）。
+    """大模型精排，支持三种后端，优先级：OpenAI 兼容接口（Qwen 云端或 Ollama）> 本地 transformers 权重 > 启发式打分。
 
     未配置时自动降级为启发式打分，保证接口始终可用。
     """
 
-    def __init__(self, base_url: str, api_key: str, model: str, timeout: int = 30):
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        model: str,
+        timeout: int = 30,
+        local_model_path: str | None = None,
+    ):
         self.base_url = (base_url or "").rstrip("/")
         self.api_key = api_key or ""
         self.model = model
         self.timeout = timeout
+        self.local_model_path = local_model_path
+        self._tokenizer = None
+        self._local_model = None
+        self._local_failed = False
 
     def enabled(self) -> bool:
-        if not self.base_url:
+        if self.base_url:
+            # 本地 Ollama 可不填 key，云端接口需要 key
+            if self.api_key:
+                return True
+            if "localhost" in self.base_url or "127.0.0.1" in self.base_url:
+                return True
+        return self._local_available()
+
+    def _local_available(self) -> bool:
+        if self._local_failed or not self.local_model_path:
             return False
-        # 本地 Ollama 可不填 key，云端接口需要 key
-        if self.api_key:
-            return True
-        return "localhost" in self.base_url or "127.0.0.1" in self.base_url
+        import os
+
+        return os.path.isdir(self.local_model_path) and any(
+            f.endswith(".safetensors") for f in os.listdir(self.local_model_path)
+        )
 
     def status(self) -> str:
-        return "qwen" if self.enabled() else "heuristic"
+        if self.base_url and (self.api_key or "localhost" in self.base_url or "127.0.0.1" in self.base_url):
+            return "qwen"
+        if self._local_available():
+            return "qwen-local"
+        return "heuristic"
 
     def rerank(self, query: str, candidates: list[dict]) -> list[dict]:
         """candidates 每项需含 id 与 item，原样返回并补充 score(0-100) 与 reason。"""
         if not candidates:
             return []
-        if self.enabled():
+        result = None
+        if self.status() == "qwen":
             result = self._llm_rerank(query, candidates)
-            if result is not None:
-                return result
+        elif self.status() == "qwen-local":
+            result = self._local_rerank(query, candidates)
+        if result is not None:
+            return result
         for c in candidates:
             c["score"], c["reason"] = heuristic_score(
                 query, c["item"], c.get("semantic_score"), c.get("keyword_score", 0.0)
             )
         return candidates
 
-    def _llm_rerank(self, query: str, candidates: list[dict]) -> list[dict] | None:
+    def _build_prompt(self, query: str, candidates: list[dict]) -> str:
         lines = []
         for c in candidates:
             it = c["item"]
@@ -99,7 +127,26 @@ class Reranker:
                 f"颜色={it.get('color', '')} 品牌={it.get('brand', '')} "
                 f"地点={it.get('location', '')} 描述={it.get('description', '')}"
             )
-        prompt = PROMPT.format(query=query, candidates="\n".join(lines))
+        return PROMPT.format(query=query, candidates="\n".join(lines))
+
+    def _apply_llm_output(self, content: str, candidates: list[dict]) -> list[dict] | None:
+        data = _parse_json_array(content)
+        if data is None:
+            logger.warning("rerank output not parsable: %s", content[:200])
+            return None
+        scores = {int(d["id"]): d for d in data if "id" in d}
+        out = []
+        for c in candidates:
+            d = scores.get(c["id"])
+            if d is None:
+                continue
+            c["score"] = round(float(d.get("score", 0)), 1)
+            c["reason"] = str(d.get("reason", ""))[:100]
+            out.append(c)
+        return out or None
+
+    def _llm_rerank(self, query: str, candidates: list[dict]) -> list[dict] | None:
+        prompt = self._build_prompt(query, candidates)
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
@@ -117,22 +164,38 @@ class Reranker:
             )
             resp.raise_for_status()
             content = resp.json()["choices"][0]["message"]["content"]
-            data = _parse_json_array(content)
-            if data is None:
-                logger.warning("rerank output not parsable: %s", content[:200])
-                return None
-            scores = {int(d["id"]): d for d in data if "id" in d}
-            out = []
-            for c in candidates:
-                d = scores.get(c["id"])
-                if d is None:
-                    continue
-                c["score"] = round(float(d.get("score", 0)), 1)
-                c["reason"] = str(d.get("reason", ""))[:100]
-                out.append(c)
-            return out or None
+            return self._apply_llm_output(content, candidates)
         except Exception as exc:
             logger.warning("qwen rerank failed, fallback to heuristic: %s", exc)
+            return None
+
+    def _local_rerank(self, query: str, candidates: list[dict]) -> list[dict] | None:
+        try:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+
+            if self._local_model is None:
+                logger.info("loading local qwen from %s", self.local_model_path)
+                self._tokenizer = AutoTokenizer.from_pretrained(self.local_model_path)
+                self._local_model = AutoModelForCausalLM.from_pretrained(
+                    self.local_model_path, dtype="auto"
+                )
+                self._local_model.eval()
+            prompt = self._build_prompt(query, candidates)
+            messages = [{"role": "user", "content": prompt}]
+            text = self._tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+            inputs = self._tokenizer(text, return_tensors="pt")
+            with torch.no_grad():
+                out_ids = self._local_model.generate(
+                    **inputs, max_new_tokens=512, do_sample=False, pad_token_id=self._tokenizer.eos_token_id
+                )
+            content = self._tokenizer.decode(
+                out_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
+            )
+            return self._apply_llm_output(content, candidates)
+        except Exception as exc:
+            logger.warning("local qwen rerank failed, fallback to heuristic: %s", exc)
+            self._local_failed = True
             return None
 
 

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -15,6 +16,11 @@ QWEN_BASE_URL = os.getenv("QWEN_BASE_URL", "")
 QWEN_API_KEY = os.getenv("QWEN_API_KEY", "")
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen-plus")
 QWEN_TIMEOUT = int(os.getenv("QWEN_TIMEOUT", "30"))
+
+# 本地 transformers 方式运行的 Qwen 权重目录，存在时自动启用，优先于启发式降级
+LOCAL_QWEN_PATH = os.getenv(
+    "LOCAL_QWEN_PATH", str(Path(__file__).resolve().parent / "models" / "qwen2.5-1.5b-instruct")
+)
 
 # 两阶段参数
 SEMANTIC_TOP_K = int(os.getenv("SEMANTIC_TOP_K", "20"))

@@ -28,7 +28,13 @@ def create_app():
 
     store = ItemStore()
     embedder = Embedder(config.EMBED_MODEL)
-    reranker = Reranker(config.QWEN_BASE_URL, config.QWEN_API_KEY, config.QWEN_MODEL, config.QWEN_TIMEOUT)
+    reranker = Reranker(
+        config.QWEN_BASE_URL,
+        config.QWEN_API_KEY,
+        config.QWEN_MODEL,
+        config.QWEN_TIMEOUT,
+        local_model_path=config.LOCAL_QWEN_PATH,
+    )
     app.extensions["store"] = store
     app.extensions["embedder"] = embedder
     app.extensions["reranker"] = reranker

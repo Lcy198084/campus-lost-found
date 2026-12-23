@@ -266,6 +266,9 @@ onUnmounted(stopPolling)
           </div>
 
           <div v-if="isOwner" class="owner-actions">
+            <el-button @click="router.push(`/seek-posts/${post.id}/edit`)">
+              <el-icon class="mr-1"><Edit /></el-icon>编辑
+            </el-button>
             <el-button type="primary" plain :loading="acting" :disabled="post.status !== 'SEARCHING'" @click="handleRematch">
               <el-icon class="mr-1"><Refresh /></el-icon>重新搜索
             </el-button>

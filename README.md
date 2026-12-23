@@ -41,6 +41,8 @@ cd ai-service; uv run python evaluate_matching.py
 
 默认账号：MySQL `127.0.0.1:3307`，`root / root123456`，数据库 `lost_found`（宿主机 3306 已被本机 MySQL80 服务占用，所以映射到 3307），Redis `localhost:6379` 无密码。
 
+演示账号（密码均为 `demo1234`）：普通用户 `lin_zhixia`、`chen_yu`、`su_wanting`、`zhou_zhou`，管理员 `night_admin`（演示库已将其角色设为 ADMIN，重新初始化数据库后需执行 `UPDATE sys_user SET role='ADMIN' WHERE username='night_admin'`）。管理员登录后可从右上角菜单进入 `/admin` 管理后台，任何用户可访问 `/status` 工作台查看服务与任务状态。
+
 ## 语义匹配流程
 
 寻物描述 -> 结构化抽取 -> 关键词属性精确召回 + 语义向量召回（bge + FAISS）-> 合并去重 -> 大模型精排（Qwen）-> 按匹配度排序返回候选列表。

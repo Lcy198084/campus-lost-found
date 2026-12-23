@@ -59,6 +59,18 @@ const router = createRouter({
           meta: { title: '寻物详情' },
         },
         {
+          path: 'seek-posts/:id/edit',
+          name: 'seek-edit',
+          component: () => import('../views/SeekPostFormView.vue'),
+          meta: { requiresAuth: true, title: '编辑寻物' },
+        },
+        {
+          path: 'admin',
+          name: 'admin',
+          component: () => import('../views/AdminView.vue'),
+          meta: { requiresAuth: true, title: '管理后台' },
+        },
+        {
           path: 'me',
           name: 'me',
           component: () => import('../views/MyCenterView.vue'),

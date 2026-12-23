@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -102,6 +103,18 @@ public class ClaimService {
     public PageResult<ClaimView> received(int page, int size) {
         Long userId = UserContext.require().id();
         Page<Claim> result = claimRepository.findReceivedByPublisher(userId, Pages.of(page, size, Sort.unsorted()));
+        return PageResult.of(result, toViews(result.getContent()));
+    }
+
+    /**
+     * 管理员查看全部认领申请，可按状态筛选。
+     */
+    public PageResult<ClaimView> adminList(String status, int page, int size) {
+        UserContext.requireAdmin();
+        Pageable pageable = Pages.ofLatest(page, size);
+        Page<Claim> result = StringUtils.hasText(status)
+                ? claimRepository.findByStatus(status.trim().toUpperCase(), pageable)
+                : claimRepository.findAll(pageable);
         return PageResult.of(result, toViews(result.getContent()));
     }
 

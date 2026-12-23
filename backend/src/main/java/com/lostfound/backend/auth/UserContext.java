@@ -28,6 +28,14 @@ public final class UserContext {
         return user;
     }
 
+    public static LoginUser requireAdmin() {
+        LoginUser user = require();
+        if (!user.isAdmin()) {
+            throw BusinessException.forbidden("需要管理员权限");
+        }
+        return user;
+    }
+
     public static void clear() {
         HOLDER.remove();
     }

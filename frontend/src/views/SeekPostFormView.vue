@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { createSeekPost } from '../api/seekPosts'
+import { createSeekPost, getSeekPost, updateSeekPost } from '../api/seekPosts'
 import type { SeekPostPayload } from '../api/types'
 import ImagePicker from '../components/ImagePicker.vue'
+import { toDateTimeInput } from '../utils/format'
 
+const route = useRoute()
 const router = useRouter()
+
+const isEdit = computed(() => route.name === 'seek-edit')
+const postId = computed(() => Number(route.params.id))
 
 const formRef = ref<FormInstance>()
 const loading = ref(false)
+const initializing = ref(true)
 
 const form = reactive<{
   title: string
@@ -54,8 +60,10 @@ async function submit() {
   }
   loading.value = true
   try {
-    const saved = await createSeekPost(payload)
-    ElMessage.success('悬赏已发布，小守正在帮你翻招领处')
+    const saved = isEdit.value
+      ? await updateSeekPost(postId.value, payload)
+      : await createSeekPost(payload)
+    ElMessage.success(isEdit.value ? '寻物启事已更新，已重新加入搜索' : '悬赏已发布，小守正在帮你翻招领处')
     router.replace(`/seek-posts/${saved.id}`)
   } catch {
     // 错误提示由请求拦截器统一处理
@@ -63,6 +71,23 @@ async function submit() {
     loading.value = false
   }
 }
+
+onMounted(async () => {
+  try {
+    if (isEdit.value) {
+      const post = await getSeekPost(postId.value)
+      form.title = post.title
+      form.description = post.description
+      form.imageUrl = post.imageUrl ?? ''
+      form.locationHint = post.locationHint ?? ''
+      form.lostTime = toDateTimeInput(post.lostTime)
+    }
+  } catch {
+    // 错误提示由请求拦截器统一处理
+  } finally {
+    initializing.value = false
+  }
+})
 </script>
 
 <template>
@@ -75,14 +100,23 @@ async function submit() {
 
     <div class="page-heading">
       <div>
-        <span class="kicker mono">[ 发悬赏 · WANTED ]</span>
-        <h2>发布寻物启事</h2>
-        <p>把你丢的东西描述出来，守夜人帮你去招领处翻一翻</p>
+        <span class="kicker mono">{{ isEdit ? '[ 编辑悬赏 · EDIT ]' : '[ 发悬赏 · WANTED ]' }}</span>
+        <h2>{{ isEdit ? '编辑寻物启事' : '发布寻物启事' }}</h2>
+        <p>{{ isEdit ? '修改后会重新为你的悬赏翻找相似的失物' : '把你丢的东西描述出来，守夜人帮你去招领处翻一翻' }}</p>
       </div>
     </div>
 
     <div class="panel form-card">
-      <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large" @submit.prevent="submit">
+      <el-skeleton v-if="initializing" :rows="6" animated />
+      <el-form
+        v-else
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-position="top"
+        size="large"
+        @submit.prevent="submit"
+      >
         <el-form-item label="寻物标题" prop="title">
           <el-input v-model="form.title" maxlength="100" placeholder="例如：寻找蓝色保温杯" />
         </el-form-item>
@@ -128,7 +162,9 @@ async function submit() {
 
         <div class="form-actions">
           <el-button size="large" @click="router.back()">取消</el-button>
-          <el-button type="primary" size="large" :loading="loading" @click="submit">发布悬赏，开始寻找</el-button>
+          <el-button type="primary" size="large" :loading="loading" @click="submit">
+            {{ isEdit ? '保存修改' : '发布悬赏，开始寻找' }}
+          </el-button>
         </div>
       </el-form>
     </div>

@@ -24,6 +24,10 @@ export function createSeekPost(payload: SeekPostPayload) {
   return http.post<SeekPostView>('/seek-posts', payload)
 }
 
+export function updateSeekPost(id: number, payload: SeekPostPayload) {
+  return http.put<SeekPostView>(`/seek-posts/${id}`, payload)
+}
+
 export function getSeekMatches(id: number) {
   return http.get<MatchView[]>(`/seek-posts/${id}/matches`)
 }

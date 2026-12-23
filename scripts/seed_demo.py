@@ -65,6 +65,8 @@ def main():
     chen = ensure_user("chen_yu", "陈屿", "13800010002")
     su = ensure_user("su_wanting", "苏晚晴", "13800010003")
     zhou = ensure_user("zhou_zhou", "周周", "13800010004")
+    ensure_user("night_admin", "守夜人管理员", "13800010000")
+    print("== 管理员账号 night_admin（密码 demo1234），若角色不是 ADMIN 请执行：UPDATE sys_user SET role='ADMIN' WHERE username='night_admin'")
 
     lost_items = [
         (lin, {

@@ -127,6 +127,7 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 | POST | /api/seek-posts | 发布寻物（需登录），发布后进入 Redis 匹配队列异步匹配 |
 | GET | /api/seek-posts | 列表，支持 status、keyword、page、size |
 | GET | /api/seek-posts/{id} | 详情 |
+| PUT | /api/seek-posts/{id} | 修改寻物启事（发布者或管理员），寻找中的启事修改后会重新进入匹配队列 |
 | GET | /api/seek-posts/mine | 我发布的寻物（需登录） |
 | GET | /api/seek-posts/{id}/matches | 匹配结果列表，按 score 降序 |
 | POST | /api/seek-posts/{id}/rematch | 重新匹配（发布者，仅 SEARCHING 状态） |
@@ -157,6 +158,21 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 | PATCH | /api/notifications/read-all | 全部标记已读（需登录） |
 
 通知类型：MATCH 匹配通知（relatedId 为匹配到的失物 id），CLAIM 认领通知（relatedId 为认领申请 id），SYSTEM 系统通知。
+
+## 管理员接口 /api/admin
+
+以下接口需要登录且角色为 ADMIN，普通用户访问返回 403，未登录返回 401。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | /api/admin/overview | 数据统计概览：用户数、失物数、寻物数、认领数、匹配记录数、通知数、找回率、平均匹配分、高匹配线索数、失物/寻物/认领状态分布、失物类别分布、近 7 日新增失物与寻物趋势、死信队列长度 |
+| GET | /api/admin/claims | 全部认领申请分页，支持 status 筛选 |
+| GET | /api/admin/users | 用户分页列表，支持 keyword 搜索用户名或昵称 |
+| PATCH | /api/admin/users/{id}/role | 修改用户角色，body: { role: USER 或 ADMIN }，不能修改自己的角色 |
+| GET | /api/admin/tasks/dead | 查看匹配任务死信队列，支持 limit 参数，返回 { count, items } |
+| POST | /api/admin/tasks/dead/requeue | 将死信任务重置重试次数后全部重新入队，返回重新入队数量 |
+
+失物、寻物、认领的日常管理复用业务接口：管理员可对任意失物修改状态或删除、对任意寻物修改状态或删除、对任意认领申请调用审核接口。
 
 ## 异步匹配说明
 

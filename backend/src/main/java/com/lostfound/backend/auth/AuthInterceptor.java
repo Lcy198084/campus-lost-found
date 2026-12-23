@@ -26,6 +26,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         boolean hasToken = header != null && header.startsWith(BEARER);
         if (hasToken) {
             JwtUtil.Claims claims = jwtUtil.parse(header.substring(BEARER.length()).trim());
+            if (request.getRequestURI().startsWith("/api/admin") && !"ADMIN".equals(claims.role())) {
+                throw BusinessException.forbidden("需要管理员权限");
+            }
             UserContext.set(new UserContext.LoginUser(claims.userId(), claims.username(), claims.role()));
             return true;
         }

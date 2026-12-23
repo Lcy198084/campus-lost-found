@@ -22,6 +22,10 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
 
     List<Claim> findByLostItemId(Long lostItemId);
 
+    long countByStatus(String status);
+
+    Page<Claim> findByStatus(String status, Pageable pageable);
+
     /**
      * 仅当申请仍处于 PENDING 时才更新状态，返回受影响行数。并发审核时只有一个请求能成功。
      */

@@ -36,6 +36,8 @@ function handleCommand(command: string) {
     router.push('/me')
   } else if (command === 'notifications') {
     router.push('/notifications')
+  } else if (command === 'admin') {
+    router.push('/admin')
   } else if (command === 'logout') {
     auth.logoutLocal()
     notification.stopPolling()
@@ -95,6 +97,9 @@ function handleCommand(command: string) {
                   </el-dropdown-item>
                   <el-dropdown-item command="notifications">
                     <el-icon><Bell /></el-icon>我的通知
+                  </el-dropdown-item>
+                  <el-dropdown-item v-if="auth.isAdmin" command="admin">
+                    <el-icon><Setting /></el-icon>管理后台
                   </el-dropdown-item>
                   <el-dropdown-item divided command="logout">
                     <el-icon><SwitchButton /></el-icon>退出登录

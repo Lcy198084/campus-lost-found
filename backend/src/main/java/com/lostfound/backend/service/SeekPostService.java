@@ -78,6 +78,22 @@ public class SeekPostService {
         return toViews(List.of(getOrThrow(id))).get(0);
     }
 
+    @Transactional
+    public SeekPostView update(Long id, SaveRequest request) {
+        SeekPost post = getOrThrow(id);
+        checkOwner(post);
+        post.setTitle(request.title().trim());
+        post.setDescription(request.description().trim());
+        post.setImageUrl(trimToNull(request.imageUrl()));
+        post.setLocationHint(trimToNull(request.locationHint()));
+        post.setLostTime(request.lostTime());
+        SeekPost saved = seekPostRepository.save(post);
+        if ("SEARCHING".equals(saved.getStatus())) {
+            matchTaskPublisher.enqueueSeek(saved.getId());
+        }
+        return toViews(List.of(saved)).get(0);
+    }
+
     public List<MatchView> matches(Long id) {
         getOrThrow(id);
         List<MatchRecord> records = matchRecordRepository.findBySeekPostIdOrderByScoreDesc(id);

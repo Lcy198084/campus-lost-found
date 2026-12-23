@@ -27,13 +27,14 @@ cd frontend; npm install; npm run dev
 # 4. AI 服务
 cd ai-service; uv sync; uv run flask --app app run --port 5000
 
-# 5. 演示数据（可选，答辩演示前执行，写入 4 个演示账号、8 条失物、3 条悬赏并触发匹配）
-cd ai-service; uv run python ../scripts/seed_demo.py
+# 5. 演示数据（可选，答辩演示前执行，按 docs/数据 中的真实语料分布写入 4 个演示账号、
+#    103 件失物、18 条寻物、5 条认领申请并触发匹配；加 --reset 先清空业务表再灌入）
+cd ai-service; uv run python ../scripts/seed_demo.py --reset
 
 # 6. 本地精排模型（可选，约 3GB，从 ModelScope 多线程下载 Qwen2.5-1.5B-Instruct，用于大模型精排对比）
 cd ai-service; uv run python download_qwen.py
 
-# 7. 匹配效果离线评测（生成 docs/实验数据 下的对比报告与图表，配置本地权重后自动加入大模型精排对比）
+# 7. 匹配效果离线评测（179 件失物、111 条查询，生成 docs/实验数据 下的对比报告与图表，配置本地权重后自动加入大模型精排对比）
 cd ai-service; uv run python evaluate_matching.py
 ```
 

@@ -7,10 +7,12 @@
   4. 混合召回 + 启发式精排
   5. 混合召回 + 大模型精排（配置了 Qwen 云端/本地权重时）
 
-说明：本地 CPU 运行 Qwen2.5-1.5B-Instruct 精排速度较慢（每条查询约数十秒），
-大模型精排在全量 63 条查询中选取 24 条代表性子集评测：q01 到 q11 共 11 条
-覆盖关键词友好与语义改写两类，加上全部 13 条语义难例 q51 到 q63。
-其余方案仍然在全量 63 条上评测，同时脚本会额外输出同子集下所有方案的对比表。
+说明：评测集在前期 76 件失物、63 条查询的基础上，补充了小窝频道真实语料中的
+103 件招领记录，并反向构造了 48 条查询（关键词友好、语义改写、语义难例各若干），
+共 179 件失物、111 条查询。本地 CPU 运行 Qwen2.5-1.5B-Instruct 精排速度较慢
+（每条查询约数十秒），大模型精排选取 34 条代表性子集评测：q01 至 q11、全部原有
+语义难例 q51 至 q63，以及新增真实语料难例 q97 至 q106。其余方案在全量查询上评测，
+同时脚本会额外输出同子集下所有方案的对比表。
 
 指标：Top1 命中率、Hit@5、MRR@10。结果输出到 docs/实验数据/。
 
@@ -37,7 +39,11 @@ DATASET = ROOT / "eval" / "dataset.json"
 CACHE_FILE = ROOT / "eval" / "llm_rerank_cache.json"
 OUT_DIR = ROOT.parent / "docs" / "实验数据"
 LLM_VARIANT = "混合召回 + 大模型精排"
-LLM_SUBSET_IDS = [f"q{i:02d}" for i in range(1, 12)] + [f"q{i:02d}" for i in range(51, 64)]
+LLM_SUBSET_IDS = (
+    [f"q{i:02d}" for i in range(1, 12)]
+    + [f"q{i:02d}" for i in range(51, 64)]
+    + [f"q{i:02d}" for i in range(97, 107)]
+)
 
 
 def load_llm_cache():
@@ -279,7 +285,7 @@ def main():
     if llm_available:
         lines.append(
             f"- 大模型精排评测子集：受本地 CPU 推理速度限制，大模型精排在全部 {total_q} 条查询中选取 {len(subset)} 条子集评测，"
-            "包括 q01 到 q11 共 11 条（覆盖关键词友好与语义改写）以及全部 13 条语义难例 q51 到 q63；"
+            "包括 q01 至 q11 共 11 条（覆盖关键词友好与语义改写）、全部 13 条原有语义难例 q51 至 q63，以及新增真实语料难例 q97 至 q106 共 10 条；"
             "其余四种基线方案在全量查询上评测，同时给出同一子集上所有方案的对比"
         )
 
@@ -339,17 +345,30 @@ def main():
         )
     if "混合召回 + 启发式精排" in full_metrics and "混合召回（未精排）" in full_metrics:
         pre, post = full_metrics["混合召回（未精排）"], full_metrics["混合召回 + 启发式精排"]
-        lines.append(
-            f"- 启发式精排相比未精排混合召回：Top1 命中率 {pre['top1']*100:.1f}% → {post['top1']*100:.1f}%，"
-            f"MRR@10 {pre['mrr']:.3f} → {post['mrr']:.3f}，说明结合颜色、品牌、地点等属性加权和语义相似度的综合打分能进一步优化排序。"
-        )
+        if post["top1"] >= pre["top1"] and post["mrr"] >= pre["mrr"]:
+            lines.append(
+                f"- 启发式精排相比未精排混合召回：Top1 命中率 {pre['top1']*100:.1f}% → {post['top1']*100:.1f}%，"
+                f"MRR@10 {pre['mrr']:.3f} → {post['mrr']:.3f}，说明结合颜色、品牌、地点等属性加权和语义相似度的综合打分能进一步优化排序。"
+            )
+        else:
+            lines.append(
+                f"- 启发式精排相比未精排混合召回：Top1 命中率 {pre['top1']*100:.1f}% → {post['top1']*100:.1f}%，"
+                f"MRR@10 {pre['mrr']:.3f} → {post['mrr']:.3f}。在扩充后的评测集上，未精排混合召回已经取得较好的排序，"
+                "启发式属性加权在部分样本上反而把正确候选排到后面，说明固定权重的启发式规则面对真实语料中大量相似干扰项时存在噪声，"
+                "精排阶段需要更强的语义判别能力。"
+            )
         if "仅语义召回" in full_metrics:
             semr = full_metrics["仅语义召回"]
-            lines.append(
-                f"- 需要注意的是，未精排的混合召回 Hit@5 为 {pre['hit5']*100:.1f}%、MRR@10 为 {pre['mrr']:.3f}，"
-                f"略低于纯语义召回的 {semr['hit5']*100:.1f}% 与 {semr['mrr']:.3f}，原因是简单的分数相加会把少量关键词噪声带进排序；"
-                "经过精排阶段重新打分后 Hit@5 与 MRR 均恢复并超过纯语义方案。"
-            )
+            if pre["hit5"] < semr["hit5"]:
+                lines.append(
+                    f"- 需要注意的是，未精排的混合召回 Hit@5 为 {pre['hit5']*100:.1f}%，略低于纯语义召回的 {semr['hit5']*100:.1f}%，"
+                    f"MRR@10 为 {pre['mrr']:.3f}，纯语义召回为 {semr['mrr']:.3f}，说明简单分数相加会把少量关键词噪声带进排序。"
+                )
+            else:
+                lines.append(
+                    f"- 混合召回在 Hit@5（{pre['hit5']*100:.1f}%）与 MRR@10（{pre['mrr']:.3f}）上均不低于纯语义召回的 "
+                    f"{semr['hit5']*100:.1f}% 与 {semr['mrr']:.3f}，关键词精确命中与语义相近候选的融合带来稳定收益。"
+                )
     if llm_available and LLM_VARIANT in subset_metrics and "混合召回 + 启发式精排" in subset_metrics:
         llm, heu = subset_metrics[LLM_VARIANT], subset_metrics["混合召回 + 启发式精排"]
         lines.append(
@@ -372,7 +391,7 @@ def main():
         avg_heur = sum(timings["heuristic_ms"]) / max(len(timings["heuristic_ms"]), 1)
         if valid:
             avg_llm = sum(valid) / len(valid)
-            fallback = len(queries) - used
+            fallback = len(subset) - used
             tail = (
                 f"子集 {len(subset)} 条查询全部由大模型实际完成重排，未发生解析失败或超时降级。"
                 if fallback == 0 and used == len(subset)
@@ -385,14 +404,22 @@ def main():
 
     hard = [q for q in queries if q["type"] == "语义难例"]
     if hard and "仅关键词召回" in full_metrics and "仅语义召回" in full_metrics:
+        def hard_subset(method):
+            return [q for q in hard if q["id"] in all_rankings[method]]
+
         def hard_top1(method):
-            hit = sum(1 for q in hard if q["relevant"] in all_rankings[method][q["id"]][:1])
-            return hit / len(hard) * 100
+            hs = hard_subset(method)
+            hit = sum(1 for q in hs if q["relevant"] in all_rankings[method][q["id"]][:1])
+            return hit / max(len(hs), 1) * 100
 
         lines.append(
-            f"- 困难查询上差距最明显：{len(hard)} 条语义难例中，仅关键词召回 Top1 命中率 {hard_top1('仅关键词召回'):.1f}%，"
+            f"- 困难查询上差距最明显：全部 {len(hard)} 条语义难例中，仅关键词召回 Top1 命中率 {hard_top1('仅关键词召回'):.1f}%，"
             f"仅语义召回 {hard_top1('仅语义召回'):.1f}%，最佳基线方案 {hard_top1(best):.1f}%"
-            + (f"，大模型精排 {hard_top1(LLM_VARIANT):.1f}%" if llm_available else "")
+            + (
+                f"，大模型精排在所评测的 {len(hard_subset(LLM_VARIANT))} 条难例子集上为 {hard_top1(LLM_VARIANT):.1f}%"
+                if llm_available and LLM_VARIANT in all_rankings
+                else ""
+            )
             + "，说明向量语义召回和大模型精排对口语化、同义改写描述的价值。"
         )
 

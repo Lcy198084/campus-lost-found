@@ -55,7 +55,7 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
         "item_id": 1,
         "title": "蓝色不锈钢保温杯",
         "score": 76.1,
-        "reason": "颜色一致，地点一致，语义描述接近，关键词重合",
+        "reason": "颜色相符，地点相符，描述相似，提到相同的关键词",
         "source": "hybrid",
         "semantic_score": 0.7696,
         "keyword_score": 0.6636

@@ -66,7 +66,7 @@ async function submit() {
     const saved = isEdit.value
       ? await updateLostItem(itemId.value, payload)
       : await createLostItem(payload)
-    ElMessage.success(isEdit.value ? '失物信息已更新' : '失物登记成功，已同步到 AI 匹配')
+    ElMessage.success(isEdit.value ? '失物信息已更新' : '失物登记成功，已发布到失物招领')
     router.replace(`/lost-items/${saved.id}`)
   } catch {
     // 错误提示由请求拦截器统一处理
@@ -169,7 +169,7 @@ onMounted(async () => {
             :rows="5"
             maxlength="1000"
             show-word-limit
-            placeholder="描述物品的颜色、外观特征、有没有贴纸或划痕、在哪里捡到的等，描述越具体，AI 匹配越准确"
+            placeholder="描述物品的颜色、外观特征、有没有贴纸或划痕、在哪里捡到的等，描述越具体，越容易被失主认出来"
           />
         </el-form-item>
 
@@ -177,7 +177,7 @@ onMounted(async () => {
           type="info"
           :closable="false"
           show-icon
-          title="提交后物品信息会同步到语义索引，并自动与寻找中的寻物启事进行匹配"
+          title="提交后，正在寻找失物的同学就能在失物招领里看到这件物品"
           class="form-tip"
         />
 

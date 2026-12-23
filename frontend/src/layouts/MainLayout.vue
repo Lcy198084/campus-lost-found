@@ -51,7 +51,7 @@ function handleCommand(command: string) {
       <div class="topbar-inner">
         <RouterLink to="/" class="brand">
           <span class="brand-mark"><el-icon :size="17"><Search /></el-icon></span>
-          <span class="brand-text">校园AI失物招领</span>
+          <span class="brand-text">校园失物招领</span>
         </RouterLink>
 
         <nav class="nav">
@@ -115,16 +115,30 @@ function handleCommand(command: string) {
 
     <footer class="footer">
       <div class="footer-inner">
-        <div class="footer-brand">
-          <span class="brand-mark small"><el-icon :size="14"><Search /></el-icon></span>
-          <div>
-            <div class="footer-title">校园AI失物招领</div>
-            <div class="footer-desc">基于大模型语义匹配的校园失物招领系统</div>
+        <div class="footer-top">
+          <div class="footer-brand">
+            <span class="brand-mark small"><el-icon :size="14"><Search /></el-icon></span>
+            <div>
+              <div class="footer-title">校园失物招领</div>
+              <div class="footer-desc">让每一件丢失的物品，都能回到主人身边</div>
+            </div>
+          </div>
+          <div class="footer-links">
+            <div class="link-col">
+              <span class="col-title">逛一逛</span>
+              <RouterLink to="/lost-items">失物招领</RouterLink>
+              <RouterLink to="/seek-posts">寻物启事</RouterLink>
+            </div>
+            <div class="link-col">
+              <span class="col-title">发布信息</span>
+              <RouterLink to="/lost-items/new">登记失物</RouterLink>
+              <RouterLink to="/seek-posts/new">发布寻物</RouterLink>
+            </div>
           </div>
         </div>
-        <div class="footer-meta">
-          <span>哈尔滨工业大学（威海）本科毕业设计</span>
-          <span>SpringBoot · Vue · Flask · bge · Qwen</span>
+        <div class="footer-bottom">
+          <span>© 2026 校园失物招领 · 哈尔滨工业大学（威海）</span>
+          <span>免费使用 · 仅用于校园失物招领</span>
         </div>
       </div>
     </footer>
@@ -332,12 +346,16 @@ function handleCommand(command: string) {
 .footer-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 26px 24px 30px;
+  padding: 32px 24px 24px;
+}
+
+.footer-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 24px;
   flex-wrap: wrap;
+  padding-bottom: 24px;
 }
 
 .footer-brand {
@@ -347,21 +365,54 @@ function handleCommand(command: string) {
 }
 
 .footer-title {
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--lf-text);
 }
 
 .footer-desc {
-  font-size: 12px;
+  font-size: 12.5px;
+  color: var(--lf-text-muted);
+  margin-top: 2px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 56px;
+}
+
+.link-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
   color: var(--lf-text-muted);
 }
 
-.footer-meta {
+.col-title {
+  color: var(--lf-text);
+  font-weight: 600;
+  margin-bottom: 2px;
+  font-size: 12.5px;
+}
+
+.link-col a {
+  color: var(--lf-text-secondary);
+  transition: color 0.18s ease;
+}
+
+.link-col a:hover {
+  color: var(--lf-primary);
+}
+
+.footer-bottom {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--lf-border-soft);
   font-size: 12px;
   color: var(--lf-text-muted);
 }

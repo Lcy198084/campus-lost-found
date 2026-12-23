@@ -24,12 +24,6 @@ const CLAIM_STATUS: Record<string, StatusMeta> = {
   REJECTED: { label: '已拒绝', type: 'danger' },
 }
 
-const SOURCE_LABEL: Record<string, string> = {
-  semantic: '语义召回',
-  keyword: '关键词召回',
-  hybrid: '混合召回',
-}
-
 const NOTIFICATION_TYPE: Record<string, string> = {
   MATCH: '匹配通知',
   CLAIM: '认领通知',
@@ -48,10 +42,6 @@ export function seekStatus(status: string | null | undefined): StatusMeta {
 
 export function claimStatus(status: string | null | undefined): StatusMeta {
   return (status && CLAIM_STATUS[status]) || FALLBACK
-}
-
-export function sourceLabel(source: string | null | undefined): string {
-  return (source && SOURCE_LABEL[source]) || '召回'
 }
 
 export function notificationTypeLabel(type: string | null | undefined): string {

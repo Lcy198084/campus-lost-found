@@ -51,7 +51,7 @@ async function submit() {
   loading.value = true
   try {
     const saved = await createSeekPost(payload)
-    ElMessage.success('寻物启事发布成功，AI 正在为你匹配失物')
+    ElMessage.success('寻物启事发布成功，正在为你查找相似的失物')
     router.replace(`/seek-posts/${saved.id}`)
   } catch {
     // 错误提示由请求拦截器统一处理
@@ -72,7 +72,7 @@ async function submit() {
     <div class="page-heading">
       <div>
         <h2>发布寻物启事</h2>
-        <p>用自然语言描述丢失的物品，系统会自动与登记在库的失物做语义匹配</p>
+        <p>说说你丢了什么，写清楚颜色、特征和丢失经过，我们会帮你从已登记的失物里找相似的</p>
       </div>
     </div>
 
@@ -113,7 +113,7 @@ async function submit() {
           type="info"
           :closable="false"
           show-icon
-          title="发布后系统会立即进行语义匹配，候选结果通常几秒内出现在详情页，同时通过消息通知提醒你"
+          title="发布后会立即为你查找相似的失物，结果通常几秒内出现在详情页，有新线索也会通过消息通知提醒你"
           class="form-tip"
         />
 

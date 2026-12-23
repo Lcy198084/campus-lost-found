@@ -21,17 +21,17 @@ const steps = [
   {
     no: '01',
     title: '登记或发布',
-    desc: '捡到物品的同学登记失物信息，失主用一段自然语言描述丢失经过，不需要记住准确的物品名称。',
+    desc: '捡到东西，花半分钟把物品名称、颜色和捡到的地点登记下来；丢了东西，就把它的样子和丢失经过写下来。',
   },
   {
     no: '02',
-    title: 'AI 双路召回与精排',
-    desc: '系统用语义向量与关键词同时检索，再由大模型结合颜色、地点等属性综合打分，并给出匹配理由。',
+    title: '查看为你找到的线索',
+    desc: '记不清准确名字也没关系，只要描述得足够具体，系统会从已登记的失物里挑出最像的几件，按相似程度排好。',
   },
   {
     no: '03',
-    title: '认领核验与通知',
-    desc: '失主提交只有物主才知道的细节，发布者审核通过后自动完成状态流转，全程消息提醒。',
+    title: '认领并取回',
+    desc: '提交只有物主才知道的细节，经发布者确认后，就能联系取回你的物品。',
   },
 ]
 
@@ -73,10 +73,10 @@ onMounted(load)
     <section class="hero-wrap">
       <div class="hero-inner">
         <div class="hero-copy">
-          <span class="eyebrow"><i class="eyebrow-dot"></i>基于大模型语义匹配的校园失物招领</span>
-          <h1>丢了东西别慌<br /><span class="hl">AI 帮你找回来</span></h1>
+          <span class="eyebrow"><i class="eyebrow-dot"></i>校园失物招领 · 校内服务</span>
+          <h1>丢了东西别慌<br /><span class="hl">帮你把失物找回来</span></h1>
           <p class="lead">
-            登记捡到的物品，或者描述你丢失的东西。系统通过语义向量与关键词双路召回，再由大模型综合打分，把最可能的失物排在最前面。
+            登记捡到的物品，或者描述你丢失的东西。系统会从已登记的失物中找出最接近的几条线索，按相似程度排好，你只需要从中确认是不是自己的。
           </p>
 
           <div class="searchbar">
@@ -117,7 +117,7 @@ onMounted(load)
 
         <div class="hero-visual" aria-hidden="true">
           <div class="mock-toast">
-            <span class="toast-dot"></span>发现 1 条匹配的失物
+            <span class="toast-dot"></span>发现 1 条新线索
           </div>
 
           <div class="mock-card query">
@@ -133,18 +133,18 @@ onMounted(load)
 
           <div class="mock-card match">
             <div class="mock-match-main">
-              <div class="mock-kicker success"><i></i>匹配成功</div>
+              <div class="mock-kicker success"><i></i>找到一条线索</div>
               <div class="mock-item-title">蓝色不锈钢保温杯</div>
-              <p class="mock-reason">颜色一致，地点一致，语义描述接近，关键词重合</p>
+              <p class="mock-reason">颜色相符，地点相符，描述相似，提到相同的关键词</p>
               <div class="mock-chips">
-                <span class="blue">混合召回</span>
+                <span>二食堂二楼</span>
                 <span>待认领</span>
               </div>
             </div>
             <div class="mock-ring">
               <div class="ring-inner">
                 <span class="ring-num">84.7</span>
-                <span class="ring-cap">匹配分</span>
+                <span class="ring-cap">匹配度</span>
               </div>
             </div>
           </div>
@@ -213,7 +213,7 @@ onMounted(load)
       <div class="section-head">
         <div>
           <h2>三步找回你的物品</h2>
-          <p>从描述到认领，一条完整的找回链路</p>
+          <p>从发布到认领，简单几步</p>
         </div>
       </div>
       <div class="steps">
@@ -229,7 +229,7 @@ onMounted(load)
       <div class="cta-band">
         <div class="cta-text">
           <h3>捡到东西，或者丢了东西？</h3>
-          <p>登记只需要半分钟，剩下的交给 AI 匹配和全校同学</p>
+          <p>登记只需要半分钟，多一条信息就多一分找回来的机会</p>
         </div>
         <div class="cta-actions">
           <el-button size="large" class="cta-white" @click="router.push('/lost-items/new')">我捡到了东西</el-button>

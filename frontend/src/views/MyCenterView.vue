@@ -119,7 +119,7 @@ async function toggleItemStatus(item: LostItemView) {
   const offShelf = item.status !== 'CLOSED'
   if (offShelf) {
     try {
-      await ElMessageBox.confirm('下架后该失物不再展示在列表和 AI 匹配中，确定下架吗？', '下架失物', {
+      await ElMessageBox.confirm('下架后该失物不再展示在失物招领列表中，确定下架吗？', '下架失物', {
         type: 'warning',
         confirmButtonText: '确定下架',
         cancelButtonText: '取消',
@@ -364,7 +364,7 @@ onMounted(() => {
                 <template #default="{ row }">
                   <el-button link type="primary" @click="router.push(`/seek-posts/${row.id}`)">查看</el-button>
                   <el-button link type="primary" :disabled="row.status !== 'SEARCHING'" @click="rematchSeek(row)">
-                    重匹配
+                    重新匹配
                   </el-button>
                   <el-button link type="primary" @click="toggleSeekStatus(row)">
                     {{ row.status === 'SEARCHING' ? '关闭' : '开启' }}

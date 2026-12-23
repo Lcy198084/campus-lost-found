@@ -85,7 +85,7 @@ onMounted(load)
     <div class="page-heading">
       <div>
         <h2>寻物启事</h2>
-        <p>发布你丢失的物品描述，系统会自动与登记在库的失物做语义匹配并推送候选</p>
+        <p>没找到自己的东西？说说它长什么样、丢在哪里，大家帮你一起留意</p>
       </div>
       <el-button type="primary" @click="router.push('/seek-posts/new')">
         <el-icon class="mr-1"><Promotion /></el-icon>发布寻物
@@ -129,7 +129,7 @@ onMounted(load)
       <div v-if="posts.length > 0" class="seek-list">
         <RouterLink v-for="post in posts" :key="post.id" :to="`/seek-posts/${post.id}`" class="seek-row panel">
           <span class="row-icon">
-            <el-icon :size="22"><MagicStick /></el-icon>
+            <el-icon :size="21"><Promotion /></el-icon>
           </span>
           <div class="seek-main">
             <div class="seek-title-row">
@@ -153,7 +153,7 @@ onMounted(load)
             </div>
           </div>
           <span class="go">
-            查看 AI 匹配<el-icon :size="13"><ArrowRight /></el-icon>
+            查看线索<el-icon :size="13"><ArrowRight /></el-icon>
           </span>
         </RouterLink>
       </div>

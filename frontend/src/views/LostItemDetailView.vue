@@ -74,8 +74,8 @@ async function toggleOffShelf() {
   try {
     await ElMessageBox.confirm(
       offShelf
-        ? '下架后该失物不再展示在列表和 AI 匹配中，确定下架吗？'
-        : '重新上架后失物会恢复展示并重新参与 AI 匹配，确定上架吗？',
+        ? '下架后该失物不再展示在失物招领列表中，确定下架吗？'
+        : '重新上架后失物会恢复展示，并重新为寻物的同学提供线索，确定上架吗？',
       offShelf ? '下架失物' : '重新上架',
       { type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消' },
     )

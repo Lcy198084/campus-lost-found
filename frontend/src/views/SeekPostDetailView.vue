@@ -13,7 +13,7 @@ import type { MatchView, SeekPostView } from '../api/types'
 import ClaimDialog from '../components/ClaimDialog.vue'
 import { useAuthStore } from '../stores/auth'
 import { statusDot } from '../utils/categoryMeta'
-import { formatDateTime, lostStatus, seekStatus, sourceLabel } from '../utils/format'
+import { formatDateTime, lostStatus, seekStatus } from '../utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -236,9 +236,6 @@ onUnmounted(stopPolling)
                 <i :style="{ background: statusDot(seekStatus(post.status).type) }"></i>
                 {{ seekStatus(post.status).label }}
               </span>
-              <span class="ai-chip">
-                <el-icon :size="13"><MagicStick /></el-icon>AI 语义匹配
-              </span>
             </div>
             <h1>{{ post.title }}</h1>
             <div class="post-meta">
@@ -273,8 +270,8 @@ onUnmounted(stopPolling)
 
       <div class="matches-head">
         <div>
-          <h2>AI 匹配结果<span class="count-badge">{{ matches.length }}</span></h2>
-          <p>基于语义向量与关键词双路召回，再由大模型综合属性打分排序</p>
+          <h2>匹配线索<span class="count-badge">{{ matches.length }}</span></h2>
+          <p>根据你描述的颜色、地点和特征，从已登记的失物中挑出的相似物品</p>
         </div>
         <el-button :loading="matchesLoading" @click="refreshMatches">
           <el-icon class="mr-1"><Refresh /></el-icon>刷新结果
@@ -289,12 +286,12 @@ onUnmounted(stopPolling)
         <el-empty
           :description="
             post.status === 'SEARCHING'
-              ? 'AI 正在为你检索候选失物，通常几秒内出结果'
+              ? '正在为你查找相似的失物，通常几秒内出结果'
               : '该寻物启事当前状态不再进行匹配'
           "
         >
           <p v-if="post.status === 'SEARCHING'" class="empty-tip">
-            匹配任务在后台异步执行，提交后稍等片刻点击刷新即可
+            稍等片刻点击刷新即可，有新线索时也会通过消息通知你
           </p>
         </el-empty>
       </div>
@@ -318,7 +315,6 @@ onUnmounted(stopPolling)
             </p>
 
             <div class="match-tags">
-              <span class="tag-pill">{{ sourceLabel(match.source) }}</span>
               <span class="tag-pill">
                 <el-icon><Location /></el-icon>{{ match.itemLocation || '地点未填写' }}
               </span>
@@ -351,7 +347,7 @@ onUnmounted(stopPolling)
                 <span class="score-num" :style="{ color: scoreColor(match.score) }">
                   {{ formatScore(match.score) }}
                 </span>
-                <span class="score-cap">匹配分</span>
+                <span class="score-cap">匹配度</span>
               </div>
             </el-progress>
           </div>

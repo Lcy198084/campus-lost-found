@@ -30,10 +30,10 @@ def heuristic_score(query: str, item: dict, semantic: float | None, keyword: flo
         sim = max(0.0, min(1.0, semantic))
         score += sim * 60
         if sim >= 0.6:
-            reasons.append("语义描述接近")
+            reasons.append("描述相似")
     score += keyword * 30
     if keyword >= 0.3:
-        reasons.append("关键词重合")
+        reasons.append("提到相同的关键词")
     attr_hits = []
     text = " ".join(str(item.get(f) or "") for f in ("title", "color", "brand", "location")).lower()
     for label, value in (
@@ -43,10 +43,10 @@ def heuristic_score(query: str, item: dict, semantic: float | None, keyword: flo
     ):
         if value and value.lower() in q:
             score += 5
-            attr_hits.append(f"{label}一致")
+            attr_hits.append(f"{label}相符")
     if item.get("title") and item["title"].lower() in q:
         score += 10
-        attr_hits.append("名称一致")
+        attr_hits.append("名称相符")
     reasons = attr_hits + reasons or ["特征有重合"]
     if not text:
         score = min(score, 40)

@@ -141,9 +141,9 @@ public class MatchService {
             if (item == null) {
                 continue;
             }
-            String content = "您的寻物《" + post.getTitle() + "》匹配到失物《" + item.getTitle()
-                    + "》，匹配分 " + BigDecimal.valueOf(candidate.score()).setScale(1, RoundingMode.HALF_UP);
-            notificationService.create(post.getUserId(), "MATCH", "发现匹配的失物", content, item.getId());
+            String content = "您发布的寻物《" + post.getTitle() + "》有一条新线索：失物《" + item.getTitle()
+                    + "》，匹配度 " + BigDecimal.valueOf(candidate.score()).setScale(1, RoundingMode.HALF_UP);
+            notificationService.create(post.getUserId(), "MATCH", "发现一条匹配线索", content, item.getId());
         }
     }
 

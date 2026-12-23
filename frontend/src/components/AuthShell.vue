@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleCheck, DataAnalysis, MagicStick } from '@element-plus/icons-vue'
+import { Bell, CircleCheck, Search } from '@element-plus/icons-vue'
 </script>
 
 <template>
@@ -7,7 +7,7 @@ import { CircleCheck, DataAnalysis, MagicStick } from '@element-plus/icons-vue'
     <section class="auth-panel">
       <RouterLink to="/" class="auth-brand">
         <span class="brand-mark"><el-icon :size="17"><Search /></el-icon></span>
-        <span>校园AI失物招领</span>
+        <span>校园失物招领</span>
       </RouterLink>
 
       <div class="auth-center">
@@ -20,7 +20,7 @@ import { CircleCheck, DataAnalysis, MagicStick } from '@element-plus/icons-vue'
         <RouterLink to="/" class="foot-link">
           <el-icon :size="12"><ArrowLeft /></el-icon>返回首页
         </RouterLink>
-        <span>哈尔滨工业大学（威海）本科毕业设计</span>
+        <span>哈尔滨工业大学（威海）</span>
       </div>
     </section>
 
@@ -29,37 +29,37 @@ import { CircleCheck, DataAnalysis, MagicStick } from '@element-plus/icons-vue'
       <div class="aside-glow glow-two"></div>
 
       <div class="aside-top">
-        <span class="aside-tag">Semantic Matching · LLM Rerank</span>
-        <h2>丢了东西，<br /><span>让 AI 帮你找回来。</span></h2>
-        <p class="aside-lead">拾到物品的人登记一条信息，失主写下一段描述，其余的交给两阶段语义匹配。</p>
+        <span class="aside-tag">校园失物招领 · 校内服务</span>
+        <h2>丢了东西，<br /><span>先在这里找找。</span></h2>
+        <p class="aside-lead">全校同学的失物招领处。捡到东西的同学登记物品，丢了东西的同学写下描述，在这里碰个面。</p>
       </div>
 
       <ul class="points">
         <li>
-          <span class="pt-ic"><el-icon :size="17"><MagicStick /></el-icon></span>
+          <span class="pt-ic"><el-icon :size="17"><Search /></el-icon></span>
           <div>
-            <strong>语义理解</strong>
-            <p>bge 向量与关键词双路召回，表述不同也能匹配</p>
+            <strong>描述一下就能找</strong>
+            <p>记不清准确名字也没关系，写清颜色、地点和特征就能找到</p>
           </div>
         </li>
         <li>
-          <span class="pt-ic"><el-icon :size="17"><DataAnalysis /></el-icon></span>
+          <span class="pt-ic"><el-icon :size="17"><Bell /></el-icon></span>
           <div>
-            <strong>大模型精排</strong>
-            <p>综合颜色、地点等属性打分，并给出匹配理由</p>
+            <strong>有新线索及时提醒</strong>
+            <p>为你的寻物启事查找相似失物，出现新线索第一时间通知你</p>
           </div>
         </li>
         <li>
           <span class="pt-ic"><el-icon :size="17"><CircleCheck /></el-icon></span>
           <div>
-            <strong>认领核验</strong>
-            <p>凭证审核与状态流转，全程消息通知</p>
+            <strong>认领有核验</strong>
+            <p>凭只有物主才知道的细节认领，经发布者确认，避免冒领误领</p>
           </div>
         </li>
       </ul>
 
       <div class="aside-foot">
-        <span>SpringBoot</span><i></i><span>Vue 3</span><i></i><span>bge</span><i></i><span>FAISS</span><i></i><span>Qwen</span>
+        <span>免费使用</span><i></i><span>校园专属</span><i></i><span>认领核验</span>
       </div>
     </aside>
   </div>

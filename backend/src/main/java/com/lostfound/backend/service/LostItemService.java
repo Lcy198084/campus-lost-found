@@ -7,6 +7,7 @@ import com.lostfound.backend.auth.UserContext.LoginUser;
 import com.lostfound.backend.common.BusinessException;
 import com.lostfound.backend.common.PageResult;
 import com.lostfound.backend.common.Pages;
+import com.lostfound.backend.common.SearchKeywords;
 import com.lostfound.backend.dto.LostItemDtos.LostItemView;
 import com.lostfound.backend.dto.LostItemDtos.SaveRequest;
 import com.lostfound.backend.entity.LostItem;
@@ -161,10 +162,18 @@ public class LostItemService {
                 predicates.add(cb.equal(root.get("publisherId"), publisherId));
             }
             if (StringUtils.hasText(keyword)) {
-                String like = "%" + keyword.trim() + "%";
-                predicates.add(cb.or(cb.like(root.get("title"), like),
-                        cb.like(root.get("description"), like),
-                        cb.like(root.get("location"), like)));
+                List<Predicate> termPredicates = new ArrayList<>();
+                for (String term : SearchKeywords.split(keyword)) {
+                    String like = "%" + term + "%";
+                    termPredicates.add(cb.or(
+                            cb.like(root.get("title"), like),
+                            cb.like(root.get("description"), like),
+                            cb.like(root.get("location"), like),
+                            cb.like(root.get("color"), like)));
+                }
+                if (!termPredicates.isEmpty()) {
+                    predicates.add(cb.and(termPredicates.toArray(new Predicate[0])));
+                }
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };

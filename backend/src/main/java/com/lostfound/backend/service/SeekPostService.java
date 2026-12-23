@@ -6,6 +6,7 @@ import com.lostfound.backend.auth.UserContext.LoginUser;
 import com.lostfound.backend.common.BusinessException;
 import com.lostfound.backend.common.PageResult;
 import com.lostfound.backend.common.Pages;
+import com.lostfound.backend.common.SearchKeywords;
 import com.lostfound.backend.dto.SeekPostDtos.MatchView;
 import com.lostfound.backend.dto.SeekPostDtos.SaveRequest;
 import com.lostfound.backend.dto.SeekPostDtos.SeekPostView;
@@ -166,10 +167,17 @@ public class SeekPostService {
                 predicates.add(cb.equal(root.get("userId"), userId));
             }
             if (StringUtils.hasText(keyword)) {
-                String like = "%" + keyword.trim() + "%";
-                predicates.add(cb.or(cb.like(root.get("title"), like),
-                        cb.like(root.get("description"), like),
-                        cb.like(root.get("locationHint"), like)));
+                List<Predicate> termPredicates = new ArrayList<>();
+                for (String term : SearchKeywords.split(keyword)) {
+                    String like = "%" + term + "%";
+                    termPredicates.add(cb.or(
+                            cb.like(root.get("title"), like),
+                            cb.like(root.get("description"), like),
+                            cb.like(root.get("locationHint"), like)));
+                }
+                if (!termPredicates.isEmpty()) {
+                    predicates.add(cb.and(termPredicates.toArray(new Predicate[0])));
+                }
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };

@@ -7,12 +7,12 @@ import requests
 logger = logging.getLogger(__name__)
 
 PROMPT = """你是校园失物招领系统的匹配助手。
-给定一条寻物描述和多条候选失物信息，请判断每条失物与寻物描述的匹配程度。
-重点考虑这些方面：物品类别与名称是否一致，颜色品牌等属性是否一致，地点时间是否吻合，描述中的特征是否对应。
+给定一条寻物描述和多条候选失物信息，判断每条候选失物与寻物描述的匹配程度。
+重点考虑物品类别与名称是否一致，颜色品牌等属性是否一致，地点时间是否吻合，描述中的特征是否对应。
 对每条候选给出 0 到 100 的匹配分数，80 以上表示很可能是同一件物品，50 到 80 表示部分特征吻合，50 以下表示不相关。
-同时给出一句不超过 30 字的匹配理由。
-只输出 JSON 数组，不要输出其他内容，格式为：
-[{"id": 候选id, "score": 分数, "reason": "匹配理由"}]
+同时用不超过 12 个字写一句匹配理由。
+只输出结果行，不要输出解释、标题或其他内容，每行一个候选，格式为：
+候选id|分数|理由
 
 寻物描述：{query}
 候选失物：
@@ -133,18 +133,42 @@ class Reranker:
         return PROMPT.format(query=query, candidates="\n".join(lines))
 
     def _apply_llm_output(self, content: str, candidates: list[dict]) -> list[dict] | None:
-        data = _parse_json_array(content)
-        if data is None:
+        ids = {int(c["id"]) for c in candidates}
+        parsed: dict[int, dict] = {}
+        for line in content.splitlines():
+            m = re.match(
+                r"^\s*(?:id\s*[=＝:：]?\s*)?(\d+)\s*[|｜,，:：]\s*(\d+(?:\.\d+)?)\s*[|｜,，:：]\s*(.*?)\s*$",
+                line,
+            )
+            if m and int(m.group(1)) in ids:
+                parsed[int(m.group(1))] = {"score": float(m.group(2)), "reason": m.group(3)}
+        if not parsed:
+            data = _parse_json_array(content)
+            if data is not None:
+                for d in data:
+                    if isinstance(d, dict) and "id" in d:
+                        try:
+                            parsed[int(d["id"])] = {
+                                "score": float(d.get("score", 0)),
+                                "reason": str(d.get("reason", "")),
+                            }
+                        except (TypeError, ValueError):
+                            continue
+        if not parsed:
             logger.warning("rerank output not parsable: %s", content[:200])
             return None
-        scores = {int(d["id"]): d for d in data if "id" in d}
         out = []
         for c in candidates:
-            d = scores.get(c["id"])
+            d = parsed.get(int(c["id"]))
             if d is None:
+                # 大模型漏掉的候选保留在结果中，给 0 分排到已评分候选之后，避免候选丢失
+                c["score"] = 0.0
+                c["reason"] = "模型未给出评分"
+                out.append(c)
                 continue
-            c["score"] = round(float(d.get("score", 0)), 1)
-            c["reason"] = str(d.get("reason", ""))[:100]
+            score = max(0.0, min(100.0, float(d["score"])))
+            c["score"] = round(score, 1)
+            c["reason"] = str(d.get("reason") or "描述特征相近")[:30]
             out.append(c)
         return out or None
 

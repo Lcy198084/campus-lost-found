@@ -1,18 +1,42 @@
 {
-  "updatedAt": "2026-12-24T02:20:00",
+  "updatedAt": "2026-12-24T02:35:31",
   "phase": "Qwen 大模型精排对比实验",
-  "current": "ModelScope 16 线程分块断点续传下载 Qwen2.5-1.5B-Instruct（约 3.5MB/s，预计 10 到 15 分钟），完成后自动合并校验并运行精排对比实验",
+  "current": "本轮工作已完成：大模型精排实验、实验报告与中期报告均已更新（中期报告 14 页、6 图 6 表）",
   "tasks": [
-    {"name": "设计评测集与对比方案", "status": "done", "note": "76 件失物（含相似干扰项）× 63 条查询，四组消融方案"},
-    {"name": "完成启发式精排第一轮实验", "status": "done", "note": "最佳方案 Top1 95.2%、MRR 0.971"},
-    {"name": "搭建可视化工作台", "status": "done", "note": "打开 http://localhost:5173/status 可实时查看服务、模型下载与工作进度"},
-    {"name": "下载 Qwen2.5-1.5B-Instruct 权重", "status": "doing", "note": "hf-mirror 单连接仅 185KB/s，ModelScope 8 线程仍有阻塞，已改用 16 线程分块断点续传，实测聚合约 3.5MB/s"},
-    {"name": "运行大模型精排对比实验", "status": "todo", "note": "权重就绪后自动开始，评测集 63 条查询，预计 CPU 推理需要一定时间"},
-    {"name": "更新实验报告与中期报告", "status": "todo", "note": ""}
+    {
+      "name": "设计评测集与对比方案",
+      "status": "done",
+      "note": "76 件失物（含相似干扰项）× 63 条查询，四组消融方案"
+    },
+    {
+      "name": "完成启发式精排第一轮实验",
+      "status": "done",
+      "note": "最佳方案 Top1 95.2%、MRR 0.971"
+    },
+    {
+      "name": "搭建可视化工作台",
+      "status": "done",
+      "note": "打开 http://localhost:5173/status 可实时查看服务、模型下载与工作进度"
+    },
+    {
+      "name": "下载 Qwen2.5-1.5B-Instruct 权重",
+      "status": "done",
+      "note": "ModelScope 16 线程分块下载完成并合并，平均 4.3MB/s，大小 2944 MB"
+    },
+    {
+      "name": "运行大模型精排对比实验",
+      "status": "done",
+      "note": "评测完成，结果已写入 docs/实验数据"
+    },
+    {
+      "name": "更新实验报告与中期报告",
+      "status": "done",
+      "note": "实验报告、图表、实验记录与中期报告均已更新"
+    }
   ],
   "experiment": {
     "dataset": "76 件失物 × 63 条查询",
-    "current": "等待 Qwen 权重下载完成后运行大模型精排",
-    "best": "混合召回 + 启发式精排：Top1 95.2% / Hit@5 100% / MRR@10 0.971"
+    "current": "已完成：大模型精排 Top1 95.8% / MRR 0.965（24 条子集）",
+    "best": "子集：混合召回+大模型精排 Top1 95.8% / MRR 0.965；全量：混合召回+启发式精排 Top1 95.2% / MRR 0.971"
   }
 }

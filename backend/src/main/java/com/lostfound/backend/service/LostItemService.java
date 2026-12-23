@@ -34,7 +34,6 @@ import org.springframework.util.StringUtils;
 public class LostItemService {
 
     public static final Set<String> STATUSES = Set.of("OPEN", "CLAIMING", "CLAIMED", "CLOSED");
-    private static final Set<String> REMOVED_FROM_INDEX = Set.of("CLAIMED", "CLOSED");
 
     private final LostItemRepository lostItemRepository;
     private final SysUserRepository userRepository;
@@ -134,14 +133,24 @@ public class LostItemService {
         putIfPresent(payload, "brand", item.getBrand());
         putIfPresent(payload, "location", item.getLocation());
         putIfPresent(payload, "description", item.getDescription());
+        putIfPresent(payload, "status", item.getStatus());
         return payload;
     }
 
-    private void syncIndexAndRematch(LostItem item) {
-        if (REMOVED_FROM_INDEX.contains(item.getStatus())) {
-            aiClient.deleteItem(item.getId());
-            return;
+    /**
+     * 按给定顺序返回失物视图，供语义搜索结果回查数据库使用。
+     */
+    public List<LostItemView> viewsInOrder(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
         }
+        Map<Long, LostItem> found = lostItemRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(LostItem::getId, item -> item));
+        List<LostItem> ordered = ids.stream().map(found::get).filter(Objects::nonNull).toList();
+        return toViews(ordered);
+    }
+
+    private void syncIndexAndRematch(LostItem item) {
         aiClient.upsertItems(List.of(toIndexPayload(item)));
         if ("OPEN".equals(item.getStatus())) {
             matchTaskPublisher.enqueueAllSearching();

@@ -11,7 +11,7 @@ from services.store import ItemStore
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-FILTER_KEYS = ("category_id", "category_name", "color", "brand", "location")
+FILTER_KEYS = ("category_id", "category_name", "color", "brand", "location", "status", "statuses")
 
 
 def ok(data=None, message="ok"):
@@ -22,11 +22,21 @@ def fail(message, code=1, status=400):
     return jsonify({"code": code, "message": message, "data": None}), status
 
 
+def _validate_items(items):
+    if not isinstance(items, list) or not items:
+        return "items must be a non-empty list"
+    for it in items:
+        if not isinstance(it, dict) or "id" not in it or not it.get("title"):
+            return "each item requires id and title"
+    return None
+
+
 def create_app():
     app = Flask(__name__)
     app.json.ensure_ascii = False
 
     store = ItemStore()
+    seek_store = ItemStore()
     embedder = Embedder(config.EMBED_MODEL)
     reranker = Reranker(
         config.QWEN_BASE_URL,
@@ -36,6 +46,7 @@ def create_app():
         local_model_path=config.LOCAL_QWEN_PATH if config.ENABLE_LOCAL_RERANK else None,
     )
     app.extensions["store"] = store
+    app.extensions["seek_store"] = seek_store
     app.extensions["embedder"] = embedder
     app.extensions["reranker"] = reranker
 
@@ -46,39 +57,42 @@ def create_app():
             {
                 "status": "ok",
                 "indexed_items": len(ext["store"]),
-                "semantic_ready": ext["store"].semantic_ready(),
+                "indexed_seeks": len(ext["seek_store"]),
+                "semantic_ready": ext["store"].semantic_ready() or ext["seek_store"].semantic_ready(),
                 "embedder": ext["embedder"].status(),
                 "reranker": ext["reranker"].status(),
             }
         )
 
-    @app.post("/api/index/items")
-    def upsert_items():
-        body = request.get_json(silent=True)
-        if body is None:
-            return fail("request body must be json")
-        items = body.get("items") if isinstance(body, dict) else body
-        if not isinstance(items, list) or not items:
-            return fail("items must be a non-empty list")
-        for it in items:
-            if not isinstance(it, dict) or "id" not in it or not it.get("title"):
-                return fail("each item requires id and title")
-        count = store.upsert(items, app.extensions["embedder"])
-        return ok({"upserted": count, "total": len(store)}, "indexed")
+    def register_index_routes(prefix, key, target_store, label):
+        @app.post(f"/api/index/{prefix}", endpoint=f"{prefix}_upsert")
+        def upsert():
+            body = request.get_json(silent=True)
+            if body is None:
+                return fail("request body must be json")
+            items = body.get("items") if isinstance(body, dict) else body
+            error = _validate_items(items)
+            if error:
+                return fail(error)
+            count = target_store.upsert(items, app.extensions["embedder"])
+            return ok({"upserted": count, "total": len(target_store)}, "indexed")
 
-    @app.delete("/api/index/items/<int:item_id>")
-    def delete_item(item_id: int):
-        if not store.remove(item_id):
-            return fail("item not found", status=404)
-        return ok({"deleted": item_id})
+        @app.delete(f"/api/index/{prefix}/<int:item_id>", endpoint=f"{prefix}_delete")
+        def delete(item_id: int):
+            if not target_store.remove(item_id):
+                return fail(f"{label} not found", status=404)
+            return ok({"deleted": item_id})
 
-    @app.get("/api/index/items")
-    def list_items():
-        return ok({"total": len(store), "items": store.all_items()})
+        @app.get(f"/api/index/{prefix}", endpoint=f"{prefix}_list")
+        def list_items():
+            return ok({"total": len(target_store), "items": target_store.all_items()})
 
-    @app.post("/api/match")
-    def match_endpoint():
-        body = request.get_json(silent=True) or {}
+        return upsert, delete, list_items
+
+    register_index_routes("items", "items", store, "item")
+    register_index_routes("seeks", "seeks", seek_store, "seek")
+
+    def run_match(target_store, body):
         query = body.get("query", "")
         if not isinstance(query, str) or not query.strip():
             return fail("query is required")
@@ -89,18 +103,26 @@ def create_app():
             return fail("top_k must be integer")
         top_k = max(1, min(top_k, 50))
 
-        if len(store) == 0:
+        if len(target_store) == 0:
             return ok({"candidates": [], "recall": {"semantic": 0, "keyword": 0, "merged": 0, "reranked": 0}})
 
         data = match(
             query,
-            store,
+            target_store,
             app.extensions["embedder"],
             app.extensions["reranker"],
             filters=filters,
             top_k=top_k,
         )
         return ok(data)
+
+    @app.post("/api/match")
+    def match_endpoint():
+        return run_match(store, request.get_json(silent=True) or {})
+
+    @app.post("/api/match/seeks")
+    def match_seeks_endpoint():
+        return run_match(seek_store, request.get_json(silent=True) or {})
 
     return app
 

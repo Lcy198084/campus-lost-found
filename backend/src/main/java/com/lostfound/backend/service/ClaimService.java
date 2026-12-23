@@ -38,16 +38,19 @@ public class ClaimService {
     private final SysUserRepository userRepository;
     private final NotificationService notificationService;
     private final AiClient aiClient;
+    private final LostItemService lostItemService;
 
     public ClaimService(ClaimRepository claimRepository, LostItemRepository lostItemRepository,
                         SeekPostRepository seekPostRepository, SysUserRepository userRepository,
-                        NotificationService notificationService, AiClient aiClient) {
+                        NotificationService notificationService, AiClient aiClient,
+                        LostItemService lostItemService) {
         this.claimRepository = claimRepository;
         this.lostItemRepository = lostItemRepository;
         this.seekPostRepository = seekPostRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
         this.aiClient = aiClient;
+        this.lostItemService = lostItemService;
     }
 
     @Transactional
@@ -147,7 +150,7 @@ public class ClaimService {
         if ("APPROVED".equals(target)) {
             item.setStatus("CLAIMED");
             lostItemRepository.save(item);
-            aiClient.deleteItem(item.getId());
+            aiClient.upsertItems(java.util.List.of(lostItemService.toIndexPayload(item)));
 
             for (Claim other : claimRepository.findByLostItemIdAndStatus(item.getId(), "PENDING")) {
                 if (other.getId().equals(saved.getId())) {
@@ -169,7 +172,9 @@ public class ClaimService {
                 });
             }
             notificationService.create(claim.getApplicantId(), "CLAIM", "认领申请已通过",
-                    "您对《" + item.getTitle() + "》的认领申请已通过，请与发布者联系领取", saved.getId());
+                    "您对《" + item.getTitle() + "》的认领申请已通过，请与发布者在站内私信约定领取方式", saved.getId());
+            notificationService.create(item.getPublisherId(), "CLAIM", "收到的认领申请已通过",
+                    "您发布的《" + item.getTitle() + "》认领申请已通过，请与申请人在站内私信约定领取方式", saved.getId());
         } else {
             boolean hasOtherPending = claimRepository.findByLostItemIdAndStatus(item.getId(), "PENDING").stream()
                     .anyMatch(other -> !other.getId().equals(saved.getId()));

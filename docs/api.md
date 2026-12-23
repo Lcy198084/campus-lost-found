@@ -66,6 +66,16 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 }
 ```
 
+## 寻物索引与寻物语义匹配
+
+AI 服务额外维护寻物启事索引，Java 后端在寻物发布、修改、状态变化时同步，删除时移除。
+
+- POST /api/index/seeks：请求体与 /api/index/items 相同，索引寻物启事，字段含 id、title、description、location、status
+- DELETE /api/index/seeks/{id}：移除寻物索引
+- POST /api/match/seeks：请求和返回格式与 /api/match 相同，在寻物索引中做两阶段语义匹配
+
+失物索引数据也带 status 字段，/api/match 与 /api/match/seeks 的 filters 支持 status 单个状态或 statuses 状态数组过滤。健康检查新增 indexed_seeks 字段表示寻物索引数量。
+
 # Java 业务后端接口
 
 基础地址 http://127.0.0.1:8080 ，统一响应格式 { code, message, data }，code 为 0 表示成功。
@@ -174,6 +184,35 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 
 失物、寻物、认领的日常管理复用业务接口：管理员可对任意失物修改状态或删除、对任意寻物修改状态或删除、对任意认领申请调用审核接口。
 
+## 统一语义搜索 /api/search
+
+面向用户的所有搜索统一走语义匹配，GET 请求无需登录。
+
+| 参数 | 说明 |
+|---|---|
+| type | lost 搜索失物，seek 搜索寻物启事，默认 lost |
+| query | 必填，自然语言描述，最长 200 字 |
+| categoryId | 仅 type=lost，类别筛选 |
+| status | 状态筛选，失物为 OPEN、CLAIMING、CLAIMED、CLOSED，寻物为 SEARCHING、FOUND、CLOSED |
+| size | 返回条数，默认 20，最大 50 |
+
+返回 data 结构为 { list, total, fallback }。list 每一项为 { item, score, reason, source, semanticScore, keywordScore }，item 为失物或寻物详情，按匹配分降序。AI 服务不可用时 fallback 为 true，结果降级为关键词匹配，score 与 reason 为 null。
+
+## 私信 /api/conversations
+
+所有接口需要登录，会话按两个用户唯一建立，任何登录用户都可以从失物详情或寻物详情直接发起私聊，不依赖认领审核。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | /api/conversations | 发起或获取与 targetUserId 的会话，body: { targetUserId }，同一对用户幂等，不能给自己发起 |
+| GET | /api/conversations | 我的会话列表，含对方 id 与昵称、最后一条消息与时间、未读数 |
+| GET | /api/conversations/unread-count | 我的私信未读总数，返回 { count } |
+| GET | /api/conversations/{id}/messages | 消息列表，默认返回最近 100 条按时间正序并带 hasMore；afterId 取更新的消息，beforeId 取更早的消息，单页 50 条 |
+| POST | /api/conversations/{id}/messages | 发送消息，body: { content }，去首尾空白后 1 到 2000 字符，按 Unicode 字符计数 |
+| PATCH | /api/conversations/{id}/read | 将对方发给我的消息标记为已读 |
+
+消息字段：id、conversationId、senderId、content、isRead、createdAt。非会话参与方访问返回 403，未登录返回 401。私信不展示也不返回手机号。
+
 ## 异步匹配说明
 
 1. 发布寻物或重新匹配时，Java 后端把任务 seek:<seekPostId> 写入 Redis 列表 lostfound:match:queue
@@ -181,4 +220,6 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
 3. 新出现的候选且 score 不低于 60 的前 3 条给失主发送 MATCH 通知，重复匹配不重复通知
 4. 新增、修改、恢复失物时，所有 SEARCHING 寻物帖会重新入队匹配
 5. AI 服务不可用时任务跳过，不影响失物和寻物的发布，已有匹配结果保留
+6. 失物索引保留全部状态数据，匹配任务通过 statuses 过滤器只取 OPEN 和 CLAIMING；审核通过的失物会在索引中更新为 CLAIMED
+7. 认领审核通过后，申请人收到认领通过通知，发布者收到认领申请已通过通知，双方可在个人中心或失物、寻物详情页直接私信对方约定领取，不再交换手机号
 

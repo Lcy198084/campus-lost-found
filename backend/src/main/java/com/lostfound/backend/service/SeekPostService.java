@@ -1,5 +1,6 @@
 package com.lostfound.backend.service;
 
+import com.lostfound.backend.ai.AiClient;
 import com.lostfound.backend.ai.MatchTaskPublisher;
 import com.lostfound.backend.auth.UserContext;
 import com.lostfound.backend.auth.UserContext.LoginUser;
@@ -20,6 +21,8 @@ import com.lostfound.backend.repository.SeekPostRepository;
 import com.lostfound.backend.repository.SysUserRepository;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -41,15 +44,17 @@ public class SeekPostService {
     private final LostItemRepository lostItemRepository;
     private final MatchRecordRepository matchRecordRepository;
     private final MatchTaskPublisher matchTaskPublisher;
+    private final AiClient aiClient;
 
     public SeekPostService(SeekPostRepository seekPostRepository, SysUserRepository userRepository,
                            LostItemRepository lostItemRepository, MatchRecordRepository matchRecordRepository,
-                           MatchTaskPublisher matchTaskPublisher) {
+                           MatchTaskPublisher matchTaskPublisher, AiClient aiClient) {
         this.seekPostRepository = seekPostRepository;
         this.userRepository = userRepository;
         this.lostItemRepository = lostItemRepository;
         this.matchRecordRepository = matchRecordRepository;
         this.matchTaskPublisher = matchTaskPublisher;
+        this.aiClient = aiClient;
     }
 
     @Transactional
@@ -63,6 +68,7 @@ public class SeekPostService {
         post.setLostTime(request.lostTime());
         post.setStatus("SEARCHING");
         SeekPost saved = seekPostRepository.save(post);
+        aiClient.upsertSeeks(List.of(toIndexPayload(saved)));
         matchTaskPublisher.enqueueSeek(saved.getId());
         return toViews(List.of(saved)).get(0);
     }
@@ -89,6 +95,7 @@ public class SeekPostService {
         post.setLocationHint(trimToNull(request.locationHint()));
         post.setLostTime(request.lostTime());
         SeekPost saved = seekPostRepository.save(post);
+        aiClient.upsertSeeks(List.of(toIndexPayload(saved)));
         if ("SEARCHING".equals(saved.getStatus())) {
             matchTaskPublisher.enqueueSeek(saved.getId());
         }
@@ -139,6 +146,7 @@ public class SeekPostService {
         checkOwner(post);
         post.setStatus(target);
         SeekPost saved = seekPostRepository.save(post);
+        aiClient.upsertSeeks(List.of(toIndexPayload(saved)));
         if ("SEARCHING".equals(target)) {
             matchTaskPublisher.enqueueSeek(saved.getId());
         }
@@ -150,7 +158,40 @@ public class SeekPostService {
         SeekPost post = getOrThrow(id);
         checkOwner(post);
         matchRecordRepository.deleteBySeekPostId(id);
+        aiClient.deleteSeek(id);
         seekPostRepository.delete(post);
+    }
+
+    /**
+     * 组装推送给 AI 服务的寻物索引数据。
+     */
+    public Map<String, Object> toIndexPayload(SeekPost post) {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("id", post.getId());
+        payload.put("title", post.getTitle());
+        putIfPresent(payload, "description", post.getDescription());
+        putIfPresent(payload, "location", post.getLocationHint());
+        putIfPresent(payload, "status", post.getStatus());
+        return payload;
+    }
+
+    /**
+     * 按给定顺序返回寻物视图，供语义搜索结果回查数据库使用。
+     */
+    public List<SeekPostView> viewsInOrder(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, SeekPost> found = seekPostRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(SeekPost::getId, post -> post));
+        List<SeekPost> ordered = ids.stream().map(found::get).filter(Objects::nonNull).toList();
+        return toViews(ordered);
+    }
+
+    private static void putIfPresent(Map<String, Object> map, String key, String value) {
+        if (StringUtils.hasText(value)) {
+            map.put(key, value);
+        }
     }
 
     public SeekPost getOrThrow(Long id) {

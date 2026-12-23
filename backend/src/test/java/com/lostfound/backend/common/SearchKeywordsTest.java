@@ -46,6 +46,28 @@ class SearchKeywordsTest {
     }
 
     @Test
+    void measureWordPrefixIsStrippedAsAlternative() {
+        assertEquals(
+                List.of(List.of(List.of("一把钥匙"), List.of("钥匙"))),
+                SearchKeywords.parse("一把钥匙"));
+        assertEquals(
+                List.of(List.of(List.of("一个水杯"), List.of("水杯"))),
+                SearchKeywords.parse("一个水杯"));
+        assertEquals(
+                List.of(List.of(List.of("一张校园卡"), List.of("校园卡"))),
+                SearchKeywords.parse("一张校园卡"));
+        assertEquals(
+                List.of(List.of(List.of("一副耳机"), List.of("耳机"))),
+                SearchKeywords.parse("一副耳机"));
+        assertEquals(
+                List.of(List.of(List.of("一把蓝色雨伞"), List.of("蓝色", "一把雨伞"), List.of("蓝色雨伞"), List.of("蓝色", "雨伞"))),
+                SearchKeywords.parse("一把蓝色雨伞"));
+        // 普通物品名不应被误拆
+        assertEquals(List.of(List.of(List.of("耳机"))), SearchKeywords.parse("耳机"));
+        assertEquals(List.of(List.of(List.of("打包袋"))), SearchKeywords.parse("打包袋"));
+    }
+
+    @Test
     void blankAndPlainKeywords() {
         assertTrue(SearchKeywords.parse("  ").isEmpty());
         assertTrue(SearchKeywords.parse(null).isEmpty());

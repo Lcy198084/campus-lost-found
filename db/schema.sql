@@ -104,6 +104,29 @@ CREATE TABLE IF NOT EXISTS notification (
     KEY idx_user_read (user_id, is_read)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '消息通知表';
 
+-- 私信会话表（两人一条，user_a_id 小于 user_b_id）
+CREATE TABLE IF NOT EXISTS conversation (
+    id         BIGINT   NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_a_id  BIGINT   NOT NULL COMMENT '较小的用户 id',
+    user_b_id  BIGINT   NOT NULL COMMENT '较大的用户 id',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_pair (user_a_id, user_b_id),
+    KEY idx_user_b (user_b_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '私信会话表';
+
+-- 私信消息表
+CREATE TABLE IF NOT EXISTS message (
+    id              BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    conversation_id BIGINT      NOT NULL COMMENT '会话 id',
+    sender_id       BIGINT      NOT NULL COMMENT '发送者 id',
+    content         TEXT        NOT NULL COMMENT '消息内容，应用层限制 2000 字符',
+    is_read         TINYINT     NOT NULL DEFAULT 0 COMMENT '0 未读, 1 已读',
+    created_at      DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_conv_time (conversation_id, created_at),
+    KEY idx_conv_unread (conversation_id, sender_id, is_read)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '私信消息表';
+
 -- 基础类别数据
 INSERT INTO category (name, sort) VALUES
     ('证件卡片', 1),

@@ -50,6 +50,13 @@ def match(
             elif key in ("color", "brand", "location"):
                 if value not in (item.get(key) or ""):
                     return False
+            elif key == "status":
+                if str(item.get("status") or "") != str(value):
+                    return False
+            elif key == "statuses":
+                allowed = value if isinstance(value, (list, tuple, set)) else [value]
+                if str(item.get("status") or "") not in {str(v) for v in allowed}:
+                    return False
         return True
 
     candidates = []

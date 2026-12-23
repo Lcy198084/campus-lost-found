@@ -66,10 +66,49 @@ public class AiClient {
         }
     }
 
+    public void upsertSeeks(List<Map<String, Object>> seeks) {
+        if (seeks == null || seeks.isEmpty()) {
+            return;
+        }
+        try {
+            restClient.post()
+                    .uri("/api/index/seeks")
+                    .body(Map.of("items", seeks))
+                    .retrieve()
+                    .toBodilessEntity();
+            log.info("已同步 {} 条寻物到 AI 索引", seeks.size());
+        } catch (Exception e) {
+            log.warn("同步寻物 AI 索引失败，已跳过 err={}", e.getMessage());
+        }
+    }
+
+    public void deleteSeek(Long seekId) {
+        try {
+            restClient.delete()
+                    .uri("/api/index/seeks/{id}", seekId)
+                    .retrieve()
+                    .toBodilessEntity();
+            log.info("已从 AI 索引移除寻物 id={}", seekId);
+        } catch (Exception e) {
+            log.warn("从 AI 索引移除寻物失败，已跳过 id={} err={}", seekId, e.getMessage());
+        }
+    }
+
     /**
-     * 调用 AI 匹配接口。返回 empty 表示 AI 服务不可用，调用方不应据此清空已有匹配结果。
+     * 调用失物匹配接口。返回 empty 表示 AI 服务不可用，调用方不应据此清空已有匹配结果。
      */
     public Optional<List<AiCandidate>> match(String query, Map<String, Object> filters, int topK) {
+        return matchByPath("/api/match", query, filters, topK);
+    }
+
+    /**
+     * 调用寻物匹配接口，用于失主与拾到者双向的语义搜索。
+     */
+    public Optional<List<AiCandidate>> matchSeeks(String query, Map<String, Object> filters, int topK) {
+        return matchByPath("/api/match/seeks", query, filters, topK);
+    }
+
+    private Optional<List<AiCandidate>> matchByPath(String path, String query, Map<String, Object> filters, int topK) {
         try {
             Map<String, Object> body = new java.util.HashMap<>();
             body.put("query", query);
@@ -78,7 +117,7 @@ public class AiClient {
                 body.put("filters", filters);
             }
             AiResponse<MatchData> response = restClient.post()
-                    .uri("/api/match")
+                    .uri(path)
                     .body(body)
                     .retrieve()
                     .body(new ParameterizedTypeReference<AiResponse<MatchData>>() {
@@ -88,7 +127,7 @@ public class AiClient {
             }
             return Optional.of(response.data().candidates());
         } catch (Exception e) {
-            log.warn("调用 AI 匹配失败 err={}", e.getMessage());
+            log.warn("调用 AI 匹配失败 path={} err={}", path, e.getMessage());
             return Optional.empty();
         }
     }
@@ -97,15 +136,24 @@ public class AiClient {
      * 读取 AI 服务当前索引数量，用于发现 AI 服务重启后索引丢失的情况。
      */
     public Optional<Integer> indexedItemCount() {
+        return indexedCount("indexed_items");
+    }
+
+    public Optional<Integer> indexedSeekCount() {
+        return indexedCount("indexed_seeks");
+    }
+
+    private Optional<Integer> indexedCount(String key) {
         try {
             HealthResponse response = restClient.get()
                     .uri("/health")
                     .retrieve()
                     .body(HealthResponse.class);
-            if (response == null || response.data() == null || response.data().indexed_items() == null) {
+            if (response == null || response.data() == null) {
                 return Optional.empty();
             }
-            return Optional.of(response.data().indexed_items());
+            Integer value = "indexed_seeks".equals(key) ? response.data().indexed_seeks() : response.data().indexed_items();
+            return value == null ? Optional.empty() : Optional.of(value);
         } catch (Exception e) {
             return Optional.empty();
         }
@@ -144,7 +192,9 @@ public class AiClient {
             String title,
             Double score,
             String reason,
-            String source) {
+            String source,
+            @JsonProperty("semantic_score") Double semanticScore,
+            @JsonProperty("keyword_score") Double keywordScore) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -152,6 +202,6 @@ public class AiClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record HealthData(Integer indexed_items) {
+    public record HealthData(Integer indexed_items, Integer indexed_seeks) {
     }
 }

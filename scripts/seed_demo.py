@@ -67,6 +67,7 @@ def reset_business_tables():
     print("== 清空业务表（保留用户与类别）…")
     mysql_exec(
         "SET FOREIGN_KEY_CHECKS=0;"
+        "TRUNCATE TABLE message; TRUNCATE TABLE conversation;"
         "TRUNCATE TABLE match_record; TRUNCATE TABLE claim; TRUNCATE TABLE notification;"
         "TRUNCATE TABLE lost_item; TRUNCATE TABLE seek_post;"
         "SET FOREIGN_KEY_CHECKS=1;"

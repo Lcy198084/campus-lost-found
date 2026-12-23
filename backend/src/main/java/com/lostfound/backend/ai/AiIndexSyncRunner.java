@@ -1,8 +1,11 @@
 package com.lostfound.backend.ai;
 
 import com.lostfound.backend.entity.LostItem;
+import com.lostfound.backend.entity.SeekPost;
 import com.lostfound.backend.repository.LostItemRepository;
+import com.lostfound.backend.repository.SeekPostRepository;
 import com.lostfound.backend.service.LostItemService;
+import com.lostfound.backend.service.SeekPostService;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -14,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * AI 服务的向量索引保存在内存中，重启后会丢失。
- * 后端启动时全量同步一次，运行中若发现 AI 索引为空也会自动重建。
+ * 后端启动时全量同步失物与寻物，运行中若发现索引为空也会自动重建。
  */
 @Component
 public class AiIndexSyncRunner implements ApplicationRunner {
@@ -23,44 +26,67 @@ public class AiIndexSyncRunner implements ApplicationRunner {
     private static final int BATCH_SIZE = 50;
 
     private final LostItemRepository lostItemRepository;
+    private final SeekPostRepository seekPostRepository;
     private final LostItemService lostItemService;
+    private final SeekPostService seekPostService;
     private final AiClient aiClient;
 
-    public AiIndexSyncRunner(LostItemRepository lostItemRepository, LostItemService lostItemService,
+    public AiIndexSyncRunner(LostItemRepository lostItemRepository, SeekPostRepository seekPostRepository,
+                             LostItemService lostItemService, SeekPostService seekPostService,
                              AiClient aiClient) {
         this.lostItemRepository = lostItemRepository;
+        this.seekPostRepository = seekPostRepository;
         this.lostItemService = lostItemService;
+        this.seekPostService = seekPostService;
         this.aiClient = aiClient;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        syncAllIndexableItems();
+        syncAll();
     }
 
     @Scheduled(initialDelay = 60000, fixedDelay = 60000)
     public void rebuildIfIndexLost() {
-        var indexed = aiClient.indexedItemCount();
-        if (indexed.isEmpty() || indexed.get() > 0) {
+        if (indexHealthy()) {
             return;
         }
         log.info("检测到 AI 索引为空，开始全量重建");
-        syncAllIndexableItems();
+        syncAll();
     }
 
-    private void syncAllIndexableItems() {
-        List<LostItem> items = lostItemRepository.findAll().stream()
-                .filter(item -> "OPEN".equals(item.getStatus()) || "CLAIMING".equals(item.getStatus()))
-                .toList();
-        if (items.isEmpty()) {
-            return;
+    private boolean indexHealthy() {
+        var items = aiClient.indexedItemCount();
+        var seeks = aiClient.indexedSeekCount();
+        if (items.isEmpty() || seeks.isEmpty()) {
+            return true;
         }
-        for (int start = 0; start < items.size(); start += BATCH_SIZE) {
-            List<Map<String, Object>> payload = items.subList(start, Math.min(start + BATCH_SIZE, items.size()))
-                    .stream()
-                    .map(lostItemService::toIndexPayload)
-                    .toList();
-            aiClient.upsertItems(payload);
+        long lostTotal = lostItemRepository.count();
+        long seekTotal = seekPostRepository.count();
+        return (lostTotal == 0 || items.get() > 0) && (seekTotal == 0 || seeks.get() > 0);
+    }
+
+    private void syncAll() {
+        syncLostItems();
+        syncSeekPosts();
+    }
+
+    private void syncLostItems() {
+        List<LostItem> items = lostItemRepository.findAll();
+        batch(items, item -> lostItemService.toIndexPayload(item), aiClient::upsertItems);
+    }
+
+    private void syncSeekPosts() {
+        List<SeekPost> posts = seekPostRepository.findAll();
+        batch(posts, post -> seekPostService.toIndexPayload(post), aiClient::upsertSeeks);
+    }
+
+    private <T> void batch(List<T> rows, java.util.function.Function<T, Map<String, Object>> mapper,
+                           java.util.function.Consumer<List<Map<String, Object>>> sender) {
+        for (int start = 0; start < rows.size(); start += BATCH_SIZE) {
+            List<Map<String, Object>> payload = rows.subList(start, Math.min(start + BATCH_SIZE, rows.size()))
+                    .stream().map(mapper).toList();
+            sender.accept(payload);
         }
     }
 }

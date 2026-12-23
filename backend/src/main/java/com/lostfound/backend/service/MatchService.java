@@ -71,7 +71,8 @@ public class MatchService {
 
         String query = (post.getTitle() + " " + post.getDescription()).trim();
         int topK = properties.getMatch().getTopK();
-        Optional<List<AiCandidate>> result = aiClient.match(query, null, topK);
+        Map<String, Object> filters = Map.of("statuses", List.of("OPEN", "CLAIMING"));
+        Optional<List<AiCandidate>> result = aiClient.match(query, filters, topK);
         if (result.isEmpty()) {
             log.warn("AI 服务不可用，匹配任务跳过 seekPostId={}", seekPostId);
             return;

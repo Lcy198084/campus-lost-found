@@ -118,6 +118,58 @@ def test_delete_item(client):
     assert resp.status_code == 404
 
 
+def test_status_filter(client):
+    items = [dict(it, status="OPEN" if it["id"] != 2 else "CLAIMED") for it in ITEMS]
+    client.post("/api/index/items", json={"items": items})
+    resp = client.post(
+        "/api/match", json={"query": "黑色的雨伞", "filters": {"statuses": ["OPEN", "CLAIMING"]}}
+    )
+    candidates = resp.get_json()["data"]["candidates"]
+    assert all(c["item_id"] != 2 for c in candidates)
+
+    resp = client.post(
+        "/api/match", json={"query": "黑色的雨伞", "filters": {"statuses": ["CLAIMED"]}}
+    )
+    candidates = resp.get_json()["data"]["candidates"]
+    assert candidates and candidates[0]["item_id"] == 2
+
+
+def test_seek_index_and_match(client):
+    seeks = [
+        {
+            "id": 101,
+            "title": "寻找白色蓝牙耳机",
+            "description": "昨天下午在M105上课，白色入耳式蓝牙耳机落在第六排靠过道位置",
+            "location": "M105教室",
+            "status": "SEARCHING",
+        },
+        {
+            "id": 102,
+            "title": "寻找校园卡",
+            "description": "在学子餐厅丢了一张校园卡",
+            "location": "学子餐厅",
+            "status": "FOUND",
+        },
+    ]
+    resp = client.post("/api/index/seeks", json={"items": seeks})
+    assert resp.status_code == 200
+    assert resp.get_json()["data"]["total"] == 2
+
+    resp = client.post("/api/match/seeks", json={"query": "M105 捡到一只白色蓝牙耳机"})
+    candidates = resp.get_json()["data"]["candidates"]
+    assert candidates and candidates[0]["item_id"] == 101
+
+    resp = client.post(
+        "/api/match/seeks", json={"query": "校园卡", "filters": {"status": "SEARCHING"}}
+    )
+    candidates = resp.get_json()["data"]["candidates"]
+    assert all(c["item_id"] != 102 for c in candidates)
+
+    resp = client.delete("/api/index/seeks/101")
+    assert resp.status_code == 200
+    assert client.get("/health").get_json()["data"]["indexed_seeks"] == 1
+
+
 def test_semantic_recall_branch():
     """模拟向量相似度命中，验证两路召回合并去重与来源标记。"""
     app = create_app()

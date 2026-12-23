@@ -49,7 +49,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             return false;
         }
         if ("/api/categories".equals(path) || "/api/lost-items".equals(path) || "/api/seek-posts".equals(path)
-                || "/api/status".equals(path)) {
+                || "/api/search".equals(path) || "/api/status".equals(path)) {
             return true;
         }
         return path.matches("/api/lost-items/\\d+")

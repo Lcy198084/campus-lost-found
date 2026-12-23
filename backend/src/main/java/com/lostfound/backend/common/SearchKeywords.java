@@ -2,6 +2,8 @@ package com.lostfound.backend.common;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 列表搜索关键词解析。
@@ -18,6 +20,8 @@ public final class SearchKeywords {
 
     private static final String SINGLE_COLORS = "白黑蓝红绿黄灰紫粉棕米橙银金";
     private static final String SEPARATORS = "[\\s,，、;；/|]+";
+    private static final Pattern MEASURE_PREFIX = Pattern.compile(
+            "^(?:[一两二三四五六七八九十百几]+|\\d+)[把个张部只副件条根串块支本顶双台瓶份](.+)$");
 
     private SearchKeywords() {
     }
@@ -41,9 +45,26 @@ public final class SearchKeywords {
             if (colorSplit != null) {
                 alternatives.add(colorSplit);
             }
+            String stripped = stripMeasureWord(token);
+            if (stripped != null) {
+                alternatives.add(List.of(stripped));
+                List<String> strippedColorSplit = splitByColor(stripped);
+                if (strippedColorSplit != null && !alternatives.contains(strippedColorSplit)) {
+                    alternatives.add(strippedColorSplit);
+                }
+            }
             tokens.add(alternatives);
         }
         return tokens;
+    }
+
+    private static String stripMeasureWord(String token) {
+        Matcher matcher = MEASURE_PREFIX.matcher(token);
+        if (!matcher.matches()) {
+            return null;
+        }
+        String rest = matcher.group(1).trim();
+        return rest.isEmpty() ? null : rest;
     }
 
     private static List<String> splitByColor(String token) {

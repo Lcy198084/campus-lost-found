@@ -10,23 +10,46 @@ class SearchKeywordsTest {
 
     @Test
     void splitByWhitespaceAndPunctuation() {
-        assertEquals(List.of("耳机", "白色"), SearchKeywords.split("耳机 白色"));
-        assertEquals(List.of("耳机", "白色", "图书馆"), SearchKeywords.split("耳机，白色、图书馆"));
-        assertEquals(List.of("M205", "水杯"), SearchKeywords.split("  M205   水杯 "));
+        assertEquals(
+                List.of(List.of(List.of("耳机")), List.of(List.of("白色"))),
+                SearchKeywords.parse("耳机 白色"));
+        assertEquals(3, SearchKeywords.parse("耳机，白色、图书馆").size());
+        assertEquals(
+                List.of(List.of(List.of("M205")), List.of(List.of("水杯"))),
+                SearchKeywords.parse("  M205   水杯 "));
     }
 
     @Test
-    void splitColorGluedToItemName() {
-        assertEquals(List.of("耳机", "白色"), SearchKeywords.split("耳机白色"));
-        assertEquals(List.of("白色", "蓝牙耳机"), SearchKeywords.split("白色蓝牙耳机"));
-        assertEquals(List.of("黑色", "耐克手套"), SearchKeywords.split("黑色耐克手套"));
+    void tokenKeepsWholeAndColorSplitAlternatives() {
+        assertEquals(
+                List.of(List.of(List.of("耳机白色"), List.of("白色", "耳机"))),
+                SearchKeywords.parse("耳机白色"));
+        assertEquals(
+                List.of(List.of(List.of("耳机白"), List.of("白", "耳机"))),
+                SearchKeywords.parse("耳机白"));
+        assertEquals(
+                List.of(List.of(List.of("白色蓝牙耳机"), List.of("白色", "蓝牙耳机"))),
+                SearchKeywords.parse("白色蓝牙耳机"));
+        assertEquals(
+                List.of(List.of(List.of("小白鞋"), List.of("白", "小鞋"))),
+                SearchKeywords.parse("小白鞋"));
+    }
+
+    @Test
+    void bluetoothIsNotTreatedAsBlue() {
+        assertEquals(
+                List.of(List.of(List.of("蓝牙耳机"))),
+                SearchKeywords.parse("蓝牙耳机"));
+        assertEquals(
+                List.of(List.of(List.of("黑色蓝牙耳机"), List.of("黑色", "蓝牙耳机"))),
+                SearchKeywords.parse("黑色蓝牙耳机"));
     }
 
     @Test
     void blankAndPlainKeywords() {
-        assertTrue(SearchKeywords.split("  ").isEmpty());
-        assertTrue(SearchKeywords.split(null).isEmpty());
-        assertEquals(List.of("校园卡"), SearchKeywords.split("校园卡"));
-        assertEquals(List.of("白色"), SearchKeywords.split("白色"));
+        assertTrue(SearchKeywords.parse("  ").isEmpty());
+        assertTrue(SearchKeywords.parse(null).isEmpty());
+        assertEquals(List.of(List.of(List.of("校园卡"))), SearchKeywords.parse("校园卡"));
+        assertEquals(List.of(List.of(List.of("白色"))), SearchKeywords.parse("白色"));
     }
 }

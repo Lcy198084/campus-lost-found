@@ -163,13 +163,21 @@ public class LostItemService {
             }
             if (StringUtils.hasText(keyword)) {
                 List<Predicate> termPredicates = new ArrayList<>();
-                for (String term : SearchKeywords.split(keyword)) {
-                    String like = "%" + term + "%";
-                    termPredicates.add(cb.or(
-                            cb.like(root.get("title"), like),
-                            cb.like(root.get("description"), like),
-                            cb.like(root.get("location"), like),
-                            cb.like(root.get("color"), like)));
+                for (List<List<String>> alternatives : SearchKeywords.parse(keyword)) {
+                    List<Predicate> orParts = new ArrayList<>();
+                    for (List<String> parts : alternatives) {
+                        List<Predicate> andParts = new ArrayList<>();
+                        for (String part : parts) {
+                            String like = "%" + part + "%";
+                            andParts.add(cb.or(
+                                    cb.like(root.get("title"), like),
+                                    cb.like(root.get("description"), like),
+                                    cb.like(root.get("location"), like),
+                                    cb.like(root.get("color"), like)));
+                        }
+                        orParts.add(cb.and(andParts.toArray(new Predicate[0])));
+                    }
+                    termPredicates.add(cb.or(orParts.toArray(new Predicate[0])));
                 }
                 if (!termPredicates.isEmpty()) {
                     predicates.add(cb.and(termPredicates.toArray(new Predicate[0])));

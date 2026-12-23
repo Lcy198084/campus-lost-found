@@ -65,3 +65,95 @@ Java 业务后端把新增或修改的失物推送给 AI 服务，建立向量�
   }
 }
 ```
+
+# Java 业务后端接口
+
+基础地址 http://127.0.0.1:8080 ，统一响应格式 { code, message, data }，code 为 0 表示成功。
+
+## 通用约定
+
+- 认证：登录接口返回 token，后续请求带请求头 Authorization: Bearer <token>，默认有效期 72 小时（配置项 app.jwt.expire-hours）
+- 错误码：400 参数或业务校验失败，401 未登录或登录凭证无效，403 无权操作该资源，404 资源不存在，500 服务器内部错误
+- 分页请求参数 page 从 1 开始，size 默认 10，最大 50
+- 分页响应 data 结构：{ "list": [...], "total": 0, "page": 1, "size": 10 }
+- 时间字段使用 ISO 格式，例如 2026-12-24T12:30:00
+- 无需登录的接口：注册、登录、GET /api/categories、GET /api/lost-items、GET /api/lost-items/{id}、GET /api/seek-posts、GET /api/seek-posts/{id}、GET /api/seek-posts/{id}/matches
+
+## 认证 /api/auth
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | /api/auth/register | 注册，body: { username, password, nickname, phone }，username 为 3 到 20 位字母数字下划线，password 为 6 到 32 位 |
+| POST | /api/auth/login | 登录，body: { username, password }，返回 { token, user } |
+| GET | /api/auth/me | 当前登录用户信息 |
+
+## 类别 /api/categories
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | /api/categories | 类别列表，按 sort 升序 |
+
+## 失物 /api/lost-items
+
+失物由拾到者发布，核心字段为 title、categoryId、color、brand、location、foundTime、description。状态取值 OPEN 待认领，CLAIMING 认领中，CLAIMED 已认领，CLOSED 已下架。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | /api/lost-items | 发布失物（需登录），发布后同步到 AI 索引并触发寻找中的寻物帖重新匹配 |
+| GET | /api/lost-items | 列表，支持 status、categoryId、keyword、page、size |
+| GET | /api/lost-items/{id} | 详情 |
+| GET | /api/lost-items/mine | 我发布的失物（需登录） |
+| PUT | /api/lost-items/{id} | 修改失物（发布者或管理员） |
+| PATCH | /api/lost-items/{id}/status | 修改状态，body: { status }（发布者或管理员） |
+| DELETE | /api/lost-items/{id} | 删除失物，同时从 AI 索引移除（发布者或管理员） |
+
+返回字段除发布信息外，附带 publisherName 与 categoryName 便于前端展示。
+
+## 寻物 /api/seek-posts
+
+寻物由失主发布，核心字段为 title、description、locationHint、lostTime。状态取值 SEARCHING 寻找中，FOUND 已找回，CLOSED 已关闭。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | /api/seek-posts | 发布寻物（需登录），发布后进入 Redis 匹配队列异步匹配 |
+| GET | /api/seek-posts | 列表，支持 status、keyword、page、size |
+| GET | /api/seek-posts/{id} | 详情 |
+| GET | /api/seek-posts/mine | 我发布的寻物（需登录） |
+| GET | /api/seek-posts/{id}/matches | 匹配结果列表，按 score 降序 |
+| POST | /api/seek-posts/{id}/rematch | 重新匹配（发布者，仅 SEARCHING 状态） |
+| PATCH | /api/seek-posts/{id}/status | 修改状态，body: { status }（发布者或管理员） |
+| DELETE | /api/seek-posts/{id} | 删除（发布者或管理员） |
+
+匹配结果字段：id、seekPostId、lostItemId、itemTitle、itemLocation、itemStatus、score、reason、source、createdAt。
+
+## 认领 /api/claims
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | /api/claims | 提交认领申请（需登录），body: { lostItemId, seekPostId, proof }，不能认领自己发布的失物，提交后失物状态变为 CLAIMING 并通知发布者 |
+| GET | /api/claims/mine | 我提交的认领申请（需登录） |
+| GET | /api/claims/received | 我发布的失物收到的认领申请（需登录） |
+| PATCH | /api/claims/{id}/status | 审核申请（失物发布者或管理员），body: { status: APPROVED 或 REJECTED } |
+
+审核通过后：申请置为 APPROVED，失物置为 CLAIMED 并移出 AI 索引，同一失物其余待审核申请自动置为 REJECTED，关联寻物帖置为 FOUND，结果通知所有相关申请人。
+审核拒绝后：若该失物没有其他待审核申请且状态为 CLAIMING，则恢复为 OPEN。
+
+## 通知 /api/notifications
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | /api/notifications | 我的通知分页列表（需登录） |
+| GET | /api/notifications/unread-count | 未读数量（需登录） |
+| PATCH | /api/notifications/{id}/read | 标记单条已读（需登录） |
+| PATCH | /api/notifications/read-all | 全部标记已读（需登录） |
+
+通知类型：MATCH 匹配通知（relatedId 为匹配到的失物 id），CLAIM 认领通知（relatedId 为认领申请 id），SYSTEM 系统通知。
+
+## 异步匹配说明
+
+1. 发布寻物或重新匹配时，Java 后端把任务 seek:<seekPostId> 写入 Redis 列表 lostfound:match:queue
+2. 定时任务每 1.5 秒消费队列，调用 AI 服务 POST /api/match，score 不低于 30 的候选写入 match_record
+3. 新出现的候选且 score 不低于 60 的前 3 条给失主发送 MATCH 通知，重复匹配不重复通知
+4. 新增、修改、恢复失物时，所有 SEARCHING 寻物帖会重新入队匹配
+5. AI 服务不可用时任务跳过，不影响失物和寻物的发布，已有匹配结果保留
+

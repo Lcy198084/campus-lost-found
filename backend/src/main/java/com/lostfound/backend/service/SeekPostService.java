@@ -1,0 +1,197 @@
+package com.lostfound.backend.service;
+
+import com.lostfound.backend.ai.MatchTaskPublisher;
+import com.lostfound.backend.auth.UserContext;
+import com.lostfound.backend.auth.UserContext.LoginUser;
+import com.lostfound.backend.common.BusinessException;
+import com.lostfound.backend.common.PageResult;
+import com.lostfound.backend.common.Pages;
+import com.lostfound.backend.dto.SeekPostDtos.MatchView;
+import com.lostfound.backend.dto.SeekPostDtos.SaveRequest;
+import com.lostfound.backend.dto.SeekPostDtos.SeekPostView;
+import com.lostfound.backend.entity.LostItem;
+import com.lostfound.backend.entity.MatchRecord;
+import com.lostfound.backend.entity.SeekPost;
+import com.lostfound.backend.entity.SysUser;
+import com.lostfound.backend.repository.LostItemRepository;
+import com.lostfound.backend.repository.MatchRecordRepository;
+import com.lostfound.backend.repository.SeekPostRepository;
+import com.lostfound.backend.repository.SysUserRepository;
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+@Service
+public class SeekPostService {
+
+    public static final Set<String> STATUSES = Set.of("SEARCHING", "FOUND", "CLOSED");
+
+    private final SeekPostRepository seekPostRepository;
+    private final SysUserRepository userRepository;
+    private final LostItemRepository lostItemRepository;
+    private final MatchRecordRepository matchRecordRepository;
+    private final MatchTaskPublisher matchTaskPublisher;
+
+    public SeekPostService(SeekPostRepository seekPostRepository, SysUserRepository userRepository,
+                           LostItemRepository lostItemRepository, MatchRecordRepository matchRecordRepository,
+                           MatchTaskPublisher matchTaskPublisher) {
+        this.seekPostRepository = seekPostRepository;
+        this.userRepository = userRepository;
+        this.lostItemRepository = lostItemRepository;
+        this.matchRecordRepository = matchRecordRepository;
+        this.matchTaskPublisher = matchTaskPublisher;
+    }
+
+    @Transactional
+    public SeekPostView create(SaveRequest request) {
+        SeekPost post = new SeekPost();
+        post.setUserId(UserContext.require().id());
+        post.setTitle(request.title().trim());
+        post.setDescription(request.description().trim());
+        post.setLocationHint(trimToNull(request.locationHint()));
+        post.setLostTime(request.lostTime());
+        post.setStatus("SEARCHING");
+        SeekPost saved = seekPostRepository.save(post);
+        matchTaskPublisher.enqueueSeek(saved.getId());
+        return toViews(List.of(saved)).get(0);
+    }
+
+    public PageResult<SeekPostView> list(String status, String keyword, int page, int size) {
+        return query(status, keyword, null, page, size);
+    }
+
+    public PageResult<SeekPostView> mine(int page, int size) {
+        return query(null, null, UserContext.require().id(), page, size);
+    }
+
+    public SeekPostView detail(Long id) {
+        return toViews(List.of(getOrThrow(id))).get(0);
+    }
+
+    public List<MatchView> matches(Long id) {
+        getOrThrow(id);
+        List<MatchRecord> records = matchRecordRepository.findBySeekPostIdOrderByScoreDesc(id);
+        if (records.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> itemIds = records.stream().map(MatchRecord::getLostItemId).collect(Collectors.toSet());
+        Map<Long, LostItem> items = lostItemRepository.findAllById(itemIds).stream()
+                .collect(Collectors.toMap(LostItem::getId, item -> item));
+        return records.stream().map(record -> {
+            LostItem item = items.get(record.getLostItemId());
+            return new MatchView(
+                    record.getId(),
+                    record.getSeekPostId(),
+                    record.getLostItemId(),
+                    item == null ? "失物已删除" : item.getTitle(),
+                    item == null ? null : item.getLocation(),
+                    item == null ? null : item.getStatus(),
+                    record.getScore(),
+                    record.getReason(),
+                    record.getSource(),
+                    record.getCreatedAt());
+        }).toList();
+    }
+
+    public void rematch(Long id) {
+        SeekPost post = getOrThrow(id);
+        checkOwner(post);
+        if (!"SEARCHING".equals(post.getStatus())) {
+            throw BusinessException.badRequest("只有寻找中的寻物帖可以重新匹配");
+        }
+        matchTaskPublisher.enqueueSeek(post.getId());
+    }
+
+    @Transactional
+    public SeekPostView changeStatus(Long id, String status) {
+        String target = status == null ? "" : status.trim().toUpperCase();
+        if (!STATUSES.contains(target)) {
+            throw BusinessException.badRequest("寻物状态不合法");
+        }
+        SeekPost post = getOrThrow(id);
+        checkOwner(post);
+        post.setStatus(target);
+        SeekPost saved = seekPostRepository.save(post);
+        if ("SEARCHING".equals(target)) {
+            matchTaskPublisher.enqueueSeek(saved.getId());
+        }
+        return toViews(List.of(saved)).get(0);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        SeekPost post = getOrThrow(id);
+        checkOwner(post);
+        matchRecordRepository.deleteBySeekPostId(id);
+        seekPostRepository.delete(post);
+    }
+
+    public SeekPost getOrThrow(Long id) {
+        return seekPostRepository.findById(id).orElseThrow(() -> BusinessException.notFound("寻物帖不存在"));
+    }
+
+    private PageResult<SeekPostView> query(String status, String keyword, Long userId, int page, int size) {
+        Specification<SeekPost> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (StringUtils.hasText(status)) {
+                predicates.add(cb.equal(root.get("status"), status.trim().toUpperCase()));
+            }
+            if (userId != null) {
+                predicates.add(cb.equal(root.get("userId"), userId));
+            }
+            if (StringUtils.hasText(keyword)) {
+                String like = "%" + keyword.trim() + "%";
+                predicates.add(cb.or(cb.like(root.get("title"), like),
+                        cb.like(root.get("description"), like),
+                        cb.like(root.get("locationHint"), like)));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        Page<SeekPost> result = seekPostRepository.findAll(spec, Pages.ofLatest(page, size));
+        return PageResult.of(result, toViews(result.getContent()));
+    }
+
+    private List<SeekPostView> toViews(List<SeekPost> posts) {
+        if (posts.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> userIds = posts.stream().map(SeekPost::getUserId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, String> userNames = userRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(SysUser::getId, u -> StringUtils.hasText(u.getNickname()) ? u.getNickname() : u.getUsername()));
+        return posts.stream().map(post -> new SeekPostView(
+                post.getId(),
+                post.getUserId(),
+                userNames.get(post.getUserId()),
+                post.getTitle(),
+                post.getDescription(),
+                post.getLocationHint(),
+                post.getLostTime(),
+                post.getStatus(),
+                post.getCreatedAt(),
+                post.getUpdatedAt())).toList();
+    }
+
+    private void checkOwner(SeekPost post) {
+        LoginUser user = UserContext.require();
+        if (!user.isAdmin() && !post.getUserId().equals(user.id())) {
+            throw BusinessException.forbidden("无权操作该寻物帖");
+        }
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+}

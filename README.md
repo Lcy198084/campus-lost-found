@@ -6,7 +6,7 @@
 
 | 目录 | 说明 | 技术栈 | 端口 |
 |---|---|---|---|
-| backend/ | 业务后端 | SpringBoot 3 / Java 21 / Maven | 8080 |
+| backend/ | 业务后端 | SpringBoot 4 / Java 21 / Maven | 8080 |
 | frontend/ | 前端界面 | Vue 3 / Vite / Pinia | 5173 |
 | ai-service/ | AI 推理服务 | Flask / bge / FAISS / Qwen | 5000 |
 | docs/ | 毕设材料（开题、中期、论文） | Markdown / docx / pptx | - |

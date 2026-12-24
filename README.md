@@ -33,6 +33,8 @@ cd ai-service; uv run python ../scripts/seed_demo.py --reset
 
 # 6. 本地精排模型（可选，约 3GB，从 ModelScope 多线程下载 Qwen2.5-1.5B-Instruct，用于大模型精排对比）
 cd ai-service; uv run python download_qwen.py
+# 6.1 显卡加速（可选，NVIDIA 显卡且驱动支持 CUDA 13，安装后需在 ai-service/.env 设置 ENABLE_LOCAL_RERANK=1）
+cd ai-service; uv pip install --index-url https://download.pytorch.org/whl/cu130 torch
 
 # 7. 匹配效果离线评测（179 件失物、111 条查询，生成 docs/实验数据 下的对比报告与图表，配置本地权重后自动加入大模型精排对比）
 cd ai-service; uv run python evaluate_matching.py

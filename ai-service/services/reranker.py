@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import threading
 
 import requests
 
@@ -144,6 +145,7 @@ class Reranker:
         self._local_model = None
         self._local_device = None
         self._local_failed = False
+        self._local_lock = threading.Lock()
         self.last_backend = None
 
     def enabled(self) -> bool:
@@ -299,19 +301,22 @@ class Reranker:
     def _ensure_local_model(self):
         if self._local_model is not None:
             return
-        import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+        with self._local_lock:
+            if self._local_model is not None:
+                return
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
 
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-        logger.info("loading local qwen from %s on %s", self.local_model_path, device)
-        self._tokenizer = AutoTokenizer.from_pretrained(self.local_model_path)
-        self._local_model = AutoModelForCausalLM.from_pretrained(
-            self.local_model_path, dtype="auto"
-        )
-        self._local_model.to(device)
-        self._local_model.eval()
-        self._local_device = device
-        logger.info("local qwen ready on %s", device)
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            logger.info("loading local qwen from %s on %s", self.local_model_path, device)
+            self._tokenizer = AutoTokenizer.from_pretrained(self.local_model_path)
+            self._local_model = AutoModelForCausalLM.from_pretrained(
+                self.local_model_path, dtype="auto"
+            )
+            self._local_model.to(device)
+            self._local_model.eval()
+            self._local_device = device
+            logger.info("local qwen ready on %s", device)
 
     def _local_rerank(self, query: str, candidates: list[dict], target: str = "item") -> list[dict] | None:
         try:
@@ -320,18 +325,20 @@ class Reranker:
             self._ensure_local_model()
             prompt = self._build_prompt(query, candidates, target)
             messages = [{"role": "user", "content": prompt}]
-            text = self._tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-            inputs = self._tokenizer(text, return_tensors="pt").to(self._local_model.device)
-            with torch.inference_mode():
-                out_ids = self._local_model.generate(
-                    **inputs,
-                    max_new_tokens=self.max_new_tokens,
-                    do_sample=False,
-                    pad_token_id=self._tokenizer.eos_token_id,
+            # 显卡显存有限，多线程请求串行推理，避免并发 generate 抢显存或报错
+            with self._local_lock:
+                text = self._tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+                inputs = self._tokenizer(text, return_tensors="pt").to(self._local_model.device)
+                with torch.inference_mode():
+                    out_ids = self._local_model.generate(
+                        **inputs,
+                        max_new_tokens=self.max_new_tokens,
+                        do_sample=False,
+                        pad_token_id=self._tokenizer.eos_token_id,
+                    )
+                content = self._tokenizer.decode(
+                    out_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
                 )
-            content = self._tokenizer.decode(
-                out_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
-            )
             return self._apply_llm_output(content, candidates, query, target)
         except Exception as exc:
             logger.warning("local qwen rerank failed, fallback to heuristic: %s", exc)

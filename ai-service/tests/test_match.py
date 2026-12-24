@@ -211,7 +211,7 @@ def test_llm_negative_reason_clamps_score():
         {"id": 7, "item": {"title": "蓝色雨伞", "color": "蓝色", "location": "M106教室", "description": "M106蓝色雨伞"},
          "semantic_score": 0.4, "keyword_score": 0.1, "sources": ["semantic"]},
     ]
-    out = reranker._apply_llm_output("7|70|名称不符、颜色不符、描述相似", candidates, "白色耳机 M105")
+    out = reranker._apply_llm_output("7|70|名称不符、颜色不符、描述相似", candidates, "白色耳机 M105", "seek")
     assert out[0]["score"] <= 25.0
 
 

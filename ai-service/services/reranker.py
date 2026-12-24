@@ -6,17 +6,13 @@ import requests
 
 logger = logging.getLogger(__name__)
 
-PROMPT = """你是校园失物招领系统的匹配助手，需要根据寻物描述给候选失物打分并排序。
-评分标准：
-- 90 到 100：物品名称和类别相同，颜色、地点、特征大部分吻合
-- 70 到 89：物品名称或类别相同，部分特征吻合
-- 50 到 69：只有地点、颜色等少量特征相关
-- 0 到 49：物品不同或没有相关性
-要求：
-1. 必须按相关度从高到低给分，候选之间要拉开差距，不能都给同一个分数
-2. 理由只能写候选信息里真实存在且与寻物描述相符的内容，从 名称相符、颜色相符、地点相符、描述相似、特征有重合 中选择，候选没有填写的颜色、品牌、时间禁止提及
-3. 理由不超过 12 个字
-4. 只输出每行 候选id|分数|理由，不要输出解释或标题
+PROMPT = """你是校园失物招领系统的匹配助手。
+给定一条寻物描述和多条候选失物信息，判断每条候选失物与寻物描述的匹配程度。
+重点考虑物品类别与名称是否一致，颜色品牌等属性是否一致，地点时间是否吻合，描述中的特征是否对应。
+对每条候选给出 0 到 100 的匹配分数，80 以上表示很可能是同一件物品，50 到 80 表示部分特征吻合，50 以下表示不相关。
+同时用不超过 12 个字写一句匹配理由。
+只输出结果行，不要输出解释、标题或其他内容，每行一个候选，格式为：
+候选id|分数|理由
 
 寻物描述：{query}
 候选失物：
@@ -136,7 +132,7 @@ class Reranker:
         model: str,
         timeout: int = 30,
         local_model_path: str | None = None,
-        max_new_tokens: int = 256,
+        max_new_tokens: int = 384,
     ):
         self.base_url = (base_url or "").rstrip("/")
         self.api_key = api_key or ""
@@ -209,7 +205,8 @@ class Reranker:
         template = SEEK_PROMPT if target == "seek" else PROMPT
         return template.format(query=query, candidates="\n".join(lines))
 
-    def _apply_llm_output(self, content: str, candidates: list[dict], query: str = "") -> list[dict] | None:
+    def _apply_llm_output(self, content: str, candidates: list[dict], query: str = "",
+                          target: str = "item") -> list[dict] | None:
         ids = {int(c["id"]) for c in candidates}
         parsed: dict[int, dict] = {}
         for line in content.splitlines():
@@ -256,10 +253,8 @@ class Reranker:
                 )
             else:
                 reason = raw_reason[:30]
-            if "名称不符" in reason and "颜色不符" in reason:
+            if target == "seek" and "名称不符" in reason and ("颜色不符" in reason or "地点不符" in reason):
                 score = min(score, 25.0)
-            elif "名称不符" in reason or "物品不同" in reason:
-                score = min(score, 45.0)
             c["score"] = round(score, 1)
             c["reason"] = reason
             out.append(c)
@@ -284,7 +279,7 @@ class Reranker:
             )
             resp.raise_for_status()
             content = resp.json()["choices"][0]["message"]["content"]
-            return self._apply_llm_output(content, candidates, query)
+            return self._apply_llm_output(content, candidates, query, target)
         except Exception as exc:
             logger.warning("qwen rerank failed, fallback to heuristic: %s", exc)
             return None
@@ -337,7 +332,7 @@ class Reranker:
             content = self._tokenizer.decode(
                 out_ids[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
             )
-            return self._apply_llm_output(content, candidates, query)
+            return self._apply_llm_output(content, candidates, query, target)
         except Exception as exc:
             logger.warning("local qwen rerank failed, fallback to heuristic: %s", exc)
             self._local_failed = True

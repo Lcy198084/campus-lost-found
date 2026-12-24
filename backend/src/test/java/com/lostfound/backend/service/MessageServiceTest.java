@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyString;
 
 import com.lostfound.backend.auth.UserContext;
 import com.lostfound.backend.auth.UserContext.LoginUser;
@@ -25,20 +26,29 @@ import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 
 class MessageServiceTest {
 
     private ConversationRepository conversationRepository;
     private MessageRepository messageRepository;
     private SysUserRepository userRepository;
+    private StringRedisTemplate redisTemplate;
+    private ValueOperations<String, String> valueOperations;
     private MessageService service;
 
     @BeforeEach
+    @SuppressWarnings("unchecked")
     void setUp() {
         conversationRepository = mock(ConversationRepository.class);
         messageRepository = mock(MessageRepository.class);
         userRepository = mock(SysUserRepository.class);
-        service = new MessageService(conversationRepository, messageRepository, userRepository);
+        redisTemplate = mock(StringRedisTemplate.class);
+        valueOperations = mock(ValueOperations.class);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.increment(any(String.class))).thenReturn(1L);
+        service = new MessageService(conversationRepository, messageRepository, userRepository, redisTemplate);
         UserContext.set(new LoginUser(1L, "u1", "USER"));
     }
 
@@ -143,6 +153,16 @@ class MessageServiceTest {
         assertEquals("你好，请问耳机还在吗？", view.content());
         assertEquals(1L, view.senderId());
         verify(conversationRepository).save(conv);
+    }
+
+    @Test
+    void sendRejectsTooManyMessagesInOneMinute() {
+        when(conversationRepository.findById(9L)).thenReturn(Optional.of(conversation(9L, 1L, 2L)));
+        when(valueOperations.increment(anyString())).thenReturn(21L);
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.send(9L, "刷屏测试"));
+        assertEquals(400, ex.getCode());
+        verify(messageRepository, never()).save(any());
     }
 
     @Test

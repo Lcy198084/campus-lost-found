@@ -11,6 +11,7 @@ import com.lostfound.backend.entity.SysUser;
 import com.lostfound.backend.repository.ConversationRepository;
 import com.lostfound.backend.repository.MessageRepository;
 import com.lostfound.backend.repository.SysUserRepository;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -29,16 +31,20 @@ public class MessageService {
     public static final int MAX_CONTENT_CHARS = 2000;
     private static final int PAGE_SIZE = 50;
     private static final int LATEST_SIZE = 100;
+    private static final int RATE_LIMIT_PER_MINUTE = 20;
+    private static final String RATE_LIMIT_KEY_PREFIX = "lostfound:chat:rate:";
 
     private final ConversationRepository conversationRepository;
     private final MessageRepository messageRepository;
     private final SysUserRepository userRepository;
+    private final StringRedisTemplate redisTemplate;
 
     public MessageService(ConversationRepository conversationRepository, MessageRepository messageRepository,
-                          SysUserRepository userRepository) {
+                          SysUserRepository userRepository, StringRedisTemplate redisTemplate) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
+        this.redisTemplate = redisTemplate;
     }
 
     @Transactional
@@ -124,6 +130,7 @@ public class MessageService {
         if (content.codePointCount(0, content.length()) > MAX_CONTENT_CHARS) {
             throw BusinessException.badRequest("消息不能超过 " + MAX_CONTENT_CHARS + " 字");
         }
+        checkRateLimit(me);
         Message message = new Message();
         message.setConversationId(conversation.getId());
         message.setSenderId(me);
@@ -149,6 +156,20 @@ public class MessageService {
             throw BusinessException.forbidden("无权访问该会话");
         }
         return conversation;
+    }
+
+    /**
+     * 简单限流：每个用户每分钟最多发送 20 条消息，防止恶意刷屏。
+     */
+    private void checkRateLimit(Long userId) {
+        String key = RATE_LIMIT_KEY_PREFIX + userId;
+        Long count = redisTemplate.opsForValue().increment(key);
+        if (count != null && count == 1L) {
+            redisTemplate.expire(key, Duration.ofMinutes(1));
+        }
+        if (count != null && count > RATE_LIMIT_PER_MINUTE) {
+            throw BusinessException.badRequest("发送太频繁，请稍后再试");
+        }
     }
 
     private ConversationView toView(Conversation conversation, Long me, String targetName) {

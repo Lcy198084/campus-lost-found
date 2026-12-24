@@ -211,7 +211,7 @@ AI 服务额外维护寻物启事索引，Java 后端在寻物发布、修改、
 | POST | /api/conversations/{id}/messages | 发送消息，body: { content }，去首尾空白后 1 到 2000 字符，按 Unicode 字符计数 |
 | PATCH | /api/conversations/{id}/read | 将对方发给我的消息标记为已读 |
 
-消息字段：id、conversationId、senderId、content、isRead、createdAt。非会话参与方访问返回 403，未登录返回 401。私信不展示也不返回手机号。
+消息字段：id、conversationId、senderId、content、isRead、createdAt。非会话参与方访问返回 403，未登录返回 401。同一用户每分钟最多发送 20 条消息，超过返回 400 提示发送太频繁。私信不展示也不返回手机号。
 
 ## 异步匹配说明
 

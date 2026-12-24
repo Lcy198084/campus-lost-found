@@ -80,8 +80,8 @@ function handlePublish(command: string) {
         <RouterLink to="/" class="brand">
           <span class="brand-mark"><BotMark /></span>
           <span class="brand-text">
-            <span class="brand-name serif">守夜人招领处</span>
-            <span class="brand-sub mono">NIGHT WATCH · LOST &amp; FOUND</span>
+            <span class="brand-name serif">小火龙招领处</span>
+            <span class="brand-sub mono">LITTLE DRAGON · LOST &amp; FOUND</span>
           </span>
         </RouterLink>
 
@@ -167,8 +167,8 @@ function handlePublish(command: string) {
           <div class="footer-brand">
             <span class="brand-mark small"><BotMark /></span>
             <div>
-              <div class="footer-title serif">守夜人招领处</div>
-              <div class="footer-desc">灯灭了以后，这里也为你留着灯 · 校园失物招领</div>
+              <div class="footer-title serif">小火龙招领处</div>
+              <div class="footer-desc">炉火不灭，这里一直为你留着一盏灯 · 校园失物招领</div>
             </div>
           </div>
           <div class="footer-links">
@@ -185,10 +185,10 @@ function handlePublish(command: string) {
           </div>
         </div>
         <div class="footer-bottom mono">
-          <span>© 2026 守夜人招领处 · 哈尔滨工业大学（威海）</span>
+          <span>© 2026 小火龙招领处 · 哈尔滨工业大学（威海）</span>
           <span class="footer-right">
             <RouterLink to="/status" class="workbench-link">工作台</RouterLink>
-            <span>夜深了，注意休息 · 小守在岗</span>
+            <span>夜深了，注意休息 · 小火龙在岗</span>
           </span>
         </div>
       </div>
@@ -211,7 +211,7 @@ function handlePublish(command: string) {
   z-index: 100;
   background: rgba(9, 14, 28, 0.82);
   backdrop-filter: saturate(1.3) blur(14px);
-  border-bottom: 1px solid #1a2540;
+  border-bottom: 1px solid #301c17;
 }
 
 .topbar-inner {
@@ -238,8 +238,8 @@ function handlePublish(command: string) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ffc66b, #ffb454);
-  box-shadow: 0 6px 16px -6px rgba(255, 180, 84, 0.7);
+  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
+  box-shadow: 0 6px 16px -6px rgba(255, 138, 61, 0.7);
   padding: 3px;
   flex-shrink: 0;
 }
@@ -307,7 +307,7 @@ function handlePublish(command: string) {
 .nav-link.active {
   color: var(--lf-amber-strong);
   background: var(--lf-amber-soft);
-  border-color: rgba(255, 180, 84, 0.35);
+  border-color: rgba(255, 138, 61, 0.35);
   font-weight: 700;
 }
 
@@ -324,12 +324,12 @@ function handlePublish(command: string) {
 
 .ghost-btn {
   background: rgba(22, 32, 58, 0.7);
-  border-color: #2a3a60;
-  color: #dbe3f3;
+  border-color: #4a2c23;
+  color: #f5e7dc;
 }
 
 .ghost-btn:hover {
-  border-color: rgba(255, 180, 84, 0.55);
+  border-color: rgba(255, 138, 61, 0.55);
   color: var(--lf-amber-strong);
   background: var(--lf-amber-soft);
 }
@@ -376,7 +376,7 @@ function handlePublish(command: string) {
 .divider {
   width: 1px;
   height: 20px;
-  background: #243355;
+  background: #3c231c;
 }
 
 .user-chip {
@@ -395,7 +395,7 @@ function handlePublish(command: string) {
 }
 
 .avatar {
-  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
   color: #221607;
   font-weight: 800;
   font-size: 13px;
@@ -438,7 +438,7 @@ function handlePublish(command: string) {
 }
 
 .footer {
-  border-top: 1px solid #1a2540;
+  border-top: 1px solid #301c17;
   background: rgba(8, 12, 24, 0.8);
 }
 

@@ -195,7 +195,7 @@ onMounted(load)
           </template>
           <div class="cover-left">
             <span class="cover-icon">
-              <el-icon :size="24" :style="{ color: item.imageUrl ? '#ffc97a' : meta.color }">
+              <el-icon :size="24" :style="{ color: item.imageUrl ? '#ffb46b' : meta.color }">
                 <component :is="meta.icon" />
               </el-icon>
             </span>
@@ -304,7 +304,7 @@ onMounted(load)
         </template>
 
         <div class="night-tip">
-          <div class="tip-title mono">[ 守夜人提示 ]</div>
+          <div class="tip-title mono">[ 小火龙提示 ]</div>
           <p>认领时请描述只有物主才知道的细节，关键特征不要提前公开，建议线下核验后再领取。</p>
         </div>
       </aside>
@@ -392,7 +392,7 @@ onMounted(load)
 .cover-cat {
   font-size: 15px;
   font-weight: 700;
-  color: #eef2fb;
+  color: #f8ece3;
 }
 
 .cover-sub {
@@ -416,7 +416,7 @@ onMounted(load)
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: #dbe4f5;
+  color: #f3e2d5;
 }
 
 .cover-status i {
@@ -462,7 +462,7 @@ onMounted(load)
 }
 
 .mini-ava {
-  background: rgba(255, 180, 84, 0.16);
+  background: rgba(255, 138, 61, 0.16);
   color: var(--lf-amber-strong);
   font-size: 12px;
   font-weight: 700;
@@ -481,12 +481,12 @@ onMounted(load)
 }
 
 .desc-text {
-  color: #cbd5e8;
+  color: #ecd9ca;
   font-size: 14.5px;
   line-height: 1.85;
   white-space: pre-wrap;
   word-break: break-word;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border);
   border-radius: 12px;
   padding: 16px 18px;
@@ -534,7 +534,7 @@ onMounted(load)
 }
 
 .avatar {
-  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
   color: #221607;
   font-weight: 800;
   font-size: 17px;
@@ -597,7 +597,7 @@ onMounted(load)
   margin-top: 18px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px dashed var(--lf-border);
 }
 

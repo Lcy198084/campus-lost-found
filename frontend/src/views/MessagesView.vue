@@ -520,18 +520,18 @@ onUnmounted(() => {
 }
 
 .conv-item:hover {
-  background: rgba(255, 180, 84, 0.05);
+  background: rgba(255, 138, 61, 0.05);
 }
 
 .conv-item.active {
-  background: rgba(255, 180, 84, 0.1);
+  background: rgba(255, 138, 61, 0.1);
 }
 
 .conv-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(255, 180, 84, 0.16);
+  background: rgba(255, 138, 61, 0.16);
   color: var(--lf-amber-strong);
   font-weight: 700;
   display: inline-flex;
@@ -687,7 +687,7 @@ onUnmounted(() => {
   height: 30px;
   border-radius: 50%;
   background: rgba(120, 145, 200, 0.2);
-  color: #c6d4f5;
+  color: #f3e2d5;
   font-size: 12px;
   font-weight: 700;
   display: inline-flex;
@@ -697,7 +697,7 @@ onUnmounted(() => {
 }
 
 .msg-avatar.own {
-  background: rgba(255, 180, 84, 0.2);
+  background: rgba(255, 138, 61, 0.2);
   color: var(--lf-amber-strong);
 }
 
@@ -715,7 +715,7 @@ onUnmounted(() => {
 .bubble {
   padding: 9px 13px;
   border-radius: 12px 12px 12px 4px;
-  background: #18233d;
+  background: #2e1914;
   border: 1px solid rgba(255, 255, 255, 0.06);
   color: var(--lf-text);
   font-size: 14px;
@@ -727,7 +727,7 @@ onUnmounted(() => {
 
 .msg-row.own .bubble {
   border-radius: 12px 12px 4px 12px;
-  background: linear-gradient(135deg, rgba(255, 180, 84, 0.95), rgba(255, 150, 62, 0.95));
+  background: linear-gradient(135deg, rgba(255, 138, 61, 0.95), rgba(255, 150, 62, 0.95));
   color: #1a1206;
   border-color: transparent;
 }
@@ -762,7 +762,7 @@ onUnmounted(() => {
   gap: 4px;
   padding: 8px;
   border-radius: 10px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border);
 }
 
@@ -809,7 +809,7 @@ onUnmounted(() => {
 
 .emoji-btn.active,
 .emoji-btn:hover {
-  border-color: rgba(255, 180, 84, 0.5);
+  border-color: rgba(255, 138, 61, 0.5);
   color: var(--lf-amber);
 }
 

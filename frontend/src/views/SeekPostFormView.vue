@@ -63,7 +63,7 @@ async function submit() {
     const saved = isEdit.value
       ? await updateSeekPost(postId.value, payload)
       : await createSeekPost(payload)
-    ElMessage.success(isEdit.value ? '寻物启事已更新，已重新加入搜索' : '悬赏已发布，小守正在帮你翻招领处')
+    ElMessage.success(isEdit.value ? '寻物启事已更新，已重新加入搜索' : '悬赏已发布，小火龙正在帮你翻招领处')
     router.replace(`/seek-posts/${saved.id}`)
   } catch {
     // 错误提示由请求拦截器统一处理
@@ -102,7 +102,7 @@ onMounted(async () => {
       <div>
         <span class="kicker mono">{{ isEdit ? '[ 编辑悬赏 · EDIT ]' : '[ 发悬赏 · WANTED ]' }}</span>
         <h2>{{ isEdit ? '编辑寻物启事' : '发布寻物启事' }}</h2>
-        <p>{{ isEdit ? '修改后会重新为你的悬赏翻找相似的失物' : '把你丢的东西描述出来，守夜人帮你去招领处翻一翻' }}</p>
+        <p>{{ isEdit ? '修改后会重新为你的悬赏翻找相似的失物' : '把你丢的东西描述出来，小火龙帮你去招领处翻一翻' }}</p>
       </div>
     </div>
 
@@ -156,8 +156,8 @@ onMounted(async () => {
         </el-form-item>
 
         <div class="night-tip">
-          <span class="tip-label mono">[ 守夜人提示 ]</span>
-          <p>发布后小守会立刻去招领处翻找相似的失物，结果通常几秒内出现在详情页，有新线索也会通过消息通知你。</p>
+          <span class="tip-label mono">[ 小火龙提示 ]</span>
+          <p>发布后小火龙会立刻去招领处翻找相似的失物，结果通常几秒内出现在详情页，有新线索也会通过消息通知你。</p>
         </div>
 
         <div class="form-actions">
@@ -214,7 +214,7 @@ onMounted(async () => {
   margin-top: 6px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px dashed var(--lf-border);
 }
 

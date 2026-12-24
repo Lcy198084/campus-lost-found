@@ -112,7 +112,7 @@ onMounted(() => {
       <EmptyState
         v-else-if="!loading"
         text="信箱里静悄悄的"
-        sub="没有新消息，小守都打瞌睡了。有匹配线索和认领进度会第一时间通知你"
+        sub="没有新消息，小火龙都打瞌睡了。有匹配线索和认领进度会第一时间通知你"
         pose="sleep"
         :size="128"
       />
@@ -183,11 +183,11 @@ onMounted(() => {
 }
 
 .notif-row.unread {
-  background: rgba(255, 180, 84, 0.06);
+  background: rgba(255, 138, 61, 0.06);
 }
 
 .notif-row.unread:hover {
-  background: rgba(255, 180, 84, 0.1);
+  background: rgba(255, 138, 61, 0.1);
 }
 
 .dot {
@@ -195,7 +195,7 @@ onMounted(() => {
   height: 8px;
   border-radius: 50%;
   background: var(--lf-amber);
-  box-shadow: 0 0 10px rgba(255, 180, 84, 0.9);
+  box-shadow: 0 0 10px rgba(255, 138, 61, 0.9);
   margin-top: 9px;
   flex-shrink: 0;
 }
@@ -219,19 +219,19 @@ onMounted(() => {
 .type-chip.match {
   color: var(--lf-amber-strong);
   background: var(--lf-amber-soft);
-  border-color: rgba(255, 180, 84, 0.42);
+  border-color: rgba(255, 138, 61, 0.42);
 }
 
 .type-chip.claim {
   color: var(--lf-cyan);
   background: var(--lf-cyan-soft);
-  border-color: rgba(110, 231, 242, 0.36);
+  border-color: rgba(255, 209, 102, 0.36);
 }
 
 .type-chip.system {
-  color: #9aa7c0;
+  color: #c2a696;
   background: rgba(46, 60, 94, 0.35);
-  border-color: #2e3c5e;
+  border-color: #4a2c23;
 }
 
 .notif-main {
@@ -268,7 +268,7 @@ onMounted(() => {
 }
 
 .arrow {
-  color: #3c4c70;
+  color: #5a382d;
   margin-top: 4px;
   flex-shrink: 0;
 }

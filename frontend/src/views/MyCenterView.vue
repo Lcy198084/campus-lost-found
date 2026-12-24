@@ -338,7 +338,7 @@ onMounted(() => {
   <div class="page-container fade-up">
     <div class="page-heading">
       <div>
-        <span class="kicker mono">[ 我的守夜档案 · MY NIGHT WATCH ]</span>
+        <span class="kicker mono">[ 我的小火龙档案 · MY LITTLE DRAGON ]</span>
         <h2>个人中心</h2>
         <p>管理你发布的失物、寻物启事和认领申请</p>
       </div>
@@ -459,7 +459,7 @@ onMounted(() => {
             <EmptyState
               v-else-if="!seekState.loading"
               text="还没有发布过悬赏"
-              sub="丢了东西就发一张悬赏，小守帮你翻线索"
+              sub="丢了东西就发一张悬赏，小火龙帮你翻线索"
               pose="search"
               :size="112"
             >
@@ -677,7 +677,7 @@ onMounted(() => {
 }
 
 .avatar {
-  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
   color: #221607;
   font-weight: 800;
   font-size: 20px;

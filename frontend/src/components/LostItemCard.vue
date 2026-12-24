@@ -85,8 +85,8 @@ const isNew = computed(() => {
 
 .item-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(255, 180, 84, 0.45);
-  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 180, 84, 0.08);
+  border-color: rgba(255, 138, 61, 0.45);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 138, 61, 0.08);
 }
 
 .cover {
@@ -105,7 +105,7 @@ const isNew = computed(() => {
   gap: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #dbe4f5;
+  color: #f3e2d5;
   background: rgba(8, 13, 26, 0.55);
   backdrop-filter: blur(4px);
   padding: 2px 9px;
@@ -124,7 +124,7 @@ const isNew = computed(() => {
   gap: 5px;
   font-size: 12px;
   font-weight: 600;
-  color: #dbe4f5;
+  color: #f3e2d5;
   background: rgba(8, 13, 26, 0.6);
   padding: 2px 9px;
   border-radius: 999px;
@@ -254,7 +254,7 @@ const isNew = computed(() => {
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: #3c4c70;
+  background: #5a382d;
   flex-shrink: 0;
 }
 
@@ -281,7 +281,7 @@ const isNew = computed(() => {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(255, 180, 84, 0.16);
+  background: rgba(255, 138, 61, 0.16);
   color: var(--lf-amber-strong);
   font-size: 12px;
   font-weight: 700;

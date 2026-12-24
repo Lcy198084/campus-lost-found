@@ -15,10 +15,10 @@ const router = useRouter()
         pose="oops"
         :size="150"
       >
-        <el-button type="primary" @click="router.push('/')">回守夜大厅</el-button>
+        <el-button type="primary" @click="router.push('/')">回小火龙大厅</el-button>
         <el-button @click="router.push('/lost-items')">去招领处翻翻</el-button>
       </EmptyState>
-      <p class="nf-quote serif">「找不到东西的时候，先别慌。」<span class="mono">— 值班员 萤</span></p>
+      <p class="nf-quote serif">「找不到东西的时候，先别慌。」<span class="mono">— 值班小火龙</span></p>
     </div>
   </div>
 </template>
@@ -37,7 +37,7 @@ const router = useRouter()
   max-width: 560px;
   padding: 28px 30px 26px;
   text-align: center;
-  background: linear-gradient(170deg, #131c31, #0e1628);
+  background: linear-gradient(170deg, #131c31, #1e120f);
 }
 
 .nf-code {
@@ -46,7 +46,7 @@ const router = useRouter()
   font-weight: 700;
   letter-spacing: 0.16em;
   color: var(--lf-amber);
-  border: 1px solid rgba(255, 180, 84, 0.35);
+  border: 1px solid rgba(255, 138, 61, 0.35);
   background: var(--lf-amber-soft);
   border-radius: 999px;
   padding: 4px 14px;
@@ -57,7 +57,7 @@ const router = useRouter()
   padding-top: 16px;
   border-top: 1px dashed var(--lf-border);
   font-size: 14px;
-  color: #c7d2e6;
+  color: #ecd9ca;
   letter-spacing: 0.02em;
 }
 

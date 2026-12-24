@@ -103,7 +103,7 @@ onUnmounted(() => {
       <RouterLink to="/" class="brand">
         <span class="brand-mark"><BotMark /></span>
         <span class="brand-text">
-          <span class="brand-name serif">守夜人招领处 · 工作台</span>
+          <span class="brand-name serif">小火龙招领处 · 工作台</span>
           <span class="brand-sub mono">PROJECT WORKBENCH · AUTO REFRESH 3S</span>
         </span>
       </RouterLink>
@@ -222,8 +222,8 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ffc66b, #ffb454);
-  box-shadow: 0 6px 16px -6px rgba(255, 180, 84, 0.7);
+  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
+  box-shadow: 0 6px 16px -6px rgba(255, 138, 61, 0.7);
   padding: 3px;
 }
 
@@ -396,8 +396,8 @@ onUnmounted(() => {
 .progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ffb454, #ffc97a);
-  box-shadow: 0 0 16px rgba(255, 180, 84, 0.5);
+  background: linear-gradient(90deg, #ff8a3d, #ffb46b);
+  box-shadow: 0 0 16px rgba(255, 138, 61, 0.5);
   transition: width 0.5s ease;
 }
 
@@ -421,7 +421,7 @@ onUnmounted(() => {
 
 .phase-current {
   font-size: 13.5px;
-  color: #d5def0;
+  color: #f0e0d3;
 }
 
 .task-list {
@@ -436,7 +436,7 @@ onUnmounted(() => {
   gap: 10px;
   padding: 9px 12px;
   border-radius: 12px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border-soft);
 }
 
@@ -459,14 +459,14 @@ onUnmounted(() => {
 
 .task-badge.doing {
   color: var(--lf-amber-strong);
-  border-color: rgba(255, 180, 84, 0.45);
+  border-color: rgba(255, 138, 61, 0.45);
   background: var(--lf-amber-soft);
   animation: pulse 1.8s ease-in-out infinite;
 }
 
 .task-badge.todo {
-  color: #8a97b3;
-  border-color: #2e3c5e;
+  color: #b0968a;
+  border-color: #4a2c23;
   background: rgba(46, 60, 94, 0.3);
 }
 
@@ -503,7 +503,7 @@ onUnmounted(() => {
 .stat-cell {
   padding: 12px;
   border-radius: 12px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border-soft);
   text-align: center;
 }
@@ -531,7 +531,7 @@ onUnmounted(() => {
   display: flex;
   gap: 10px;
   font-size: 13px;
-  color: #d0d9eb;
+  color: #ecd9ca;
   line-height: 1.6;
 }
 

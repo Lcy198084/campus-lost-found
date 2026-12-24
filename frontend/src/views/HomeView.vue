@@ -36,7 +36,7 @@ const placeholder = computed(() => placeholders[placeholderIndex.value])
 
 const floatItems = [
   { icon: Mug, label: '保温杯', from: '#113c35', to: '#0c2a25', color: '#5ce1c4', cls: 'fi-1' },
-  { icon: Postcard, label: '校园卡', from: '#1c2a58', to: '#131c3e', color: '#8ca4ff', cls: 'fi-2' },
+  { icon: Postcard, label: '校园卡', from: '#3f221a', to: '#2b1712', color: '#ffb066', cls: 'fi-2' },
   { icon: Key, label: '钥匙', from: '#4a3a14', to: '#30260d', color: '#ffd166', cls: 'fi-3' },
   { icon: Umbrella, label: '雨伞', from: '#48203b', to: '#31152a', color: '#ff8fc0', cls: 'fi-4' },
 ]
@@ -50,7 +50,7 @@ const steps = [
   {
     no: 'STEP 02',
     title: '看线索',
-    desc: '小守会从招领处里挑出最像的几件，按匹配度排好，并告诉你它们像在哪里。',
+    desc: '小火龙会从招领处里挑出最像的几件，按匹配度排好，并告诉你它们像在哪里。',
   },
   {
     no: 'STEP 03',
@@ -136,10 +136,10 @@ onUnmounted(() => {
     <section class="hero-wrap">
       <div class="hero-inner">
         <div class="hero-copy">
-          <span class="eyebrow mono"><i class="eyebrow-dot"></i>[ 守夜人招领处 · 夜间在线 ]</span>
+          <span class="eyebrow mono"><i class="eyebrow-dot"></i>[ 小火龙招领处 · 炉火在线 ]</span>
           <h1 class="serif">丢了东西，<br />别急着<span class="hl">认命</span>。</h1>
           <p class="lead">
-            把丢掉的东西描述出来，或者把捡到的东西登记上来。守夜人替你守着，帮你从招领处里一件件翻出线索。
+            把丢掉的东西描述出来，或者把捡到的东西登记上来。小火龙替你守着，帮你从招领处里一件件翻出线索。
           </p>
 
           <div class="searchbar">
@@ -201,8 +201,8 @@ onUnmounted(() => {
           </div>
 
           <div class="quote-bubble">
-            <p>「凌晨两点，招领处还亮着灯。」</p>
-            <span class="mono">—— 值班员 萤</span>
+            <p>「凌晨两点，小火龙的炉火还亮着。」</p>
+            <span class="mono">—— 值班小火龙</span>
           </div>
         </div>
       </div>
@@ -210,11 +210,11 @@ onUnmounted(() => {
 
     <!-- 公告条 -->
     <div class="notice-bar">
-      <span class="ntag hot">守夜人公告</span>
+      <span class="ntag hot">小火龙公告</span>
       <span class="notice-text">
         今夜招领处有 <strong class="mono">{{ stats.open }}</strong> 件东西在等主人。捡到东西请及时登记，认领需要说清只有物主才知道的细节。
       </span>
-      <span class="notice-sign mono">— 值班员 萤</span>
+      <span class="notice-sign mono">— 值班小火龙</span>
     </div>
 
     <!-- 版块 -->
@@ -287,10 +287,10 @@ onUnmounted(() => {
             <div class="keeper-ava">
               <KeeperGirl :float="false" />
             </div>
-            <div class="keeper-name serif">萤<span class="role">招领处值班学姐</span></div>
+            <div class="keeper-name serif">焰<span class="role">招领处值班小火龙</span></div>
             <p class="keeper-quote">「又丢了？编号报一下，我帮你翻。」</p>
             <div class="keeper-bot mono">
-              <span class="bot-dot"></span>助手 小守 NX-01 在岗
+              <span class="bot-dot"></span>助手 小火龙 小焰 在岗
             </div>
           </div>
 
@@ -314,11 +314,11 @@ onUnmounted(() => {
 
           <div class="panel side-block">
             <div class="side-head">
-              <h3 class="serif">[ 守夜人提示 ]</h3>
+              <h3 class="serif">[ 小火龙提示 ]</h3>
             </div>
             <ul class="guide-list">
               <li><span class="mono">01</span>捡到东西先在招领处登记，写清颜色和地点</li>
-              <li><span class="mono">02</span>丢了东西发一张悬赏，小守会帮你找线索</li>
+              <li><span class="mono">02</span>丢了东西发一张悬赏，小火龙会帮你找线索</li>
               <li><span class="mono">03</span>认领时说说只有物主才知道的细节</li>
             </ul>
           </div>
@@ -377,7 +377,7 @@ onUnmounted(() => {
       <div class="cta-band">
         <div class="cta-text">
           <h3 class="serif">捡到东西，或者丢了东西？</h3>
-          <p>灯灭了以后，招领处还亮着。登记只需要半分钟。</p>
+          <p>夜深了，小火龙的炉火还亮着。登记只需要半分钟。</p>
         </div>
         <div class="cta-actions">
           <el-button size="large" class="cta-ghost" @click="router.push('/lost-items/new')">
@@ -410,7 +410,7 @@ onUnmounted(() => {
   inset: 0;
   background:
     radial-gradient(820px 420px at 88% -10%, rgba(64, 100, 214, 0.24), transparent 65%),
-    radial-gradient(680px 380px at -4% 100%, rgba(255, 180, 84, 0.07), transparent 60%);
+    radial-gradient(680px 380px at -4% 100%, rgba(255, 138, 61, 0.07), transparent 60%);
   pointer-events: none;
 }
 
@@ -431,8 +431,8 @@ onUnmounted(() => {
   gap: 8px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 180, 84, 0.08);
-  border: 1px solid rgba(255, 180, 84, 0.28);
+  background: rgba(255, 138, 61, 0.08);
+  border: 1px solid rgba(255, 138, 61, 0.28);
   font-size: 12px;
   font-weight: 600;
   color: var(--lf-amber-strong);
@@ -444,7 +444,7 @@ onUnmounted(() => {
   height: 7px;
   border-radius: 50%;
   background: var(--lf-amber);
-  box-shadow: 0 0 10px rgba(255, 180, 84, 0.9);
+  box-shadow: 0 0 10px rgba(255, 138, 61, 0.9);
   animation: pulse-dot 2s ease-in-out infinite;
 }
 
@@ -470,7 +470,7 @@ onUnmounted(() => {
 
 .hero-copy .hl {
   color: var(--lf-amber);
-  text-shadow: 0 0 26px rgba(255, 180, 84, 0.45);
+  text-shadow: 0 0 26px rgba(255, 138, 61, 0.45);
 }
 
 .lead {
@@ -488,16 +488,16 @@ onUnmounted(() => {
   max-width: 560px;
   margin-top: 28px;
   padding: 6px 6px 6px 16px;
-  background: #0e1628;
-  border: 1px solid #2a3a60;
+  background: #1e120f;
+  border: 1px solid #4a2c23;
   border-radius: 16px;
   box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.8);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .searchbar:focus-within {
-  border-color: rgba(255, 180, 84, 0.65);
-  box-shadow: 0 0 0 4px rgba(255, 180, 84, 0.12), 0 14px 34px -18px rgba(0, 0, 0, 0.8);
+  border-color: rgba(255, 138, 61, 0.65);
+  box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.12), 0 14px 34px -18px rgba(0, 0, 0, 0.8);
 }
 
 .s-icon {
@@ -526,14 +526,14 @@ onUnmounted(() => {
   padding: 0 20px;
   border: none;
   border-radius: 11px;
-  background: linear-gradient(135deg, #ffc66b, #ffb454);
+  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
   color: #221607;
   font-family: inherit;
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 8px 20px -8px rgba(255, 180, 84, 0.7);
+  box-shadow: 0 8px 20px -8px rgba(255, 138, 61, 0.7);
   transition: transform 0.18s ease, filter 0.18s ease;
 }
 
@@ -558,9 +558,9 @@ onUnmounted(() => {
 }
 
 .hot-words button {
-  border: 1px solid #243355;
+  border: 1px solid #3c231c;
   background: rgba(22, 32, 58, 0.7);
-  color: #a9b6d0;
+  color: #d2b8aa;
   font-family: var(--lf-font-mono);
   font-size: 12px;
   padding: 3px 10px;
@@ -570,7 +570,7 @@ onUnmounted(() => {
 }
 
 .hot-words button:hover {
-  border-color: rgba(255, 180, 84, 0.5);
+  border-color: rgba(255, 138, 61, 0.5);
   color: var(--lf-amber-strong);
   background: var(--lf-amber-soft);
 }
@@ -594,7 +594,7 @@ onUnmounted(() => {
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
   color: var(--lf-amber-strong);
-  text-shadow: 0 0 18px rgba(255, 180, 84, 0.3);
+  text-shadow: 0 0 18px rgba(255, 138, 61, 0.3);
 }
 
 .hstat .cap {
@@ -605,10 +605,10 @@ onUnmounted(() => {
 .hero-stats > i {
   width: 1px;
   height: 30px;
-  background: #243355;
+  background: #3c231c;
 }
 
-/* ---------- Hero 视觉：萤 + 小守 + 漂浮失物 ---------- */
+/* ---------- Hero 视觉：值班小火龙 + 小火龙 + 漂浮失物 ---------- */
 
 .hero-visual {
   position: relative;
@@ -627,7 +627,7 @@ onUnmounted(() => {
   height: 300px;
   right: 10px;
   bottom: 0;
-  background: radial-gradient(circle, rgba(255, 180, 84, 0.16), transparent 68%);
+  background: radial-gradient(circle, rgba(255, 138, 61, 0.16), transparent 68%);
 }
 
 .halo-cyan {
@@ -635,7 +635,7 @@ onUnmounted(() => {
   height: 260px;
   left: 10px;
   top: 10px;
-  background: radial-gradient(circle, rgba(110, 231, 242, 0.12), transparent 68%);
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.12), transparent 68%);
 }
 
 .keeper-wrap {
@@ -670,7 +670,7 @@ onUnmounted(() => {
 }
 
 .fi-label {
-  color: #dbe4f5;
+  color: #f3e2d5;
 }
 
 .fi-1 {
@@ -715,10 +715,10 @@ onUnmounted(() => {
   padding: 12px 14px;
   border-radius: 14px;
   background: rgba(18, 27, 48, 0.92);
-  border: 1px solid #2b3b60;
+  border: 1px solid #4c2c22;
   box-shadow: var(--lf-shadow);
   font-size: 13px;
-  color: #d5def0;
+  color: #f0e0d3;
   z-index: 3;
 }
 
@@ -730,8 +730,8 @@ onUnmounted(() => {
   width: 12px;
   height: 12px;
   background: rgba(18, 27, 48, 0.92);
-  border-right: 1px solid #2b3b60;
-  border-bottom: 1px solid #2b3b60;
+  border-right: 1px solid #4c2c22;
+  border-bottom: 1px solid #4c2c22;
   transform: rotate(45deg);
 }
 
@@ -840,7 +840,7 @@ onUnmounted(() => {
 }
 
 .thread-row:hover {
-  background: rgba(255, 180, 84, 0.05);
+  background: rgba(255, 138, 61, 0.05);
 }
 
 .thread-icon {
@@ -921,7 +921,7 @@ onUnmounted(() => {
 .keeper-card {
   padding: 16px 18px 18px;
   background: linear-gradient(170deg, #15203a, #101829);
-  border-color: #2a3a60;
+  border-color: #4a2c23;
   position: relative;
   overflow: hidden;
 }
@@ -963,7 +963,7 @@ onUnmounted(() => {
   margin-top: 8px;
   text-align: center;
   font-size: 13px;
-  color: #c7d2e6;
+  color: #ecd9ca;
 }
 
 .keeper-bot {
@@ -983,7 +983,7 @@ onUnmounted(() => {
   height: 7px;
   border-radius: 50%;
   background: var(--lf-cyan);
-  box-shadow: 0 0 8px rgba(110, 231, 242, 0.9);
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.9);
   animation: pulse-dot 2.2s ease-in-out infinite;
 }
 
@@ -1097,8 +1097,8 @@ onUnmounted(() => {
 
 .cat-tile:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 180, 84, 0.45);
-  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 180, 84, 0.1);
+  border-color: rgba(255, 138, 61, 0.45);
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 138, 61, 0.1);
 }
 
 .cat-icon {
@@ -1138,7 +1138,7 @@ onUnmounted(() => {
   top: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, rgba(255, 180, 84, 0.65), transparent);
+  background: linear-gradient(90deg, rgba(255, 138, 61, 0.65), transparent);
 }
 
 .step-no {
@@ -1166,8 +1166,8 @@ onUnmounted(() => {
 .cta-band {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(140deg, #172a52, #121d38 55%, #101829);
-  border: 1px solid #2a3a60;
+  background: linear-gradient(140deg, #3f221a, #121d38 55%, #101829);
+  border: 1px solid #4a2c23;
   color: #fff;
   border-radius: 22px;
   padding: 36px 42px;
@@ -1186,7 +1186,7 @@ onUnmounted(() => {
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 180, 84, 0.22), transparent 68%);
+  background: radial-gradient(circle, rgba(255, 138, 61, 0.22), transparent 68%);
   pointer-events: none;
 }
 

@@ -412,7 +412,7 @@ onMounted(() => {
       <div class="page-heading">
         <div>
           <span class="kicker mono">[ 管理后台 · ADMIN CONSOLE ]</span>
-          <h2>守夜人控制台</h2>
+          <h2>小火龙控制台</h2>
           <p>查看数据统计，管理失物、寻物、认领申请、用户与异步任务队列</p>
         </div>
         <el-button :loading="overviewLoading" @click="refreshCurrent">
@@ -796,7 +796,7 @@ onMounted(() => {
 .ov-card {
   padding: 14px 16px;
   border-radius: 14px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border-soft);
 }
 
@@ -823,7 +823,7 @@ onMounted(() => {
 .ov-panel {
   padding: 16px 18px;
   border-radius: 14px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border-soft);
 }
 
@@ -877,14 +877,14 @@ onMounted(() => {
   flex: 1;
   height: 10px;
   border-radius: 999px;
-  background: #16203a;
+  background: #2a1814;
   overflow: hidden;
 }
 
 .cat-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ffb454, #ffc97a);
+  background: linear-gradient(90deg, #ff8a3d, #ffb46b);
 }
 
 .cat-bar-count {
@@ -922,11 +922,11 @@ onMounted(() => {
   width: 55%;
   max-width: 26px;
   border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(180deg, #ffc97a, #ff8a3d);
+  background: linear-gradient(180deg, #ffb46b, #ff8a3d);
 }
 
 .trend-bar.cool {
-  background: linear-gradient(180deg, #6ee7f2, #3f8cff);
+  background: linear-gradient(180deg, #ffd166, #ff8a3d);
 }
 
 .trend-date {
@@ -971,10 +971,10 @@ onMounted(() => {
 .dead-row {
   padding: 10px 14px;
   border-radius: 10px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border-soft);
   font-size: 13px;
-  color: #d5def0;
+  color: #f0e0d3;
   display: flex;
   gap: 10px;
   align-items: center;

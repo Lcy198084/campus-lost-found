@@ -187,8 +187,8 @@ onMounted(async () => {
         </el-form-item>
 
         <div class="night-tip">
-          <span class="tip-label mono">[ 守夜人提示 ]</span>
-          <p>提交后，正在寻找失物的同学就能在失物招领里看到这件物品，小守也会把它推荐给正在寻找的悬赏。</p>
+          <span class="tip-label mono">[ 小火龙提示 ]</span>
+          <p>提交后，正在寻找失物的同学就能在失物招领里看到这件物品，小火龙也会把它推荐给正在寻找的悬赏。</p>
         </div>
 
         <div class="form-actions">
@@ -245,7 +245,7 @@ onMounted(async () => {
   margin-top: 6px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px dashed var(--lf-border);
 }
 

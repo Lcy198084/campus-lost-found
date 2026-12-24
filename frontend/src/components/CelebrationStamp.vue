@@ -55,7 +55,7 @@ onUnmounted(() => {
             <span>物归原主</span>
           </div>
           <p v-if="title" class="celebrate-title">《{{ title }}》</p>
-          <p class="celebrate-sub">又一件东西回家了 · 小守敬礼</p>
+          <p class="celebrate-sub">又一件东西回家了 · 小火龙敬礼</p>
         </div>
       </div>
     </Transition>
@@ -82,8 +82,8 @@ onUnmounted(() => {
   padding: 40px 44px 30px;
   border-radius: 24px;
   background: linear-gradient(160deg, #17223c, #101829);
-  border: 1px solid #2a3a60;
-  box-shadow: 0 0 60px rgba(255, 180, 84, 0.16), var(--lf-shadow-lg);
+  border: 1px solid #4a2c23;
+  box-shadow: 0 0 60px rgba(255, 138, 61, 0.16), var(--lf-shadow-lg);
   text-align: center;
   overflow: hidden;
 }
@@ -147,7 +147,7 @@ onUnmounted(() => {
 .sp1 {
   left: 14%;
   top: 16%;
-  background: #ffb454;
+  background: #ff8a3d;
   --dx: 26px;
   --rot: 120deg;
 }
@@ -155,7 +155,7 @@ onUnmounted(() => {
 .sp2 {
   left: 82%;
   top: 12%;
-  background: #6ee7f2;
+  background: #ffd166;
   --dx: -22px;
   --rot: -140deg;
   animation-delay: 0.35s;
@@ -173,7 +173,7 @@ onUnmounted(() => {
 .sp4 {
   left: 70%;
   top: 22%;
-  background: #ffb454;
+  background: #ff8a3d;
   width: 6px;
   height: 6px;
   --dx: -26px;
@@ -184,7 +184,7 @@ onUnmounted(() => {
 .sp5 {
   left: 88%;
   top: 62%;
-  background: #a78bfa;
+  background: #d9a7ff;
   --dx: 12px;
   --rot: -100deg;
   animation-delay: 0.5s;

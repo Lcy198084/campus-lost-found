@@ -16,8 +16,8 @@ const points = [
       <RouterLink to="/" class="auth-brand">
         <span class="brand-mark"><BotMark /></span>
         <span class="brand-text">
-          <span class="brand-name serif">守夜人招领处</span>
-          <span class="brand-sub mono">NIGHT WATCH · LOST &amp; FOUND</span>
+          <span class="brand-name serif">小火龙招领处</span>
+          <span class="brand-sub mono">LITTLE DRAGON · LOST &amp; FOUND</span>
         </span>
       </RouterLink>
 
@@ -44,8 +44,8 @@ const points = [
       <div class="aside-star st4"></div>
 
       <div class="aside-top">
-        <span class="aside-tag mono"><i></i>[ 守夜人招领处 · 夜间在线 ]</span>
-        <h2 class="serif">夜深了，<br /><span>招领处还亮着灯。</span></h2>
+        <span class="aside-tag mono"><i></i>[ 小火龙招领处 · 炉火在线 ]</span>
+        <h2 class="serif">夜深了，<br /><span>炉火还亮着。</span></h2>
         <p class="aside-lead">全校同学的失物招领处。捡到东西的同学登记物品，丢了东西的同学写下悬赏，在这里碰个面。</p>
       </div>
 
@@ -69,8 +69,8 @@ const points = [
       </ul>
 
       <div class="aside-foot">
-        <p class="quote serif">「凌晨两点，招领处还亮着灯。」</p>
-        <span class="quote-by mono">— 值班员 萤 · 助手 小守 NX-01</span>
+        <p class="quote serif">「凌晨两点，小火龙的炉火还亮着。」</p>
+        <span class="quote-by mono">— 值班小火龙</span>
       </div>
     </aside>
   </div>
@@ -104,8 +104,8 @@ const points = [
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ffc66b, #ffb454);
-  box-shadow: 0 6px 16px -6px rgba(255, 180, 84, 0.7);
+  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
+  box-shadow: 0 6px 16px -6px rgba(255, 138, 61, 0.7);
   padding: 3px;
 }
 
@@ -168,7 +168,7 @@ const points = [
 .auth-aside {
   position: relative;
   overflow: hidden;
-  background: #0e1528;
+  background: #1e120f;
   color: #fff;
   padding: 46px 52px 38px;
   display: flex;
@@ -189,7 +189,7 @@ const points = [
   height: 460px;
   right: -120px;
   bottom: -140px;
-  background: radial-gradient(circle, rgba(255, 180, 84, 0.24), transparent 66%);
+  background: radial-gradient(circle, rgba(255, 138, 61, 0.24), transparent 66%);
 }
 
 .glow-blue {
@@ -197,7 +197,7 @@ const points = [
   height: 460px;
   left: -160px;
   top: -160px;
-  background: radial-gradient(circle, rgba(66, 100, 214, 0.32), transparent 66%);
+  background: radial-gradient(circle, rgba(255, 100, 40, 0.32), transparent 66%);
 }
 
 .aside-star {
@@ -259,8 +259,8 @@ const points = [
   font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--lf-amber-strong);
-  border: 1px solid rgba(255, 180, 84, 0.32);
-  background: rgba(255, 180, 84, 0.08);
+  border: 1px solid rgba(255, 138, 61, 0.32);
+  background: rgba(255, 138, 61, 0.08);
   border-radius: 999px;
   padding: 5px 12px;
   margin-bottom: 20px;
@@ -271,7 +271,7 @@ const points = [
   height: 7px;
   border-radius: 50%;
   background: var(--lf-amber);
-  box-shadow: 0 0 10px rgba(255, 180, 84, 0.9);
+  box-shadow: 0 0 10px rgba(255, 138, 61, 0.9);
 }
 
 .auth-aside h2 {
@@ -284,11 +284,11 @@ const points = [
 
 .auth-aside h2 span {
   color: var(--lf-amber);
-  text-shadow: 0 0 28px rgba(255, 180, 84, 0.4);
+  text-shadow: 0 0 28px rgba(255, 138, 61, 0.4);
 }
 
 .aside-lead {
-  color: #a7b3cb;
+  color: #cbb0a1;
   font-size: 13.5px;
   line-height: 1.8;
   max-width: 400px;
@@ -335,8 +335,8 @@ const points = [
   font-size: 12px;
   font-weight: 700;
   color: var(--lf-amber);
-  border: 1px solid rgba(255, 180, 84, 0.35);
-  background: rgba(255, 180, 84, 0.07);
+  border: 1px solid rgba(255, 138, 61, 0.35);
+  background: rgba(255, 138, 61, 0.07);
   border-radius: 7px;
   padding: 2px 7px;
   flex-shrink: 0;
@@ -348,12 +348,12 @@ const points = [
   font-size: 14px;
   font-weight: 700;
   margin-bottom: 2px;
-  color: #eef2fb;
+  color: #f8ece3;
 }
 
 .points p {
   font-size: 13px;
-  color: #93a0bb;
+  color: #b89b8b;
   line-height: 1.6;
 }
 
@@ -369,7 +369,7 @@ const points = [
 
 .quote {
   font-size: 14px;
-  color: #dfe6f4;
+  color: #f5e7dc;
   letter-spacing: 0.02em;
 }
 

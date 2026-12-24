@@ -238,13 +238,13 @@ function formatScore(score: number | null) {
 
 function scoreColor(score: number | null) {
   if (score == null) {
-    return '#ffb454'
+    return '#ff8a3d'
   }
   if (score >= 80) {
     return '#4ade80'
   }
   if (score >= 60) {
-    return '#ffb454'
+    return '#ff8a3d'
   }
   return '#ff8b7a'
 }
@@ -267,7 +267,7 @@ onMounted(() => {
       <div>
         <span class="kicker mono">[ 搜索 · SEARCH ]</span>
         <h2>搜索招领处</h2>
-        <p>直接描述物品的颜色、地点和特征，小守同时帮你翻失物和寻物启事</p>
+        <p>直接描述物品的颜色、地点和特征，小火龙同时帮你翻失物和寻物启事</p>
       </div>
     </div>
 
@@ -484,7 +484,7 @@ onMounted(() => {
   padding: 4px;
   margin-top: 18px;
   border-radius: 12px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border);
 }
 
@@ -545,8 +545,8 @@ onMounted(() => {
 }
 
 .pill-tabs button.active {
-  border-color: rgba(255, 180, 84, 0.55);
-  background: rgba(255, 180, 84, 0.12);
+  border-color: rgba(255, 138, 61, 0.55);
+  background: rgba(255, 138, 61, 0.12);
   color: var(--lf-amber-strong);
   font-weight: 600;
 }
@@ -569,7 +569,7 @@ onMounted(() => {
   padding: 1px 9px;
   border-radius: 6px;
   background: var(--lf-amber-soft);
-  border: 1px solid rgba(255, 180, 84, 0.4);
+  border: 1px solid rgba(255, 138, 61, 0.4);
   color: var(--lf-amber-strong);
   font-size: 12px;
 }
@@ -577,7 +577,7 @@ onMounted(() => {
 .filter-hint.subtle {
   background: rgba(90, 160, 255, 0.1);
   border-color: rgba(90, 160, 255, 0.3);
-  color: #9dc0ff;
+  color: #ffb066;
 }
 
 .fallback-alert {
@@ -612,7 +612,7 @@ onMounted(() => {
 
 .hit-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 180, 84, 0.45);
+  border-color: rgba(255, 138, 61, 0.45);
 }
 
 .hit-title-row {
@@ -712,7 +712,7 @@ onMounted(() => {
 }
 
 .seek-row:hover {
-  border-color: rgba(255, 180, 84, 0.45);
+  border-color: rgba(255, 138, 61, 0.45);
 }
 
 .row-icon {

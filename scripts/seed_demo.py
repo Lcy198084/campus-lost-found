@@ -1,4 +1,4 @@
-"""守夜人招领处 · 演示数据脚本
+"""小火龙招领处 · 演示数据脚本
 
 基于 docs/数据/小窝失物招领_脱敏语料.json 中的真实校园分布，
 通过后端 HTTP 接口写入演示数据：注册账号、登记失物、发布寻物、
@@ -191,7 +191,7 @@ def main():
             return
 
     tokens = {name: ensure_user(name, nick, phone) for name, nick, phone in USERS}
-    ensure_user("night_admin", "守夜人管理员", "13800010000")
+    ensure_user("night_admin", "小火龙管理员", "13800010000")
     mysql_exec("UPDATE sys_user SET role='ADMIN' WHERE username='night_admin';")
     for name, token in tokens.items():
         me = api("GET", "/api/auth/me", token=token)

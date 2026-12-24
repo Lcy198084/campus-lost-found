@@ -81,7 +81,7 @@ function clear() {
 .drop {
   width: 100%;
   min-height: 118px;
-  border: 1.5px dashed #2e3d64;
+  border: 1.5px dashed #4f2d23;
   border-radius: 14px;
   background: rgba(15, 23, 41, 0.6);
   display: flex;
@@ -100,9 +100,9 @@ function clear() {
 }
 
 .drop:hover {
-  border-color: rgba(255, 180, 84, 0.6);
+  border-color: rgba(255, 138, 61, 0.6);
   color: var(--lf-amber-strong);
-  background: rgba(255, 180, 84, 0.05);
+  background: rgba(255, 138, 61, 0.05);
 }
 
 .drop:disabled {
@@ -133,7 +133,7 @@ function clear() {
   object-fit: cover;
   border-radius: 12px;
   border: 1px solid var(--lf-border);
-  background: #0c1324;
+  background: #170c0a;
 }
 
 .preview-actions {

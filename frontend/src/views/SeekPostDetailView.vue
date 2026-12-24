@@ -79,7 +79,7 @@ function scoreColor(score: number) {
     return '#4ade80'
   }
   if (score >= 60) {
-    return '#ffb454'
+    return '#ff8a3d'
   }
   return '#ff8b7a'
 }
@@ -348,7 +348,7 @@ onUnmounted(stopPolling)
             <span class="bracket">[</span> 线索 <span class="bracket">]</span>
             <span class="count-badge mono">{{ matches.length }}</span>
           </h2>
-          <p>小守根据你描述的颜色、地点和特征，从招领处里挑出来的相似失物</p>
+          <p>小火龙根据你描述的颜色、地点和特征，从招领处里挑出来的相似失物</p>
         </div>
         <el-button :loading="matchesLoading" @click="refreshMatches">
           <el-icon class="mr-1"><Refresh /></el-icon>刷新线索
@@ -369,7 +369,7 @@ onUnmounted(stopPolling)
               <MascotBot pose="search" />
             </div>
           </div>
-          <p class="scan-title serif">小守正在翻遍招领处…</p>
+          <p class="scan-title serif">小火龙正在翻遍招领处…</p>
           <p class="scan-sub mono">SCANNING · 通常几秒内就能翻出线索</p>
           <el-button class="scan-btn" :loading="matchesLoading" @click="refreshMatches">
             <el-icon class="mr-1"><Refresh /></el-icon>再翻一次
@@ -378,7 +378,7 @@ onUnmounted(stopPolling)
         <EmptyState
           v-else
           text="这张悬赏已经不再匹配了"
-          sub="它当前不是寻找中的状态，重新开启后小守会继续帮你翻"
+          sub="它当前不是寻找中的状态，重新开启后小火龙会继续帮你翻"
           pose="sleep"
           :size="124"
         />
@@ -545,8 +545,8 @@ onUnmounted(stopPolling)
   margin-top: 18px;
   font-size: 14.5px;
   line-height: 1.85;
-  color: #cbd5e8;
-  background: #0e1628;
+  color: #ecd9ca;
+  background: #1e120f;
   border: 1px solid var(--lf-border);
   border-radius: 12px;
   padding: 16px 18px;
@@ -563,7 +563,7 @@ onUnmounted(stopPolling)
   object-fit: cover;
   border-radius: 14px;
   border: 1px solid var(--lf-border);
-  background: #0c1324;
+  background: #170c0a;
 }
 
 .matches-head {
@@ -597,7 +597,7 @@ onUnmounted(stopPolling)
   padding: 0 7px;
   border-radius: 6px;
   background: var(--lf-amber-soft);
-  border: 1px solid rgba(255, 180, 84, 0.45);
+  border: 1px solid rgba(255, 138, 61, 0.45);
   color: var(--lf-amber-strong);
   font-size: 12px;
   font-weight: 700;
@@ -612,7 +612,7 @@ onUnmounted(stopPolling)
 .scan-panel {
   padding: 26px 20px 34px;
   text-align: center;
-  background: radial-gradient(600px 260px at 50% 0%, rgba(110, 231, 242, 0.08), transparent 70%), var(--lf-surface);
+  background: radial-gradient(600px 260px at 50% 0%, rgba(255, 209, 102, 0.08), transparent 70%), var(--lf-surface);
 }
 
 .scan-visual {
@@ -640,7 +640,7 @@ onUnmounted(stopPolling)
   height: 120px;
   margin: -60px 0 0 -60px;
   border-radius: 50%;
-  border: 1.5px solid rgba(110, 231, 242, 0.55);
+  border: 1.5px solid rgba(255, 209, 102, 0.55);
   animation: radar-expand 2.8s ease-out infinite;
 }
 
@@ -693,7 +693,7 @@ onUnmounted(stopPolling)
   padding: 8px 14px;
   border-radius: 10px;
   background: var(--lf-amber-soft);
-  border: 1px solid rgba(255, 180, 84, 0.3);
+  border: 1px solid rgba(255, 138, 61, 0.3);
   color: var(--lf-amber-strong);
   font-size: 13px;
   font-weight: 700;
@@ -722,16 +722,16 @@ onUnmounted(stopPolling)
 
 .match-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 180, 84, 0.45);
-  box-shadow: 0 16px 34px -20px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 180, 84, 0.07);
+  border-color: rgba(255, 138, 61, 0.45);
+  box-shadow: 0 16px 34px -20px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 138, 61, 0.07);
 }
 
 .rank {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: rgba(255, 180, 84, 0.14);
-  border: 1px solid rgba(255, 180, 84, 0.42);
+  background: rgba(255, 138, 61, 0.14);
+  border: 1px solid rgba(255, 138, 61, 0.42);
   color: var(--lf-amber-strong);
   font-weight: 800;
   font-size: 13px;
@@ -770,7 +770,7 @@ onUnmounted(stopPolling)
   gap: 6px;
   align-items: flex-start;
   font-size: 13.5px;
-  color: #b9c5db;
+  color: #e0cbbf;
   line-height: 1.6;
   margin-bottom: 10px;
 }
@@ -795,7 +795,7 @@ onUnmounted(stopPolling)
   font-size: 12px;
   color: var(--lf-text-secondary);
   background: rgba(30, 42, 71, 0.65);
-  border: 1px solid #243355;
+  border: 1px solid #3c231c;
   padding: 2px 10px;
   border-radius: 999px;
   line-height: 1.7;
@@ -861,7 +861,7 @@ onUnmounted(stopPolling)
     padding: 1px 7px;
     border-radius: 6px;
     background: var(--lf-amber-soft);
-    border: 1px solid rgba(255, 180, 84, 0.42);
+    border: 1px solid rgba(255, 138, 61, 0.42);
     color: var(--lf-amber-strong);
     font-size: 12px;
     font-weight: 700;

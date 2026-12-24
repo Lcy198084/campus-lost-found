@@ -25,7 +25,7 @@ function go(path: string) {
     <template #header>
       <div class="guide-head">
         <span class="mono kicker">[ 新手指引 · WELCOME ]</span>
-        <h2 class="serif">欢迎来到守夜人招领处</h2>
+        <h2 class="serif">欢迎来到小火龙招领处</h2>
         <p>三步就能在这里找到失物或把东西还给失主</p>
       </div>
     </template>
@@ -34,7 +34,7 @@ function go(path: string) {
       <div class="guide-card">
         <span class="step mono">01</span>
         <h3>我丢了东西</h3>
-        <p>发一张寻物悬赏，写清颜色、地点和特征，小守几秒内帮你翻相似失物。</p>
+        <p>发一张寻物悬赏，写清颜色、地点和特征，小火龙几秒内帮你翻相似失物。</p>
         <el-button size="small" @click="go('/seek-posts/new')">去发寻物启事</el-button>
       </div>
       <div class="guide-card">
@@ -99,7 +99,7 @@ function go(path: string) {
   gap: 8px;
   padding: 14px;
   border-radius: 12px;
-  background: #0e1628;
+  background: #1e120f;
   border: 1px solid var(--lf-border);
 }
 

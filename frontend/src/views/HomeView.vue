@@ -136,10 +136,10 @@ onUnmounted(() => {
     <section class="hero-wrap">
       <div class="hero-inner">
         <div class="hero-copy">
-          <span class="eyebrow mono"><i class="eyebrow-dot"></i>[ 小火龙招领处 · 炉火在线 ]</span>
-          <h1 class="serif">丢了东西，<br />别急着<span class="hl">认命</span>。</h1>
+          <span class="eyebrow mono"><i class="eyebrow-dot"></i>[ 小火龙招领处 · 校园失物招领 ]</span>
+          <h1 class="serif">丢了东西，<br />先来这里<span class="hl">找找</span>。</h1>
           <p class="lead">
-            把丢掉的东西描述出来，或者把捡到的东西登记上来。小火龙替你守着，帮你从招领处里一件件翻出线索。
+            丢了东西就描述出来，捡到东西就登记上来，小火龙帮你把线索对上。
           </p>
 
           <div class="searchbar">
@@ -201,7 +201,7 @@ onUnmounted(() => {
           </div>
 
           <div class="quote-bubble">
-            <p>「凌晨两点，小火龙的炉火还亮着。」</p>
+            <p>「东西丢了别着急，写清特征更容易找到。」</p>
             <span class="mono">—— 值班小火龙</span>
           </div>
         </div>
@@ -212,7 +212,7 @@ onUnmounted(() => {
     <div class="notice-bar">
       <span class="ntag hot">小火龙公告</span>
       <span class="notice-text">
-        今夜招领处有 <strong class="mono">{{ stats.open }}</strong> 件东西在等主人。捡到东西请及时登记，认领需要说清只有物主才知道的细节。
+        招领处现在有 <strong class="mono">{{ stats.open }}</strong> 件东西在等主人。捡到东西请及时登记，认领需要说清只有物主才知道的细节。
       </span>
       <span class="notice-sign mono">— 值班小火龙</span>
     </div>
@@ -223,8 +223,8 @@ onUnmounted(() => {
         <div class="board-main">
           <div class="section-head">
             <div>
-              <h2 class="serif">[ 今夜招领 ]</h2>
-              <p>刚被捡到、还在等主人的东西</p>
+              <h2 class="serif">[ 最新招领 ]</h2>
+              <p>最近登记的失物</p>
             </div>
             <RouterLink to="/search?type=lost" class="more-link mono">全部失物 →</RouterLink>
           </div>
@@ -288,7 +288,7 @@ onUnmounted(() => {
               <KeeperGirl :float="false" />
             </div>
             <div class="keeper-name serif">焰<span class="role">招领处值班小火龙</span></div>
-            <p class="keeper-quote">「又丢了？编号报一下，我帮你翻。」</p>
+            <p class="keeper-quote">「捡到或丢了东西，都可以来问我。」</p>
             <div class="keeper-bot mono">
               <span class="bot-dot"></span>助手 小火龙 小焰 在岗
             </div>
@@ -296,7 +296,7 @@ onUnmounted(() => {
 
           <div class="panel side-block">
             <div class="side-head">
-              <h3 class="serif">[ 悬赏高挂 ]</h3>
+              <h3 class="serif">[ 最新寻物 ]</h3>
               <RouterLink to="/search?type=seek" class="more-link mono">全部 →</RouterLink>
             </div>
             <div v-if="seeks.length > 0" class="side-threads">
@@ -314,7 +314,7 @@ onUnmounted(() => {
 
           <div class="panel side-block">
             <div class="side-head">
-              <h3 class="serif">[ 小火龙提示 ]</h3>
+              <h3 class="serif">[ 小提示 ]</h3>
             </div>
             <ul class="guide-list">
               <li><span class="mono">01</span>捡到东西先在招领处登记，写清颜色和地点</li>
@@ -377,7 +377,7 @@ onUnmounted(() => {
       <div class="cta-band">
         <div class="cta-text">
           <h3 class="serif">捡到东西，或者丢了东西？</h3>
-          <p>夜深了，小火龙的炉火还亮着。登记只需要半分钟。</p>
+          <p>登记或发布寻物只需要半分钟。</p>
         </div>
         <div class="cta-actions">
           <el-button size="large" class="cta-ghost" @click="router.push('/lost-items/new')">

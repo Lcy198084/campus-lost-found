@@ -168,7 +168,7 @@ function handlePublish(command: string) {
             <span class="brand-mark small"><BotMark /></span>
             <div>
               <div class="footer-title serif">小火龙招领处</div>
-              <div class="footer-desc">炉火不灭，这里一直为你留着一盏灯 · 校园失物招领</div>
+              <div class="footer-desc">校园失物招领 · 让每件东西都能回家</div>
             </div>
           </div>
           <div class="footer-links">
@@ -188,7 +188,7 @@ function handlePublish(command: string) {
           <span>© 2026 小火龙招领处 · 哈尔滨工业大学（威海）</span>
           <span class="footer-right">
             <RouterLink to="/status" class="workbench-link">工作台</RouterLink>
-            <span>夜深了，注意休息 · 小火龙在岗</span>
+            <span>校园失物招领服务 · 小火龙在线</span>
           </span>
         </div>
       </div>

@@ -6,7 +6,7 @@ withDefaults(
   }>(),
   {
     float: true,
-    ariaLabel: '小火龙招领处的值班小火龙焰，手托一团暖光炉火',
+    ariaLabel: '小火龙招领处的值班小火龙焰，是一只友善的喷火小龙',
   },
 )
 </script>
@@ -19,10 +19,9 @@ withDefaults(
     role="img"
     :aria-label="ariaLabel"
   >
-    <circle cx="196" cy="214" r="60" fill="#FF8A3D" opacity="0.12" />
-    <circle cx="196" cy="214" r="38" fill="#FFD166" opacity="0.16" />
+    <circle cx="118" cy="150" r="104" fill="#FF8A3D" opacity="0.08" />
 
-    <g transform="translate(34 54) scale(0.8)">
+    <g transform="translate(28 40) scale(0.75)">
       <path
         class="spark s1"
         d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z"
@@ -32,7 +31,7 @@ withDefaults(
         stroke-linejoin="round"
       />
     </g>
-    <g transform="translate(212 92) scale(0.7)">
+    <g transform="translate(218 96) scale(0.65)">
       <path
         class="spark s2"
         d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z"
@@ -42,152 +41,170 @@ withDefaults(
         stroke-linejoin="round"
       />
     </g>
-    <g transform="translate(26 150) scale(0.55)">
-      <path
-        class="spark s3"
-        d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z"
-        fill="#FFB066"
-        stroke="#1a0c08"
-        stroke-width="4.5"
-        stroke-linejoin="round"
-      />
-    </g>
 
+    <!-- 长尾巴与尾焰 -->
     <path
-      d="M78 248 C40 272 16 246 26 220"
+      d="M80 236 C46 264 18 246 24 218"
       fill="none"
       stroke="#1a0c08"
-      stroke-width="26"
+      stroke-width="30"
       stroke-linecap="round"
     />
     <path
-      d="M78 248 C40 272 16 246 26 220"
+      d="M80 236 C46 264 18 246 24 218"
       fill="none"
-      stroke="#E5582D"
-      stroke-width="14"
+      stroke="#FF8B42"
+      stroke-width="18"
       stroke-linecap="round"
     />
     <g class="tail-flame">
       <path
-        d="M26 210 C38 222 42 234 32 242 C22 248 12 242 12 232 C12 222 18 214 26 210 Z"
-        fill="#FF5C35"
-        stroke="#1a0c08"
-        stroke-width="5.5"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M26 222 C32 228 33 234 28 238 C23 240 20 237 20 232 C20 228 22 225 26 222 Z"
-        fill="#FFD166"
-      />
-    </g>
-
-    <path
-      d="M84 152 C38 122 10 86 20 66 C40 74 56 92 64 112 C60 92 62 72 72 62 C84 82 92 112 96 140 Z"
-      fill="#D94F2A"
-      stroke="#1a0c08"
-      stroke-width="6.5"
-      stroke-linejoin="round"
-    />
-    <path
-      d="M156 152 C202 122 230 86 220 66 C200 74 184 92 176 112 C180 92 178 72 168 62 C156 82 148 112 144 140 Z"
-      fill="#D94F2A"
-      stroke="#1a0c08"
-      stroke-width="6.5"
-      stroke-linejoin="round"
-    />
-
-    <path
-      d="M58 170 C66 146 86 136 112 136 C138 136 158 146 166 170 L176 246 C176 258 168 264 156 264 L68 264 C56 264 48 258 48 246 Z"
-      fill="#F06A32"
-      stroke="#1a0c08"
-      stroke-width="6.5"
-      stroke-linejoin="round"
-    />
-    <ellipse cx="112" cy="212" rx="40" ry="44" fill="#FFD9A6" />
-    <path d="M112 188 L124 207 L112 226 L100 207 Z" fill="#FFB066" opacity="0.8" />
-    <path d="M92 232 Q112 244 132 232" fill="none" stroke="#E58A45" stroke-width="4" stroke-linecap="round" opacity="0.7" />
-
-    <rect x="72" y="260" width="30" height="24" rx="11" fill="#C94A22" stroke="#1a0c08" stroke-width="6" />
-    <rect x="122" y="260" width="30" height="24" rx="11" fill="#C94A22" stroke="#1a0c08" stroke-width="6" />
-
-    <ellipse
-      cx="58"
-      cy="214"
-      rx="14"
-      ry="29"
-      transform="rotate(10 58 214)"
-      fill="#F06A32"
-      stroke="#1a0c08"
-      stroke-width="6"
-    />
-    <circle cx="54" cy="244" r="10" fill="#FFD9A6" stroke="#1a0c08" stroke-width="5.5" />
-
-    <ellipse
-      cx="174"
-      cy="208"
-      rx="14"
-      ry="30"
-      transform="rotate(38 174 208)"
-      fill="#F06A32"
-      stroke="#1a0c08"
-      stroke-width="6"
-    />
-    <circle cx="188" cy="236" r="11" fill="#FFD9A6" stroke="#1a0c08" stroke-width="5.5" />
-
-    <g class="flame-orb">
-      <path
-        d="M196 172 C208 188 224 198 222 214 C220 232 208 244 196 244 C184 244 172 232 170 214 C168 198 184 188 196 172 Z"
-        fill="#FF8A3D"
+        d="M24 200 C36 212 40 226 30 236 C20 244 8 238 6 226 C4 214 12 206 24 200 Z"
+        fill="#FF5C2E"
         stroke="#1a0c08"
         stroke-width="6"
         stroke-linejoin="round"
       />
       <path
-        d="M196 194 C203 203 210 209 208 219 C207 228 202 234 196 234 C190 234 185 228 184 219 C182 209 189 203 196 194 Z"
+        d="M24 215 C30 221 32 228 27 233 C22 236 17 233 17 227 C17 223 20 219 24 215 Z"
         fill="#FFD166"
-      />
-      <path
-        d="M196 212 C200 218 202 222 200 227 C198 231 194 231 192 227 C190 223 192 218 196 212 Z"
-        fill="#FFF3D6"
       />
     </g>
 
+    <!-- 展开的龙翅膀 -->
     <path
-      d="M74 58 C60 38 52 20 58 6 C74 18 86 32 92 48 Z"
+      d="M96 140 C72 112 42 92 12 86 C22 102 26 116 24 132 C40 124 54 124 66 130 C62 142 64 152 70 162 C84 154 92 148 96 140 Z"
+      fill="#FF6A2B"
+      stroke="#1a0c08"
+      stroke-width="6.5"
+      stroke-linejoin="round"
+    />
+    <path d="M24 132 C40 124 54 124 66 130" fill="none" stroke="#C94A22" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+    <path d="M70 162 C72 148 78 132 90 120" fill="none" stroke="#C94A22" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+    <path
+      d="M144 140 C168 112 198 92 228 86 C218 102 214 116 216 132 C200 124 186 124 174 130 C178 142 176 152 170 162 C156 154 148 148 144 140 Z"
+      fill="#FF6A2B"
+      stroke="#1a0c08"
+      stroke-width="6.5"
+      stroke-linejoin="round"
+    />
+    <path d="M216 132 C200 124 186 124 174 130" fill="none" stroke="#C94A22" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+    <path d="M170 162 C168 148 162 132 150 120" fill="none" stroke="#C94A22" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+
+    <!-- 圆润的身体 -->
+    <path
+      d="M120 132 C154 132 174 158 174 200 C174 238 152 260 120 260 C88 260 66 238 66 200 C66 158 86 132 120 132 Z"
+      fill="#FF8B42"
+      stroke="#1a0c08"
+      stroke-width="7"
+      stroke-linejoin="round"
+    />
+    <ellipse cx="120" cy="208" rx="36" ry="42" fill="#FFE1B0" />
+    <path d="M102 206 Q120 216 138 206" fill="none" stroke="#E8A05A" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+    <path d="M104 222 Q120 231 136 222" fill="none" stroke="#E8A05A" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+
+    <!-- 短腿与大脚 -->
+    <path
+      d="M82 242 C70 254 72 270 88 272 C104 274 112 262 110 248 Z"
+      fill="#FF8B42"
+      stroke="#1a0c08"
+      stroke-width="6.5"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M158 242 C170 254 168 270 152 272 C136 274 128 262 130 248 Z"
+      fill="#FF8B42"
+      stroke="#1a0c08"
+      stroke-width="6.5"
+      stroke-linejoin="round"
+    />
+    <path d="M82 264 L85 272 L91 266 Z" fill="#FFF3DC" />
+    <path d="M94 266 L97 273 L103 267 Z" fill="#FFF3DC" />
+    <path d="M158 264 L155 272 L149 266 Z" fill="#FFF3DC" />
+    <path d="M146 266 L143 273 L137 267 Z" fill="#FFF3DC" />
+
+    <!-- 左胳膊 -->
+    <ellipse
+      cx="70"
+      cy="190"
+      rx="13"
+      ry="24"
+      transform="rotate(-18 70 190)"
+      fill="#FF8B42"
+      stroke="#1a0c08"
+      stroke-width="6"
+    />
+    <!-- 右胳膊挥手 -->
+    <g class="wave-arm">
+      <ellipse
+        cx="178"
+        cy="152"
+        rx="13"
+        ry="27"
+        transform="rotate(36 178 152)"
+        fill="#FF8B42"
+        stroke="#1a0c08"
+        stroke-width="6"
+      />
+      <path d="M188 132 L190 124 L195 132 Z" fill="#FFF3DC" stroke="#1a0c08" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M194 138 L199 132 L200 141 Z" fill="#FFF3DC" stroke="#1a0c08" stroke-width="2.5" stroke-linejoin="round" />
+    </g>
+
+    <!-- 小角 -->
+    <path
+      d="M84 52 C74 39 70 27 75 17 C87 25 97 37 101 50 Z"
       fill="#FFD98A"
       stroke="#1a0c08"
       stroke-width="6"
       stroke-linejoin="round"
     />
     <path
-      d="M150 58 C164 38 172 20 166 6 C150 18 138 32 132 48 Z"
+      d="M156 52 C166 39 170 27 165 17 C153 25 143 37 139 50 Z"
       fill="#FFD98A"
       stroke="#1a0c08"
       stroke-width="6"
       stroke-linejoin="round"
     />
 
-    <path d="M54 86 L24 74 L46 102 Z" fill="#FFB066" stroke="#1a0c08" stroke-width="5.5" stroke-linejoin="round" />
-    <path d="M170 86 L200 74 L178 102 Z" fill="#FFB066" stroke="#1a0c08" stroke-width="5.5" stroke-linejoin="round" />
+    <!-- 大脑袋 -->
+    <ellipse cx="120" cy="92" rx="54" ry="47" fill="#FF8B42" stroke="#1a0c08" stroke-width="7" />
+    <path d="M84 62 C94 54 106 50 118 49" fill="none" stroke="#FFD9A6" stroke-width="5" stroke-linecap="round" opacity="0.65" />
 
-    <ellipse cx="112" cy="98" rx="62" ry="54" fill="#F06A32" stroke="#1a0c08" stroke-width="7" />
-    <path d="M70 64 C82 54 98 50 112 50" fill="none" stroke="#FFD9A6" stroke-width="5" stroke-linecap="round" opacity="0.6" />
+    <!-- 吻部 -->
+    <ellipse cx="120" cy="110" rx="25" ry="16" fill="#FF9A4D" />
+    <ellipse cx="111" cy="104" rx="2.8" ry="3.2" fill="#1a0c08" />
+    <ellipse cx="129" cy="104" rx="2.8" ry="3.2" fill="#1a0c08" />
 
-    <ellipse cx="112" cy="118" rx="34" ry="24" fill="#FFD9A6" />
-    <ellipse cx="102" cy="115" rx="3" ry="3.6" fill="#1a0c08" />
-    <ellipse cx="122" cy="115" rx="3" ry="3.6" fill="#1a0c08" />
-    <path d="M96 126 Q112 137 128 126" fill="none" stroke="#1a0c08" stroke-width="4.5" stroke-linecap="round" />
-    <path d="M102 129 L105 136 L108 129 Z" fill="#FFF6E8" />
-    <path d="M116 129 L119 136 L122 129 Z" fill="#FFF6E8" />
+    <!-- 大圆眼 -->
+    <circle cx="96" cy="91" r="14" fill="#FFD23F" stroke="#1a0c08" stroke-width="5" />
+    <circle cx="144" cy="91" r="14" fill="#FFD23F" stroke="#1a0c08" stroke-width="5" />
+    <circle cx="96" cy="92" r="7.5" fill="#32110A" />
+    <circle cx="144" cy="92" r="7.5" fill="#32110A" />
+    <circle cx="91.5" cy="87" r="3.5" fill="#FFF8E7" />
+    <circle cx="139.5" cy="87" r="3.5" fill="#FFF8E7" />
+    <circle cx="98.5" cy="95" r="1.6" fill="#FFF8E7" opacity="0.8" />
+    <circle cx="146.5" cy="95" r="1.6" fill="#FFF8E7" opacity="0.8" />
 
-    <path d="M72 70 L100 76" fill="none" stroke="#1a0c08" stroke-width="6" stroke-linecap="round" />
-    <path d="M152 70 L124 76" fill="none" stroke="#1a0c08" stroke-width="6" stroke-linecap="round" />
-    <ellipse cx="88" cy="90" rx="15" ry="18" fill="#FFD23F" stroke="#1a0c08" stroke-width="5" />
-    <ellipse cx="136" cy="90" rx="15" ry="18" fill="#FFD23F" stroke="#1a0c08" stroke-width="5" />
-    <ellipse cx="88" cy="91" rx="4.2" ry="12" fill="#2a0f08" />
-    <ellipse cx="136" cy="91" rx="4.2" ry="12" fill="#2a0f08" />
-    <circle cx="83.5" cy="84" r="3.6" fill="#FFF8E7" />
-    <circle cx="131.5" cy="84" r="3.6" fill="#FFF8E7" />
+    <!-- 笑嘴与龙牙 -->
+    <path d="M105 114 Q120 130 135 114 Z" fill="#7A2315" stroke="#1a0c08" stroke-width="4" stroke-linejoin="round" />
+    <ellipse cx="120" cy="125" rx="7" ry="3.5" fill="#FF6B6B" />
+    <path d="M109 115 L112 121 L115 115 Z" fill="#FFF8E7" />
+    <path d="M125 115 L128 121 L131 115 Z" fill="#FFF8E7" />
+
+    <!-- 嘴边小火苗 -->
+    <g class="fire-puff">
+      <path
+        d="M139 112 C150 103 164 108 174 96 C178 108 170 119 158 119 C166 126 159 137 145 133 C149 126 143 120 139 112 Z"
+        fill="#FF8A3D"
+        stroke="#1a0c08"
+        stroke-width="5"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M150 115 C157 111 164 111 169 105 C170 113 165 119 157 119 C161 123 156 129 150 127 C151 122 149 118 150 115 Z"
+        fill="#FFD166"
+      />
+    </g>
   </svg>
 </template>
 
@@ -213,25 +230,29 @@ withDefaults(
   }
 }
 
-.flame-orb {
+.wave-arm {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: flame-orb-flicker 2s ease-in-out infinite;
+  transform-origin: 25% 85%;
+  animation: keeper-wave 2.8s ease-in-out infinite;
 }
 
-@keyframes flame-orb-flicker {
+@keyframes keeper-wave {
   0%,
   100% {
-    transform: scale(1) rotate(-1.5deg);
+    transform: rotate(0deg);
   }
-  50% {
-    transform: scale(1.05, 0.96) rotate(2deg);
+  20%,
+  60% {
+    transform: rotate(-8deg);
+  }
+  40% {
+    transform: rotate(4deg);
   }
 }
 
 .tail-flame {
   transform-box: fill-box;
-  transform-origin: 80% 20%;
+  transform-origin: 70% 20%;
   animation: tail-flame-flicker 1.8s ease-in-out infinite;
 }
 
@@ -245,6 +266,22 @@ withDefaults(
   }
 }
 
+.fire-puff {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: puff-flicker 1.9s ease-in-out infinite;
+}
+
+@keyframes puff-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.07, 0.94) rotate(-2deg);
+  }
+}
+
 .spark {
   transform-box: fill-box;
   transform-origin: center;
@@ -253,10 +290,6 @@ withDefaults(
 
 .spark.s2 {
   animation-delay: 0.8s;
-}
-
-.spark.s3 {
-  animation-delay: 1.5s;
 }
 
 @keyframes keeper-spark {

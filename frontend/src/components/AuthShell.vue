@@ -44,8 +44,8 @@ const points = [
       <div class="aside-star st4"></div>
 
       <div class="aside-top">
-        <span class="aside-tag mono"><i></i>[ 小火龙招领处 · 炉火在线 ]</span>
-        <h2 class="serif">夜深了，<br /><span>炉火还亮着。</span></h2>
+        <span class="aside-tag mono"><i></i>[ 小火龙招领处 · 校园失物招领 ]</span>
+        <h2 class="serif">丢了东西？<br /><span>让小火龙帮你找找。</span></h2>
         <p class="aside-lead">全校同学的失物招领处。捡到东西的同学登记物品，丢了东西的同学写下悬赏，在这里碰个面。</p>
       </div>
 
@@ -69,7 +69,7 @@ const points = [
       </ul>
 
       <div class="aside-foot">
-        <p class="quote serif">「凌晨两点，小火龙的炉火还亮着。」</p>
+        <p class="quote serif">「东西丢了别着急，写清特征更容易找到。」</p>
         <span class="quote-by mono">— 值班小火龙</span>
       </div>
     </aside>

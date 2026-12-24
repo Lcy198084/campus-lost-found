@@ -10,15 +10,15 @@ const router = useRouter()
     <div class="nf-card panel">
       <span class="nf-code mono">ERROR 404 · PAGE NOT FOUND</span>
       <EmptyState
-        text="这条帖子被夜风卷走了"
+        text="页面不存在"
         sub="你要找的页面不存在，可能被删除了，也可能是地址写错了"
         pose="oops"
         :size="150"
       >
-        <el-button type="primary" @click="router.push('/')">回小火龙大厅</el-button>
+        <el-button type="primary" @click="router.push('/')">回到首页</el-button>
         <el-button @click="router.push('/lost-items')">去招领处翻翻</el-button>
       </EmptyState>
-      <p class="nf-quote serif">「找不到东西的时候，先别慌。」<span class="mono">— 值班小火龙</span></p>
+      <p class="nf-quote serif">「页面走丢了，回首页重新看看。」<span class="mono">— 小火龙</span></p>
     </div>
   </div>
 </template>

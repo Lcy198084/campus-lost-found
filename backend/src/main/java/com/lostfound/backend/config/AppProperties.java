@@ -10,6 +10,7 @@ public class AppProperties {
     private final Match match = new Match();
     private final Upload upload = new Upload();
     private final Status status = new Status();
+    private final Cors cors = new Cors();
 
     public Jwt getJwt() {
         return jwt;
@@ -29,6 +30,23 @@ public class AppProperties {
 
     public Status getStatus() {
         return status;
+    }
+
+    public Cors getCors() {
+        return cors;
+    }
+
+    public static class Cors {
+        private java.util.List<String> allowedOrigins = new java.util.ArrayList<>(java.util.List.of(
+                "http://localhost:5173", "http://127.0.0.1:5173"));
+
+        public java.util.List<String> getAllowedOrigins() {
+            return allowedOrigins;
+        }
+
+        public void setAllowedOrigins(java.util.List<String> allowedOrigins) {
+            this.allowedOrigins = allowedOrigins;
+        }
     }
 
     public static class Status {

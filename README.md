@@ -48,6 +48,7 @@ cd ai-service; uv run python evaluate_matching.py
 ```
 
 图片上传保存在 backend/uploads（已忽略），由后端 /uploads/** 提供访问；Vite 开发服务器已代理 /api 与 /uploads 到 8080。
+接口安全：CORS 默认仅允许本机 5173 前端来源，可通过环境变量 APP_CORS_ORIGINS 覆盖；登录按用户名每分钟限制 10 次，语义搜索按 IP 每分钟限制 60 次，Redis 不可用时自动跳过限流。
 
 默认账号：MySQL `127.0.0.1:3307`，`root / root123456`，数据库 `lost_found`（宿主机 3306 已被本机 MySQL80 服务占用，所以映射到 3307），Redis `localhost:6379` 无密码。
 

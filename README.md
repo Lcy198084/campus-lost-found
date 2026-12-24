@@ -15,6 +15,13 @@
 ## 快速开始
 
 ```powershell
+# 0. 一键启动全部服务（推荐，桌面快捷方式也指向该脚本）
+powershell -ExecutionPolicy Bypass -File scripts\start-all.ps1
+powershell -ExecutionPolicy Bypass -File scripts\stop-all.ps1
+
+# 冒烟测试（需服务已启动）
+node scripts\smoke-test.mjs
+
 # 1. 启动数据库与缓存
 docker compose up -d
 

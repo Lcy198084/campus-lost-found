@@ -21,4 +21,6 @@ public interface MatchRecordRepository extends JpaRepository<MatchRecord, Long> 
 
     @Query("select coalesce(avg(m.score), 0) from MatchRecord m")
     double averageScore();
+
+    long countByFeedback(String feedback);
 }

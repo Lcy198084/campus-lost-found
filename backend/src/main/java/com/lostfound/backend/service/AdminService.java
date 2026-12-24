@@ -61,6 +61,19 @@ public class AdminService {
         this.redisTemplate = redisTemplate;
     }
 
+    public Map<String, Object> feedbackSummary() {
+        UserContext.requireAdmin();
+        long useful = matchRecordRepository.countByFeedback("USEFUL");
+        long notUseful = matchRecordRepository.countByFeedback("NOT_USEFUL");
+        long total = useful + notUseful;
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("useful", useful);
+        result.put("notUseful", notUseful);
+        result.put("total", total);
+        result.put("usefulRate", total == 0 ? 0.0 : Math.round(useful * 1000.0 / total) / 10.0);
+        return result;
+    }
+
     public Map<String, Object> overview() {
         UserContext.requireAdmin();
         Map<String, Object> data = new LinkedHashMap<>();

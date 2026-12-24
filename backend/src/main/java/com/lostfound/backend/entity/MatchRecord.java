@@ -39,6 +39,12 @@ public class MatchRecord {
     @Column(length = 30)
     private String source;
 
+    @Column(length = 20)
+    private String feedback;
+
+    @Column(name = "feedback_at")
+    private LocalDateTime feedbackAt;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

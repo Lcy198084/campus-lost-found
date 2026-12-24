@@ -6,6 +6,7 @@ import com.lostfound.backend.dto.SeekPostDtos.MatchView;
 import com.lostfound.backend.dto.SeekPostDtos.SaveRequest;
 import com.lostfound.backend.dto.SeekPostDtos.SeekPostView;
 import com.lostfound.backend.dto.SeekPostDtos.StatusRequest;
+import com.lostfound.backend.dto.SeekPostDtos.FeedbackRequest;
 import com.lostfound.backend.service.SeekPostService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -64,6 +65,12 @@ public class SeekPostController {
     @GetMapping("/{id}/matches")
     public Result<List<MatchView>> matches(@PathVariable Long id) {
         return Result.ok(seekPostService.matches(id));
+    }
+
+    @PostMapping("/{id}/matches/{matchId}/feedback")
+    public Result<MatchView> feedback(@PathVariable Long id, @PathVariable Long matchId,
+                                      @Valid @RequestBody FeedbackRequest request) {
+        return Result.ok(seekPostService.feedback(id, matchId, request.feedback()));
     }
 
     @PostMapping("/{id}/rematch")

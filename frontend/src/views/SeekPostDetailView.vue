@@ -8,6 +8,7 @@ import {
   getSeekMatches,
   getSeekPost,
   rematchSeekPost,
+  submitMatchFeedback,
 } from '../api/seekPosts'
 import { openConversation } from '../api/messages'
 import { listMyClaims } from '../api/claims'
@@ -239,6 +240,22 @@ function onClaimSubmitted() {
   loadMatches(true)
 }
 
+async function sendFeedback(match: MatchView, feedback: 'USEFUL' | 'NOT_USEFUL') {
+  if (!post.value) {
+    return
+  }
+  try {
+    const updated = await submitMatchFeedback(post.value.id, match.id, feedback)
+    const index = matches.value.findIndex((item) => item.id === match.id)
+    if (index >= 0) {
+      matches.value.splice(index, 1, updated)
+    }
+    ElMessage.success(feedback === 'USEFUL' ? '已记录，感谢你的反馈' : '已记录，后续会减少类似推荐')
+  } catch {
+    // 错误提示由请求拦截器统一处理
+  }
+}
+
 async function openChatWithOwner() {
   if (!auth.isLoggedIn) {
     ElMessage.info('请先登录后再私信失主')
@@ -438,6 +455,26 @@ onUnmounted(stopPolling)
                 >
                   {{ auth.isLoggedIn ? (claimStateFor(match) === 'REJECTED' ? '重新申请认领' : '申请认领') : '登录后申请认领' }}
                 </el-button>
+              </div>
+
+              <div v-if="isOwner" class="feedback-row">
+                <span class="feedback-label mono">这条线索对你有帮助吗</span>
+                <button
+                  type="button"
+                  class="feedback-btn"
+                  :class="{ active: match.feedback === 'USEFUL' }"
+                  @click="sendFeedback(match, 'USEFUL')"
+                >
+                  <el-icon><CircleCheck /></el-icon>有帮助
+                </button>
+                <button
+                  type="button"
+                  class="feedback-btn"
+                  :class="{ active: match.feedback === 'NOT_USEFUL' }"
+                  @click="sendFeedback(match, 'NOT_USEFUL')"
+                >
+                  <el-icon><Close /></el-icon>不相关
+                </button>
               </div>
             </div>
 
@@ -805,6 +842,47 @@ onUnmounted(stopPolling)
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.feedback-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--lf-border);
+}
+
+.feedback-label {
+  font-size: 12px;
+  color: var(--lf-text-muted);
+}
+
+.feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--lf-border);
+  background: transparent;
+  color: var(--lf-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.feedback-btn:hover {
+  border-color: rgba(255, 138, 61, 0.55);
+  color: var(--lf-amber-strong);
+}
+
+.feedback-btn.active {
+  border-color: rgba(255, 138, 61, 0.7);
+  background: rgba(255, 138, 61, 0.14);
+  color: var(--lf-amber-strong);
+  font-weight: 600;
 }
 
 .match-score {

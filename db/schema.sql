@@ -71,6 +71,8 @@ CREATE TABLE IF NOT EXISTS match_record (
     score        DECIMAL(5, 2) NOT NULL DEFAULT 0 COMMENT '匹配分数 0-100',
     reason       VARCHAR(500) NULL COMMENT '匹配理由',
     source       VARCHAR(30)  NULL COMMENT '召回来源 semantic, keyword, hybrid',
+    feedback     VARCHAR(20)  NULL COMMENT '用户反馈 USEFUL 或 NOT_USEFUL',
+    feedback_at  DATETIME     NULL COMMENT '反馈时间',
     created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_seek_item (seek_post_id, lost_item_id),
     KEY idx_lost_item (lost_item_id)

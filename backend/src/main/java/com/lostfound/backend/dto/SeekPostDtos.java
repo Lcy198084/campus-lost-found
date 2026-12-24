@@ -27,6 +27,9 @@ public final class SeekPostDtos {
     public record StatusRequest(@NotBlank(message = "不能为空") String status) {
     }
 
+    public record FeedbackRequest(@NotBlank(message = "不能为空") String feedback) {
+    }
+
     public record SeekPostView(
             Long id,
             Long userId,
@@ -51,6 +54,7 @@ public final class SeekPostDtos {
             BigDecimal score,
             String reason,
             String source,
+            String feedback,
             LocalDateTime createdAt) {
     }
 }

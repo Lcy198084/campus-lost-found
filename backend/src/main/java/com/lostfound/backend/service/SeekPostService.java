@@ -123,6 +123,7 @@ public class SeekPostService {
                     record.getScore(),
                     record.getReason(),
                     record.getSource(),
+                    record.getFeedback(),
                     record.getCreatedAt());
         }).toList();
     }
@@ -134,6 +135,31 @@ public class SeekPostService {
             throw BusinessException.badRequest("只有寻找中的寻物帖可以重新匹配");
         }
         matchTaskPublisher.enqueueSeek(post.getId());
+    }
+
+    /**
+     * 失主对匹配线索提交反馈，用于在线评估精排效果。
+     */
+    @Transactional
+    public MatchView feedback(Long id, Long matchId, String rawFeedback) {
+        SeekPost post = getOrThrow(id);
+        checkOwner(post);
+        String verdict = rawFeedback == null ? "" : rawFeedback.trim().toUpperCase();
+        if (!Set.of("USEFUL", "NOT_USEFUL").contains(verdict)) {
+            throw BusinessException.badRequest("反馈类型不合法");
+        }
+        MatchRecord record = matchRecordRepository.findById(matchId)
+                .orElseThrow(() -> BusinessException.notFound("匹配记录不存在"));
+        if (!record.getSeekPostId().equals(id)) {
+            throw BusinessException.badRequest("匹配记录不属于该寻物帖");
+        }
+        record.setFeedback(verdict);
+        record.setFeedbackAt(java.time.LocalDateTime.now());
+        matchRecordRepository.save(record);
+        return matches(id).stream()
+                .filter(view -> view.id().equals(matchId))
+                .findFirst()
+                .orElseThrow(() -> BusinessException.notFound("匹配记录不存在"));
     }
 
     @Transactional

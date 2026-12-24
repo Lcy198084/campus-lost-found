@@ -120,6 +120,7 @@ export interface MatchView {
   score: number
   reason: string | null
   source: string | null
+  feedback: string | null
   createdAt: string
 }
 

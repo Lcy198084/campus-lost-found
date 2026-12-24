@@ -38,6 +38,11 @@ public class AdminController {
         return Result.ok(adminService.overview());
     }
 
+    @GetMapping("/match-feedback/summary")
+    public Result<Map<String, Object>> matchFeedbackSummary() {
+        return Result.ok(adminService.feedbackSummary());
+    }
+
     @GetMapping("/claims")
     public Result<PageResult<ClaimView>> claims(
             @RequestParam(required = false) String status,

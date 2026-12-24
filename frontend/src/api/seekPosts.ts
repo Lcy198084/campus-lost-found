@@ -32,6 +32,10 @@ export function getSeekMatches(id: number) {
   return http.get<MatchView[]>(`/seek-posts/${id}/matches`)
 }
 
+export function submitMatchFeedback(seekPostId: number, matchId: number, feedback: 'USEFUL' | 'NOT_USEFUL') {
+  return http.post<MatchView>(`/seek-posts/${seekPostId}/matches/${matchId}/feedback`, { feedback })
+}
+
 export function rematchSeekPost(id: number) {
   return http.post<void>(`/seek-posts/${id}/rematch`)
 }

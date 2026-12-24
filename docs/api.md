@@ -139,7 +139,8 @@ AI 服务额外维护寻物启事索引，Java 后端在寻物发布、修改、
 | GET | /api/seek-posts/{id} | 详情 |
 | PUT | /api/seek-posts/{id} | 修改寻物启事（发布者或管理员），寻找中的启事修改后会重新进入匹配队列 |
 | GET | /api/seek-posts/mine | 我发布的寻物（需登录） |
-| GET | /api/seek-posts/{id}/matches | 匹配结果列表，按 score 降序 |
+| GET | /api/seek-posts/{id}/matches | 匹配结果列表，按 score 降序，返回字段包含 feedback（USEFUL 或 NOT_USEFUL，可为空） |
+| POST | /api/seek-posts/{id}/matches/{matchId}/feedback | 失主对匹配线索反馈，body: { feedback: USEFUL 或 NOT_USEFUL }，返回更新后的匹配记录 |
 | POST | /api/seek-posts/{id}/rematch | 重新匹配（发布者，仅 SEARCHING 状态） |
 | PATCH | /api/seek-posts/{id}/status | 修改状态，body: { status }（发布者或管理员） |
 | DELETE | /api/seek-posts/{id} | 删除（发布者或管理员） |
@@ -176,6 +177,7 @@ AI 服务额外维护寻物启事索引，Java 后端在寻物发布、修改、
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | /api/admin/overview | 数据统计概览：用户数、失物数、寻物数、认领数、匹配记录数、通知数、找回率、平均匹配分、高匹配线索数、失物/寻物/认领状态分布、失物类别分布、近 7 日新增失物与寻物趋势、死信队列长度 |
+| GET | /api/admin/match-feedback/summary | 匹配线索反馈统计：useful、notUseful、total、usefulRate |
 | GET | /api/admin/claims | 全部认领申请分页，支持 status 筛选 |
 | GET | /api/admin/users | 用户分页列表，支持 keyword 搜索用户名或昵称 |
 | PATCH | /api/admin/users/{id}/role | 修改用户角色，body: { role: USER 或 ADMIN }，不能修改自己的角色 |

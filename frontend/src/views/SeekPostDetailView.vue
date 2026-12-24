@@ -158,7 +158,7 @@ async function handleRematch() {
   acting.value = true
   try {
     await rematchSeekPost(postId.value)
-    ElMessage.success('已重新加入搜索队列，线索稍后自动刷新')
+    ElMessage.success('已重新匹配，线索稍后自动刷新')
     startPolling()
   } catch {
     // 错误提示由请求拦截器统一处理

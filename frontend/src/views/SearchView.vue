@@ -265,9 +265,9 @@ onMounted(() => {
   <div class="page-container fade-up">
     <div class="page-heading">
       <div>
-        <span class="kicker mono">[ 统一搜索 · SEMANTIC SEARCH ]</span>
+        <span class="kicker mono">[ 搜索 · SEARCH ]</span>
         <h2>搜索招领处</h2>
-        <p>直接描述物品的颜色、地点和特征，小守用语义匹配同时翻失物和寻物启事</p>
+        <p>直接描述物品的颜色、地点和特征，小守同时帮你翻失物和寻物启事</p>
       </div>
     </div>
 
@@ -285,10 +285,9 @@ onMounted(() => {
         </template>
       </el-input>
       <el-button type="primary" size="large" :loading="loading" @click="search">
-        {{ loading && isSemantic ? 'AI 精排中' : '语义搜索' }}
+        {{ loading && isSemantic ? '搜索中' : '搜索' }}
       </el-button>
     </div>
-    <p v-if="loading && isSemantic" class="searching-hint mono">小守正在用大模型精排候选，通常需要 2 到 3 秒</p>
 
     <div class="type-switch">
       <button type="button" class="type-tab" :class="{ active: type === 'lost' }" @click="setType('lost')">
@@ -327,11 +326,10 @@ onMounted(() => {
 
     <div class="result-line mono">
       <span v-if="isSemantic">
-        语义匹配到 <strong>{{ total }}</strong> {{ type === 'lost' ? '件失物' : '张寻物启事' }}
+        找到 <strong>{{ total }}</strong> {{ type === 'lost' ? '件相关失物' : '张相关寻物启事' }}
       </span>
       <span v-else>共 <strong>{{ total }}</strong> {{ type === 'lost' ? '件失物' : '张寻物启事' }}</span>
       <span v-if="isSemantic" class="filter-hint">按匹配度排序</span>
-      <span v-if="isSemantic" class="filter-hint subtle">语义搜索</span>
     </div>
 
     <el-alert
@@ -339,7 +337,7 @@ onMounted(() => {
       type="warning"
       :closable="false"
       show-icon
-      title="AI 服务暂不可用，已降级为关键词搜索"
+      title="智能搜索暂时不可用，已切换为普通搜索"
       class="fallback-alert"
     />
 
@@ -478,12 +476,6 @@ onMounted(() => {
 
 .search-box .el-input {
   flex: 1;
-}
-
-.searching-hint {
-  margin: 8px 4px 0;
-  font-size: 12px;
-  color: var(--lf-amber-strong);
 }
 
 .type-switch {

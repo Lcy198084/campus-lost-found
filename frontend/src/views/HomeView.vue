@@ -150,7 +150,7 @@ onUnmounted(() => {
               :placeholder="placeholder"
               @keyup.enter="search"
             />
-            <button class="s-btn" type="button" @click="search">语义搜索</button>
+            <button class="s-btn" type="button" @click="search">翻一翻招领处</button>
           </div>
 
           <div class="hot-words">

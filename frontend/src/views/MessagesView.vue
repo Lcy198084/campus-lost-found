@@ -373,7 +373,6 @@ onUnmounted(() => {
             <span class="conv-avatar small">{{ avatarText(activeConversation.targetName) }}</span>
             <div class="chat-peer">
               <strong>{{ activeConversation.targetName }}</strong>
-              <small class="mono">站内私聊 · 每 3 秒自动刷新</small>
             </div>
           </header>
 

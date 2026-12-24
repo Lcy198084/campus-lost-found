@@ -654,6 +654,10 @@ onUnmounted(() => {
   filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.5));
 }
 
+.bot-wrap :deep(.dragon-img) {
+  transform: scaleX(-1);
+}
+
 .float-item {
   position: absolute;
   display: flex;
@@ -920,7 +924,7 @@ onUnmounted(() => {
 
 .keeper-card {
   padding: 16px 18px 18px;
-  background: linear-gradient(170deg, #15203a, #101829);
+  background: linear-gradient(170deg, #2a1814, #1e120f);
   border-color: #4a2c23;
   position: relative;
   overflow: hidden;

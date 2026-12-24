@@ -315,6 +315,10 @@ const points = [
   filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.5));
 }
 
+.aside-bot :deep(.dragon-img) {
+  transform: scaleX(-1);
+}
+
 .points {
   list-style: none;
   margin: 0;

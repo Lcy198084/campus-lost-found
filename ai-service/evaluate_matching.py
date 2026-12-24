@@ -233,10 +233,11 @@ def main():
     all_rankings = {}
     methods = []
     total_q = len(queries)
-    llm_total = len(LLM_SUBSET_IDS)
+    subset_ids = [q["id"] for q in queries] if "--full" in sys.argv else list(LLM_SUBSET_IDS)
+    llm_total = len(subset_ids)
     llm_done = 0
     for qi, q in enumerate(queries, 1):
-        use_llm = llm_available and q["id"] in LLM_SUBSET_IDS
+        use_llm = llm_available and q["id"] in subset_ids
         variants = build_variant_rankings(store, embedder, reranker, q["query"], q["id"], timings, llm_cache, use_llm)
         for name, ids in variants.items():
             if name not in all_rankings:
@@ -252,7 +253,7 @@ def main():
 
     baseline_methods = [m for m in methods if m != LLM_VARIANT]
     full_metrics = {m: compute_metrics(all_rankings, m, queries) for m in baseline_methods}
-    subset = [q for q in queries if q["id"] in LLM_SUBSET_IDS]
+    subset = [q for q in queries if q["id"] in subset_ids]
     subset_metrics = {m: compute_metrics(all_rankings, m, subset) for m in methods}
 
     print(f"\n评测集：{len(items)} 件失物，{total_q} 条查询；向量模型：{config.EMBED_MODEL}；精排：{reranker.status()}")
@@ -283,11 +284,15 @@ def main():
         "- 指标：Top1 命中率（第一条即相关失物）、Hit@5（前五条包含相关失物）、MRR@10（相关失物排名的倒数均值）",
     ]
     if llm_available:
-        lines.append(
-            f"- 大模型精排评测子集：受本地大模型推理速度限制，大模型精排在全部 {total_q} 条查询中选取 {len(subset)} 条子集评测，"
-            "包括 q01 至 q11 共 11 条（覆盖关键词友好与语义改写）、全部 13 条原有语义难例 q51 至 q63，以及新增真实语料难例 q97 至 q106 共 10 条；"
-            "其余四种基线方案在全量查询上评测，同时给出同一子集上所有方案的对比"
-        )
+        if len(subset) == total_q:
+            lines.append(
+                f"- 大模型精排范围：全部 {total_q} 条查询均由大模型实际完成重排，与其余基线方案在同一全量集合上对比"
+            )
+        else:
+            lines.append(
+                f"- 大模型精排评测子集：受本地大模型推理速度限制，大模型精排在全部 {total_q} 条查询中选取 {len(subset)} 条子集评测，"
+                "其余四种基线方案在全量查询上评测，同时给出同一子集上所有方案的对比"
+            )
 
     lines += [
         "",
@@ -466,7 +471,7 @@ def main():
                 "methods": methods,
                 "full_metrics": full_metrics,
                 "subset_metrics": subset_metrics,
-                "llm_subset_ids": LLM_SUBSET_IDS,
+                "llm_subset_ids": subset_ids,
                 "rankings": all_rankings,
                 "timings_ms": {
                     "heuristic_avg": round(sum(timings["heuristic_ms"]) / max(len(timings["heuristic_ms"]), 1), 2),

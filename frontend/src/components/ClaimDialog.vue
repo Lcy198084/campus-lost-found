@@ -22,7 +22,7 @@ const form = reactive({ proof: '' })
 const rules: FormRules = {
   proof: [
     { required: true, message: '请填写认领凭证', trigger: 'blur' },
-    { min: 5, max: 500, message: '请填写 5 到 500 字的说明', trigger: 'blur' },
+    { max: 500, message: '核验说明不能超过 500 字', trigger: 'blur' },
   ],
 }
 

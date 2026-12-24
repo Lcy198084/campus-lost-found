@@ -38,7 +38,6 @@ const rules: FormRules = {
   ],
   description: [
     { required: true, message: '请描述丢失物品的情况', trigger: 'blur' },
-    { min: 5, message: '描述至少填写 5 个字，信息越完整匹配越准确', trigger: 'blur' },
     { max: 1000, message: '描述不能超过 1000 字', trigger: 'blur' },
   ],
 }

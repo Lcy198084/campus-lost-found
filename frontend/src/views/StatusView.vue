@@ -222,9 +222,9 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ffb46b, #ff8a3d);
+  background: linear-gradient(135deg, #fff3dc, #ffe0b2);
   box-shadow: 0 6px 16px -6px rgba(255, 138, 61, 0.7);
-  padding: 3px;
+  padding: 2px;
 }
 
 .brand-text {

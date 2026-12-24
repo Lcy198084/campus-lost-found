@@ -284,8 +284,11 @@ onMounted(() => {
           <el-icon><Search /></el-icon>
         </template>
       </el-input>
-      <el-button type="primary" size="large" :loading="loading" @click="search">语义搜索</el-button>
+      <el-button type="primary" size="large" :loading="loading" @click="search">
+        {{ loading && isSemantic ? 'AI 精排中' : '语义搜索' }}
+      </el-button>
     </div>
+    <p v-if="loading && isSemantic" class="searching-hint mono">小守正在用大模型精排候选，通常需要 2 到 3 秒</p>
 
     <div class="type-switch">
       <button type="button" class="type-tab" :class="{ active: type === 'lost' }" @click="setType('lost')">
@@ -475,6 +478,12 @@ onMounted(() => {
 
 .search-box .el-input {
   flex: 1;
+}
+
+.searching-hint {
+  margin: 8px 4px 0;
+  font-size: 12px;
+  color: var(--lf-amber-strong);
 }
 
 .type-switch {

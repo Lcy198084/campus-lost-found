@@ -163,9 +163,16 @@ async function main() {
     const brand = await browser.evaluate(`document.querySelector('.brand-name')?.innerText || ''`)
     check('首页标题与品牌', title === '小火龙招领处' && brand === '小火龙招领处', `${title} / ${brand}`)
 
-    await browser.goto(`${WEB}/search?keyword=${encodeURIComponent('水杯')}`, 1200)
-    const resultLine = await browser.evaluate(`document.body.innerText.match(/找到 \\d+ 件相关失物/)?.[0] || ''`)
-    check('搜索页展示语义结果', Boolean(resultLine), resultLine)
+    await browser.goto(`${WEB}/search?keyword=${encodeURIComponent('水杯')}`, 800)
+    let resultLine = ''
+    for (let i = 0; i < 16; i += 1) {
+      await sleep(500)
+      resultLine = await browser.evaluate(`document.body.innerText.match(/找到 \\d+ 件相关失物/)?.[0] || ''`)
+      if (/找到 [1-9]\d* 件相关失物/.test(resultLine)) {
+        break
+      }
+    }
+    check('搜索页展示语义结果', /找到 [1-9]\d* 件相关失物/.test(resultLine), resultLine)
 
     if (chen) {
       await browser.evaluate(`localStorage.clear(); localStorage.setItem('lf_token', ${JSON.stringify(chen.token)}); localStorage.setItem('lf_user', ${JSON.stringify(JSON.stringify(chen.user))});`)

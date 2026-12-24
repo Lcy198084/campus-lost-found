@@ -33,3 +33,6 @@ RERANK_TOP_K = int(os.getenv("RERANK_TOP_K", "10"))
 # 运行时接口精排候选数与最大输出 token，控制在 5 条和 192 以内可把显卡单次耗时压到 3 秒左右
 RUNTIME_RERANK_TOP_K = int(os.getenv("RUNTIME_RERANK_TOP_K", "5"))
 RERANK_MAX_NEW_TOKENS = int(os.getenv("RERANK_MAX_NEW_TOKENS", "256"))
+# 自适应精排：混合召回前两名归一化分差小于阈值时才调用大模型，否则保持混合排序
+ADAPTIVE_RERANK_ENABLED = os.getenv("ADAPTIVE_RERANK_ENABLED", "1") == "1"
+ADAPTIVE_RERANK_MARGIN = float(os.getenv("ADAPTIVE_RERANK_MARGIN", "0.1"))

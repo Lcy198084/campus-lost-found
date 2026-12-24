@@ -10,7 +10,7 @@ AI 服务默认地址 http://127.0.0.1:5000 ，统一响应格式 { code, messag
 {"code":0,"message":"ok","data":{"status":"ok","indexed_items":3,"semantic_ready":true,"embedder":"ready","reranker":"heuristic"}}
 ```
 
-embedder 取值 ready、not_loaded 或 unavailable。reranker 取值 qwen（OpenAI 兼容接口，Qwen 云端或 Ollama）、qwen-local（本地 transformers 权重，有 CUDA 显卡时自动用 GPU 推理）或 heuristic（未配置大模型，走降级打分）。开启本地精排需设置 ENABLE_LOCAL_RERANK=1，服务启动时会预热模型，单次接口运行时候选 5 条，耗时约 1 到 3 秒；模型漏评的候选会回落到启发式打分，匹配理由会按候选真实字段过滤掉无依据的描述。
+embedder 取值 ready、not_loaded 或 unavailable。reranker 取值 qwen（OpenAI 兼容接口，Qwen 云端或 Ollama）、qwen-local（本地 transformers 权重，有 CUDA 显卡时自动用 GPU 推理）或 heuristic（未配置大模型，走降级打分）。开启本地精排需设置 ENABLE_LOCAL_RERANK=1，服务启动时会预热模型；运行时采用自适应路由，混合召回前二分差小于 ADAPTIVE_RERANK_MARGIN（默认 0.1）时才调用大模型，其余查询保持混合排序，单次大模型调用约 1 到 3 秒；模型漏评的候选会回落到启发式打分，匹配理由会按候选真实字段过滤掉无依据的描述。
 
 ## POST /api/index/items
 

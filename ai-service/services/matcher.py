@@ -1,5 +1,12 @@
-from config import KEYWORD_TOP_K, RERANK_TOP_K, SEMANTIC_TOP_K
+from config import (
+    ADAPTIVE_RERANK_ENABLED,
+    ADAPTIVE_RERANK_MARGIN,
+    KEYWORD_TOP_K,
+    RERANK_TOP_K,
+    SEMANTIC_TOP_K,
+)
 
+from .reranker import heuristic_score
 from .store import ItemStore
 
 
@@ -78,14 +85,46 @@ def match(
             }
         )
 
-    # 2. 合并去重后取前 RERANK_TOP_K 进入精排
+    # 2. 合并去重后按混合分排序，并在前 10 候选中计算前二名归一化分差
     candidates.sort(
         key=lambda c: (c["semantic_score"] or 0.0) + c["keyword_score"], reverse=True
     )
-    candidates = candidates[: (rerank_top_k or RERANK_TOP_K)]
+    limit = rerank_top_k or RERANK_TOP_K
+    pool = candidates[: max(limit, RERANK_TOP_K)]
+    raw_scores = [
+        (c["semantic_score"] or 0.0) + c["keyword_score"] for c in pool
+    ]
+    if len(raw_scores) >= 2 and max(raw_scores) > min(raw_scores):
+        lo, hi = min(raw_scores), max(raw_scores)
+        top_gap = (raw_scores[0] - lo) / (hi - lo) - (raw_scores[1] - lo) / (hi - lo)
+    else:
+        top_gap = 1.0
 
-    # 3. 大模型精排
-    reranked = reranker.rerank(query, candidates, target=target)
+    candidates = candidates[:limit]
+
+    # 3. 自适应精排：分差小才调用大模型，否则保持混合排序并用启发式生成可读分数与理由
+    use_llm = not (
+        ADAPTIVE_RERANK_ENABLED
+        and reranker.status() != "heuristic"
+        and top_gap >= ADAPTIVE_RERANK_MARGIN
+    )
+    if use_llm:
+        reranked = reranker.rerank(query, candidates, target=target)
+    else:
+        selected_raw = [
+            (c["semantic_score"] or 0.0) + c["keyword_score"] for c in candidates
+        ]
+        if len(selected_raw) >= 2 and max(selected_raw) > min(selected_raw):
+            slo, shi = min(selected_raw), max(selected_raw)
+        else:
+            slo, shi = 0.0, 1.0
+        for c, raw in zip(candidates, selected_raw):
+            norm = (raw - slo) / (shi - slo) if shi > slo else 1.0
+            c["score"] = round(50.0 + 45.0 * norm, 1)
+            c["reason"] = heuristic_score(
+                query, c["item"], c.get("semantic_score"), c.get("keyword_score", 0.0)
+            )[1]
+        reranked = candidates
     reranked.sort(key=lambda c: c["score"], reverse=True)
 
     result = []

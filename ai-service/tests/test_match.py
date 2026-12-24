@@ -224,6 +224,34 @@ def test_seek_prompt_uses_seek_template():
     assert "候选失物" in reranker._build_prompt("M105 白色耳机", candidates)
 
 
+def test_adaptive_routing_skips_llm_when_gap_is_large(monkeypatch):
+    import services.matcher as matcher_module
+    from app import create_app
+
+    app = create_app()
+    app.extensions["embedder"]._failed = True
+    app.extensions["reranker"].local_model_path = None
+    client = app.test_client()
+    client.post("/api/index/items", json={"items": ITEMS})
+
+    class FailingReranker:
+        def status(self):
+            return "qwen-local"
+
+        def rerank(self, *args, **kwargs):
+            raise AssertionError("ambiguous routing should not call llm")
+
+    app.extensions["reranker"] = FailingReranker()
+    monkeypatch.setattr(matcher_module, "ADAPTIVE_RERANK_ENABLED", True)
+    monkeypatch.setattr(matcher_module, "ADAPTIVE_RERANK_MARGIN", 0.1)
+
+    resp = client.post("/api/match", json={"query": "蓝色的不锈钢保温杯今天上午在二食堂丢了"})
+    data = resp.get_json()["data"]
+    assert data["candidates"]
+    assert 50.0 <= data["candidates"][0]["score"] <= 95.0
+    assert data["candidates"][0]["reason"]
+
+
 def test_semantic_recall_branch():
     """模拟向量相似度命中，验证两路召回合并去重与来源标记。"""
     app = create_app()

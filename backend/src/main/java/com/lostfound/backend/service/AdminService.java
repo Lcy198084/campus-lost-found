@@ -106,6 +106,13 @@ public class AdminService {
         data.put("foundRate", lostTotal == 0 ? 0.0 : Math.round(claimed * 1000.0 / lostTotal) / 10.0);
         data.put("avgMatchScore", Math.round(matchRecordRepository.averageScore() * 10) / 10.0);
         data.put("highMatchCount", matchRecordRepository.countHighScore());
+        long feedbackUseful = matchRecordRepository.countByFeedback("USEFUL");
+        long feedbackNotUseful = matchRecordRepository.countByFeedback("NOT_USEFUL");
+        long feedbackTotal = feedbackUseful + feedbackNotUseful;
+        data.put("feedbackUseful", feedbackUseful);
+        data.put("feedbackNotUseful", feedbackNotUseful);
+        data.put("feedbackTotal", feedbackTotal);
+        data.put("feedbackUsefulRate", feedbackTotal == 0 ? 0.0 : Math.round(feedbackUseful * 1000.0 / feedbackTotal) / 10.0);
 
         Map<Long, String> categoryNames = categoryService.list().stream()
                 .collect(Collectors.toMap(c -> c.id(), c -> c.name()));

@@ -183,6 +183,19 @@ async function main() {
       await browser.goto(`${WEB}/messages`, 1000)
       const msgText = await browser.evaluate('document.body.innerText')
       check('私聊页面打开', msgText.includes('站内私聊') || msgText.includes('私聊'))
+
+      const mine = await getJson(`${API}/seek-posts/mine?size=20`, {
+        headers: { Authorization: `Bearer ${chen.token}` },
+      })
+      const ownedSeek = (mine.data?.list || []).find((s) => s.status === 'SEARCHING') || mine.data?.list?.[0]
+      if (ownedSeek) {
+        const seekMatches = await getJson(`${API}/seek-posts/${ownedSeek.id}/matches`)
+        if ((seekMatches.data || []).length > 0) {
+          await browser.goto(`${WEB}/seek-posts/${ownedSeek.id}`, 1200)
+          const detailText = await browser.evaluate('document.body.innerText')
+          check('线索反馈按钮显示', detailText.includes('这条线索对你有帮助吗'))
+        }
+      }
     }
     if (admin) {
       await browser.evaluate(`localStorage.clear(); localStorage.setItem('lf_token', ${JSON.stringify(admin.token)}); localStorage.setItem('lf_user', ${JSON.stringify(JSON.stringify(admin.user))});`)

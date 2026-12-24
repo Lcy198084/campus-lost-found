@@ -178,7 +178,7 @@ AI 服务额外维护寻物启事索引，Java 后端在寻物发布、修改、
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | /api/admin/overview | 数据统计概览：用户数、失物数、寻物数、认领数、匹配记录数、通知数、找回率、平均匹配分、高匹配线索数、失物/寻物/认领状态分布、失物类别分布、近 7 日新增失物与寻物趋势、死信队列长度 |
+| GET | /api/admin/overview | 数据统计概览：用户数、失物数、寻物数、认领数、匹配记录数、通知数、找回率、平均匹配分、高匹配线索数、线索反馈有用数/无用数/总数/有用率、失物/寻物/认领状态分布、失物类别分布、近 7 日新增失物与寻物趋势、死信队列长度 |
 | GET | /api/admin/match-feedback/summary | 匹配线索反馈统计：useful、notUseful、total、usefulRate |
 | GET | /api/admin/claims | 全部认领申请分页，支持 status 筛选 |
 | GET | /api/admin/users | 用户分页列表，支持 keyword 搜索用户名或昵称 |

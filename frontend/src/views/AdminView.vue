@@ -436,6 +436,7 @@ onMounted(() => {
                   <div class="ov-card"><div class="ov-num mono">{{ overview.foundRate }}%</div><div class="ov-label">找回率</div></div>
                   <div class="ov-card"><div class="ov-num mono">{{ overview.avgMatchScore }}</div><div class="ov-label">平均匹配分</div></div>
                   <div class="ov-card"><div class="ov-num mono">{{ overview.highMatchCount }}</div><div class="ov-label">高匹配线索（60 分以上）</div></div>
+                  <div class="ov-card"><div class="ov-num mono">{{ overview.feedbackUsefulRate ?? 0 }}%</div><div class="ov-label">线索反馈有用率（{{ overview.feedbackUseful ?? 0 }}/{{ overview.feedbackTotal ?? 0 }}）</div></div>
                 </div>
 
                 <div class="ov-grid">
